@@ -1,0 +1,312 @@
+"""NERVE Cortex POC API.
+
+FastAPI service that runs the detection engine over OT/IT/IIoT telemetry and
+exposes incidents, assets, detections, compliance posture and reports.
+Also serves the demo console as static files.
+
+Run:  uvicorn app.main:app --reload --port 8000
+Docs: http://localhost:8000/api/docs
+"""
+from __future__ import annotations
+import os
+from datetime import datetime, timezone
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from . import data, engine, reports, agent, nerve_config
+
+app = FastAPI(
+    title=f"{nerve_config.PRODUCT.get('name', 'NERVE Cortex')} API",
+    version=str(nerve_config.PRODUCT.get("version", "1.0.0")),
+    description="Proprietary OT + IIoT + IoT SIEM & SOAR — config-driven NERVE engine.",
+    docs_url="/api/docs", openapi_url="/api/openapi.json",
+)
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+# in-memory analysis state (seeded with the demo scenario; re-runnable via /api/ingest)
+STATE = {"raw": data.SAMPLE_LOGS, "scenario": nerve_config.ENGINE_default() or "water-intrusion"}
+
+
+def _run():
+    STATE["result"] = engine.analyse(STATE["raw"])
+    return STATE["result"]
+
+
+_run()
+
+
+class IngestBody(BaseModel):
+    logs: str
+    replace: bool = True
+
+
+class AskBody(BaseModel):
+    question: str
+
+
+# ----------------------------------------------------------------- meta
+@app.get("/api/health")
+def health():
+    r = STATE["result"]
+    return {"status": "ok", "version": app.version, "time": datetime.now(timezone.utc).isoformat(),
+            "events": len(r["events"]), "alerts": len(r["alerts"]), "incidents": len(r["incidents"])}
+
+
+@app.get("/api/overview")
+def overview():
+    r = STATE["result"]
+    eng_counts = {}
+    for a in r["alerts"]:
+        eng_counts[a["rule"]["eng"]] = eng_counts.get(a["rule"]["eng"], 0) + 1
+    met = sum(c["met"] for c in data.COMPLIANCE)
+    tot = sum(c["total"] for c in data.COMPLIANCE)
+    return {
+        "events": len(r["events"]), "ot_events": sum(1 for e in r["events"] if e["domain"] == "ot"),
+        "alerts": len(r["alerts"]), "rules_fired": len({a["rule"]["id"] for a in r["alerts"]}), "rules_total": len(data.RULES),
+        "incidents": len(r["incidents"]), "critical_incidents": sum(1 for i in r["incidents"] if i["sev"] == "Critical"),
+        "assets": len(data.ASSETS), "exposed_assets": sum(1 for a in data.ASSETS if a.get("exposed")),
+        "kev_assets": sum(1 for a in data.ASSETS if a.get("kev")),
+        "iiot_iot_assets": sum(1 for a in data.ASSETS if a.get("cls")),
+        "detections_by_engine": eng_counts, "compliance_pct": round(met / tot * 100),
+    }
+
+
+# ----------------------------------------------------------------- core resources
+@app.get("/api/incidents")
+def incidents():
+    return STATE["result"]["incidents"]
+
+
+@app.get("/api/incidents/{incident_id}")
+def incident(incident_id: str):
+    inc = next((i for i in STATE["result"]["incidents"] if i["id"] == incident_id), None)
+    if not inc:
+        raise HTTPException(404, "incident not found")
+    return inc
+
+
+@app.get("/api/alerts")
+def alerts():
+    return [engine.slim_alert(a) for a in STATE["result"]["alerts"]]
+
+
+@app.get("/api/events")
+def events(limit: int = 200):
+    out = []
+    for e in STATE["result"]["events"][:limit]:
+        out.append({"id": e["id"], "ts": e["ts"], "source": e["source"], "domain": e["domain"],
+                    "host": e["host"], "summary": e["summary"], "raw": e["raw"]})
+    return out
+
+
+@app.get("/api/assets")
+def assets():
+    return data.ASSETS
+
+
+@app.get("/api/assets/{name}")
+def asset(name: str):
+    a = engine.asset_of(name)
+    if not a:
+        raise HTTPException(404, "asset not found")
+    r = STATE["result"]
+    inc = [i["id"] for i in r["incidents"] if name in i["assets"]]
+    dets = [engine.slim_alert(x) for x in r["alerts"]
+            if any((e["dstAsset"] or {}).get("name") == name or (e["srcAsset"] or {}).get("name") == name for e in x["events"])]
+    return {"asset": a, "incidents": inc, "detections": dets}
+
+
+@app.get("/api/rules")
+def rules():
+    return data.RULES
+
+
+@app.get("/api/sectors")
+def sectors():
+    return data.SECTORS
+
+
+@app.get("/api/search")
+def search(q: str):
+    r, ql = STATE["result"], q.lower()
+    terms = ql.split()
+
+    def match(text, obj):
+        for tm in terms:
+            if "=" in tm:
+                k, v = tm.split("=", 1)
+                if v in str(obj.get(k, "")).lower() or (k + "=" + v) in text:
+                    continue
+                return False
+            if tm not in text:
+                return False
+        return True
+
+    ev = [{"ts": e["ts"], "source": e["source"], "summary": e["summary"]} for e in r["events"]
+          if match((e["raw"] + " " + e["summary"]).lower(), {"proto": e["f"].get("proto", ""), "host": e["host"] or "", "func": e["f"].get("func", "")})]
+    al = [engine.slim_alert(a) for a in r["alerts"]
+          if match((a["rule"]["id"] + " " + a["rule"]["name"] + " " + a["detail"]).lower(), {"severity": a["rule"]["sev"].lower()})]
+    ass = [a for a in data.ASSETS
+           if match((a["name"] + " " + a["ip"] + " " + a["role"] + " " + a["vendor"] + " " + a["zone"]).lower(), {"host": a["name"].lower(), "zone": a["zone"].lower()})]
+    return {"events": ev, "alerts": al, "assets": ass}
+
+
+# ----------------------------------------------------------------- compliance
+@app.get("/api/compliance")
+def compliance():
+    return {"frameworks": data.COMPLIANCE, "controls": data.CONTROLS,
+            "gaps": [c for c in data.CONTROLS if c["status"] != "Met"]}
+
+
+# ----------------------------------------------------------------- reports
+@app.get("/api/reports/{report_type}")
+def report(report_type: str, period: str = "Weekly", fmt: str = "json"):
+    valid = {"executive", "compliance", "incidents"}
+    if report_type not in valid:
+        raise HTTPException(400, f"report_type must be one of {sorted(valid)}")
+    if fmt == "markdown":
+        return PlainTextResponse(reports.report_markdown(report_type, period, STATE["result"]))
+    if fmt == "csv":
+        return PlainTextResponse(reports.report_csv(report_type, period, STATE["result"]), media_type="text/csv")
+    return reports.report_json(report_type, period, STATE["result"])
+
+
+# ----------------------------------------------------------------- ingest
+@app.post("/api/ingest")
+def ingest(body: IngestBody):
+    STATE["raw"] = body.logs if body.replace else STATE["raw"] + "\n" + body.logs
+    STATE["scenario"] = "custom"
+    r = _run()
+    return {"events": len(r["events"]), "unparsed": len(r["bad"]),
+            "alerts": len(r["alerts"]), "incidents": len(r["incidents"])}
+
+
+@app.get("/api/scenarios")
+def scenarios_list():
+    return [{"key": k, "name": v["name"]} for k, v in data.SCENARIOS.items()]
+
+
+@app.post("/api/scenario/{key}")
+def load_scenario(key: str):
+    if key not in data.SCENARIOS:
+        raise HTTPException(404, "unknown scenario")
+    STATE["raw"] = data.SCENARIOS[key]["logs"]
+    STATE["scenario"] = key
+    r = _run()
+    return {"scenario": key, "events": len(r["events"]), "alerts": len(r["alerts"]), "incidents": len(r["incidents"])}
+
+
+@app.post("/api/ask")
+def ask(body: AskBody):
+    """Cortex Copilot — ask about incidents, alerts, threats or an asset."""
+    return agent.answer(body.question, STATE["result"], STATE.get("scenario"))
+
+
+@app.post("/api/reset")
+def reset():
+    STATE["raw"] = data.SAMPLE_LOGS
+    STATE["scenario"] = nerve_config.ENGINE_default() or "water-intrusion"
+    _run()
+    return {"status": "reset to demo scenario"}
+
+
+# ----------------------------------------------------------------- platform config
+# The proprietary config is the single source of truth. These endpoints let the
+# console render from it and let an LLM / automation update the NERVE engine.
+class UpdateBody(BaseModel):
+    target: str                      # rules | playbooks | connectors | scenarios
+    item: dict                       # the new/updated definition
+
+
+@app.get("/api/config")
+def get_config():
+    """Public platform config for the console (branding, feature flags, plugins)."""
+    return nerve_config.public_config()
+
+
+@app.get("/api/connectors")
+def connectors():
+    """Connector / plugin registry (the marketplace catalog)."""
+    return [{"category": c[0], "name": c[1], "direction": c[2], "method": c[3], "status": c[4]}
+            for c in data_connectors()]
+
+
+def data_connectors():
+    return nerve_config.CONNECTORS
+
+
+@app.get("/api/engine/rules")
+def engine_rules():
+    """The live detection-rule set the engine is running (from config)."""
+    return {"count": len(data.RULES), "engines": nerve_config.ENGINE.get("detection_engines", []),
+            "rules": data.RULES}
+
+
+@app.post("/api/engine/update")
+def engine_update(body: UpdateBody):
+    """Update the NERVE engine from config — the LLM / automation hook.
+
+    Add or change a rule, playbook, connector or scenario. The change is
+    schema-validated, written to the proprietary config, and hot-loaded so the
+    engine runs it immediately. Safety-critical fields cannot be weakened here.
+    """
+    try:
+        res = nerve_config.update(body.target, body.item)
+    except nerve_config.UpdateError as e:
+        raise HTTPException(400, str(e))
+    data.apply_config()              # re-point the engine data at the new config
+    r = _run()                       # re-run analysis with the updated engine
+    res.update({"rules": len(data.RULES), "alerts": len(r["alerts"]),
+                "incidents": len(r["incidents"])})
+    return res
+
+
+@app.post("/api/engine/reload")
+def engine_reload():
+    """Reload the whole proprietary config from disk and re-run analysis."""
+    nerve_config.load()
+    data.apply_config()
+    r = _run()
+    return {"status": "reloaded", "rules": len(data.RULES),
+            "connectors": len(nerve_config.CONNECTORS), "scenarios": len(data.SCENARIOS),
+            "alerts": len(r["alerts"]), "incidents": len(r["incidents"])}
+
+
+# ----------------------------------------------------------------- hyperautomation
+@app.get("/api/automation/workflows")
+def workflows():
+    return data.WORKFLOWS
+
+
+@app.get("/api/automation/triggers")
+def triggers():
+    return data.TRIGGERS
+
+
+@app.get("/api/automation/integrations")
+def integrations():
+    flat = sum(len(v) for v in data.INTEGRATIONS.values())
+    return {"count": flat, "catalog": data.INTEGRATIONS}
+
+
+# ----------------------------------------------------------------- static demo UI
+def _find_frontend():
+    here = os.path.dirname(__file__)
+    for cand in (os.environ.get("FRONTEND_DIR"),
+                 os.path.join(here, "..", "..", "frontend"),  # repo layout
+                 os.path.join(here, "..", "frontend")):        # container layout (/srv)
+        if cand and os.path.isdir(cand):
+            return os.path.abspath(cand)
+    return None
+
+
+_FRONTEND = _find_frontend()
+if _FRONTEND:
+    @app.get("/")
+    def home():
+        return FileResponse(os.path.join(_FRONTEND, "index.html"))
+
+    app.mount("/app", StaticFiles(directory=_FRONTEND, html=True), name="frontend")

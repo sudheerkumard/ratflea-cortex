@@ -1,0 +1,386 @@
+"""NERVE Cortex detection engine (POC).
+
+Pipeline: parse -> detect (6 engines, 23 rules) -> correlate (entity graph)
+-> score (criticality + exposure) -> kill chain + attack path.
+
+Pure Python, no external deps, so it is easy to read, test and port.
+"""
+from __future__ import annotations
+import re
+from datetime import datetime, timezone
+from . import data
+
+H = 3600  # seconds
+
+_KV = re.compile(r'(\w+)=("([^"]*)"|\S+)')
+_LINE = re.compile(r'^(\d{4}-\d\d-\d\dT[\d:]+Z)\s+(\w+)\s+(.*)$')
+_IP = re.compile(r'^\d+\.\d+\.\d+\.\d+$')
+
+
+def _asset_by(key, val):
+    for a in data.ASSETS:
+        if a.get(key) == val:
+            return a
+    return None
+
+
+def asset_of(v):
+    if not v:
+        return None
+    return _asset_by("name", v) or _asset_by("ip", v)
+
+
+def _kv(rest: str) -> dict:
+    out = {}
+    for m in _KV.finditer(rest):
+        out[m.group(1)] = m.group(3) if m.group(3) is not None else m.group(2)
+    return out
+
+
+def parse(text: str):
+    events, bad = [], []
+    for i, raw in enumerate(l.strip() for l in text.splitlines()):
+        if not raw:
+            continue
+        m = _LINE.match(raw)
+        if not m:
+            bad.append(raw)
+            continue
+        ts, src, rest = m.group(1), m.group(2), m.group(3)
+        try:
+            t = datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
+        except ValueError:
+            bad.append(raw)
+            continue
+        f = _kv(rest)
+        e = {
+            "id": f"E{i+1}", "ts": ts, "t": t, "source": src, "raw": raw, "f": f,
+            "domain": "ot" if src in ("ICS", "HIST", "WIFI", "MQTT", "IOT") else "it",
+        }
+        e["srcAsset"] = asset_of(f.get("src")) or asset_of(f.get("src_ip")) or asset_of(f.get("by")) or asset_of(f.get("sensor")) or asset_of(f.get("host"))
+        e["dstAsset"] = asset_of(f.get("dst")) or asset_of(f.get("asset")) or asset_of(f.get("target")) or (asset_of(f.get("host")) if src in ("WIN", "EDR", "AUTH") else None)
+        e["host"] = f.get("host") or (e["srcAsset"]["name"] if e["srcAsset"] else f.get("src"))
+        e["user"] = f.get("user")
+        e["summary"] = _summarise(src, f)
+        events.append(e)
+    events.sort(key=lambda x: x["t"])
+    return events, bad
+
+
+def _summarise(s, f):
+    if s == "WIN":
+        return {"4624": "Logon success", "4625": "Logon failure",
+                "7045": "Service installed: " + f.get("service", ""), "1102": "Security log cleared"}.get(f.get("EventID"), "Windows " + f.get("EventID", ""))
+    if s == "EDR":
+        return "EDR: " + f.get("alert", "") + ((" (" + f["detail"] + ")") if f.get("detail") else "")
+    if s == "FW":
+        return f"Firewall {f.get('action')} {f.get('src')} -> {f.get('dst')}:{f.get('dport')}"
+    if s == "RA":
+        return f"Remote access {f.get('action')} {f.get('user')} -> {f.get('target')}"
+    if s == "AUTH":
+        return f"Auth {f.get('result')} {f.get('user')}" + ((" (" + f["note"] + ")") if f.get("note") else "")
+    if s == "ICS":
+        return f"{f.get('proto')} {f.get('func')}" + ((" reg " + f["register"]) if f.get("register") else "") + ((" x" + f["count"]) if f.get("count") else "")
+    if s == "HIST":
+        return f"{f.get('tag')} alarm {f.get('old')}->{f.get('new')}" if f.get("action") == "widened" else f"{f.get('tag')} {f.get('old')}->{f.get('new')} {f.get('unit','')}"
+    if s == "WIFI":
+        return f"{f.get('type')} x{f.get('count')} at {f.get('sensor')}"
+    if s == "MQTT":
+        return f"MQTT {f.get('topic','')} -> {f.get('dst')}" + ((" (" + f["broker"] + ")") if f.get("broker") else "")
+    if s == "IOT":
+        return "IoT: " + f.get("alert", "")
+    return s
+
+
+def _in_maint(t):
+    d = datetime.fromtimestamp(t, tz=timezone.utc)
+    return d.weekday() == data.MAINT["day"] and data.MAINT["from"] <= d.hour < data.MAINT["to"]
+
+
+def _is_write(e):
+    f = e["f"]
+    return e["source"] == "ICS" and ((f.get("proto") == "modbus" and f.get("func") == "write") or
+                                      (f.get("proto") == "s7comm" and f.get("func") == "download") or
+                                      (f.get("proto") == "dnp3" and f.get("func") == "write"))
+
+
+def _rule(rid):
+    return next(r for r in data.RULES if r["id"] == rid)
+
+
+def detect(events):
+    alerts = []
+
+    def fire(rid, evs, detail):
+        alerts.append({"rule": _rule(rid), "events": evs, "t": evs[-1]["t"], "detail": detail})
+
+    fails = {}
+    for e in events:
+        f = e["f"]
+        if e["source"] == "WIN" and f.get("EventID") == "4625":
+            fails.setdefault(f.get("user"), []).append(e)
+        if e["source"] == "WIN" and f.get("EventID") == "4624":
+            fl = [x for x in fails.get(f.get("user"), []) if e["t"] - x["t"] < 15 * 60]
+            if len(fl) >= 5:
+                fire("CTX-IT-01", fl + [e], f"{len(fl)} failures then success for {f.get('user')} from {f.get('src_ip')}")
+        if e["source"] == "EDR" and "credential" in (f.get("alert") or ""):
+            fire("CTX-IT-02", [e], f"Credential access alert on {f.get('host')}")
+        if _is_write(e) and not (e["srcAsset"] and e["srcAsset"]["name"] in data.ENG_ALLOW):
+            fire("CTX-P-01", [e], f"{f.get('proto')} write to {(e['dstAsset'] or {}).get('name') or f.get('dst')} from {(e['srcAsset'] or {}).get('name') or f.get('src')}")
+        if e["source"] == "ICS" and f.get("func") == "download" and not (e["srcAsset"] and e["srcAsset"]["name"] in data.ENG_ALLOW):
+            fire("CTX-P-02", [e], f"Program download to {(e['dstAsset'] or {}).get('name') or f.get('dst')}")
+        if e["source"] == "ICS" and f.get("func") == "download" and not _in_maint(e["t"]):
+            fire("CTX-B-03", [e], f"Engineering download to {(e['dstAsset'] or {}).get('name') or f.get('dst')} outside maintenance window")
+        if e["source"] == "ICS" and f.get("func") == "cpu_stop":
+            fire("CTX-P-03", [e], f"{(e['dstAsset'] or {}).get('name') or f.get('dst')} put into STOP")
+        if e["source"] == "ICS" and f.get("func") == "firmware_update":
+            fire("CTX-P-04", [e], f"Firmware sent to {(e['dstAsset'] or {}).get('name') or f.get('dst')}")
+        if e["source"] == "ICS" and f.get("func") == "cold_restart":
+            fire("CTX-P-05", [e], f"Restart command to {(e['dstAsset'] or {}).get('name') or f.get('dst')}")
+        if e["source"] == "ICS" and f.get("proto") == "tristation":
+            fire("CTX-P-11", [e], f"Safety controller change on {(e['dstAsset'] or {}).get('name') or f.get('dst')}")
+        if e["source"] == "ICS" and f.get("func") == "device_id" and not asset_of(f.get("src")):
+            fire("CTX-P-13", [e], f"Unknown host {f.get('src')} probing {(e['dstAsset'] or {}).get('name') or f.get('dst')}")
+        if e["source"] == "HIST" and not f.get("action"):
+            a = asset_of(f.get("asset"))
+            env = a and a.get("envelope", {}).get(f.get("tag"))
+            if env:
+                v = float(f.get("new"))
+                if v < env[0] or v > env[1]:
+                    fire("CTX-F-01", [e], f"{f.get('tag')} set to {v:g} {f.get('unit','')}; safe range {env[0]}-{env[1]}")
+        if e["source"] == "HIST" and f.get("action") == "widened":
+            fire("CTX-F-04", [e], f"{f.get('tag')} alarm limit widened {f.get('old')}->{f.get('new')}")
+        if e["source"] == "ICS" and f.get("func") == "read" and f.get("count"):
+            base = data.READ_BASELINE.get((e["srcAsset"] or {}).get("name"), 0)
+            if int(f["count"]) > max(base * 1.5, 100):
+                fire("CTX-B-02", [e], f"{f['count']} tag reads from {(e['srcAsset'] or {}).get('name') or f.get('src')}; baseline {base}")
+        if e["source"] == "WIFI" and f.get("type") == "deauth" and int(f.get("count", 0)) >= 50:
+            fire("CTX-B-04", [e], f"{f['count']} de-auth frames at {f.get('sensor')}")
+        if e["source"] == "FW" and f.get("action") == "allow":
+            s_, d_ = asset_of(f.get("src")), asset_of(f.get("dst"))
+            if s_ and d_ and s_["level"] >= 4 and d_["level"] <= 2:
+                fire("CTX-G-01", [e], f"{s_['name']} (L{s_['level']}) reached {d_['name']} (L{d_['level']})")
+        if e["source"] == "AUTH" and f.get("result") == "success":
+            a = asset_of(f.get("host"))
+            if a and a.get("exposed"):
+                fire("CTX-G-03", [e], f"Login to internet-exposed {a['role']} {a['name']} from {f.get('src_ip')}")
+        if e["source"] == "EDR" and "ransomware" in (f.get("alert") or ""):
+            a = asset_of(f.get("host"))
+            if a and re.search(r"HMI|Engineering", a["role"]):
+                fire("CTX-G-04", [e], f"Ransomware precursor on {a['role']} {a['name']}")
+        if e["source"] == "MQTT" and (f.get("broker") == "unknown" or not asset_of(f.get("dst"))):
+            fire("CTX-I-01", [e], f"{(e['srcAsset'] or {}).get('name') or f.get('src')} beaconing MQTT to {f.get('dst')}" + ((" (" + f["broker"] + ")") if f.get("broker") else ""))
+        if e["source"] == "IOT" and f.get("alert") == "default_credentials":
+            fire("CTX-I-02", [e], f"{f.get('host')} exposed with default credentials from {f.get('src_ip') or 'internet'}")
+        if e["source"] == "ICS" and f.get("proto") == "iec104" and f.get("func") in ("single_command", "double_command", "c_sc", "c_dc", "breaker_open", "breaker_close") and (not asset_of(f.get("src")) or (e["srcAsset"] or {}).get("level", 0) >= 4):
+            fire("CTX-P-06", [e], f"IEC-104 {f.get('func')} to {(e['dstAsset'] or {}).get('name') or f.get('dst')} from non-SCADA source {f.get('src')}")
+        if e["source"] == "ICS" and f.get("proto") == "goose" and (f.get("publisher") == "unknown" or f.get("stnum_jump") == "true"):
+            fire("CTX-P-07", [e], f"GOOSE anomaly from {f.get('src')} to {(e['dstAsset'] or {}).get('name') or f.get('dst')}")
+        if e["source"] == "ICS" and f.get("func") in ("general_interrogation", "interrogation"):
+            fire("CTX-P-10", [e], f"IEC-104 interrogation sweep from {f.get('src')}")
+        if e["source"] == "HIST" and f.get("limit") and float(f.get("new")) > float(f.get("limit")):
+            fire("CTX-F-05", [e], f"{f.get('tag')} {f.get('new')}{f.get('unit','')} exceeds regulatory limit {f.get('limit')}")
+        if e["source"] == "IOT" and f.get("alert") in ("botnet_scan", "ddos"):
+            fire("CTX-I-07", [e], f"IoT botnet behaviour on {f.get('host')}: {f.get('alert')}")
+        if e["source"] == "WIN" and f.get("EventID") == "7045" and re.search(r"remote_exec|psexesvc|paexec", f.get("service") or "", re.I) and f.get("src_ip") and (asset_of(f.get("src_ip")) or {}).get("level", 0) >= 4:
+            fire("CTX-IT-03", [e], f"{f.get('service')} created on {f.get('host')} from {(asset_of(f.get('src_ip')) or {}).get('name') or f.get('src_ip')}")
+        if e["source"] == "ICS" and f.get("proto") in ("enipcip", "cip") and f.get("func") in ("download", "mode_change"):
+            fire("CTX-P-08", [e], f"CIP {f.get('func')} to {(e['dstAsset'] or {}).get('name') or f.get('dst')}")
+        if e["source"] == "ICS" and f.get("proto") == "opcua" and f.get("func") in ("write", "method") and not asset_of(f.get("src")):
+            fire("CTX-P-09", [e], f"OPC UA {f.get('func')} to {(e['dstAsset'] or {}).get('name') or f.get('dst')} from unknown client {f.get('src')}")
+
+    # sequence: vendor session -> controller change (4h)
+    for s in [e for e in events if e["source"] == "RA" and e["f"].get("action") == "session_start"]:
+        ch = [e for e in events if e["source"] == "ICS" and e["f"].get("func") in ("download", "cpu_stop", "firmware_update")
+              and e["srcAsset"] and e["srcAsset"]["name"] == s["f"].get("target") and s["t"] <= e["t"] < s["t"] + 4 * H]
+        if ch:
+            fire("CTX-G-02", [s] + ch, f"Vendor {s['f'].get('vendor')} session to {s['f'].get('target')}; {len(ch)} controller change(s) followed")
+    # sequence: discovery -> control (24h)
+    for d in [e for e in events if e["source"] == "ICS" and e["f"].get("func") in ("read", "device_id")]:
+        c = next((e for e in events if _is_write(e) and e["f"].get("src") == d["f"].get("src") and e["t"] > d["t"] and e["t"] - d["t"] < 24 * H), None)
+        if c:
+            fire("CTX-S-01", [d, c], f"Discovery then control write from {d['f'].get('src')}")
+    # sequence: exposed asset used
+    for a in [e for e in events if e["source"] == "AUTH" and e["f"].get("result") == "success" and (asset_of(e["f"].get("host")) or {}).get("exposed")]:
+        fire("CTX-S-02", [a], f"Internet-exposed {(asset_of(a['f'].get('host')) or {}).get('name')} (OT-ASM exposure) logged into from {a['f'].get('src_ip')}")
+    # sequence: SIS tamper + process change (6h)
+    sis = next((e for e in events if e["source"] == "ICS" and e["f"].get("proto") == "tristation"), None)
+    if sis:
+        pc = next((e for e in events if e["source"] == "HIST" and not e["f"].get("action") and abs(e["t"] - sis["t"]) < 6 * H), None)
+        if pc:
+            fire("CTX-S-03", [sis, pc], "Safety-system change plus process setpoint change within 6h")
+
+    # S-04: breaker commands to 2+ devices within 5 min
+    brk = [ev for ev in events if ev["source"] == "ICS" and ev["f"].get("proto") == "iec104" and ev["f"].get("func") in ("single_command", "double_command", "c_sc", "c_dc", "breaker_open", "breaker_close")]
+    for i in range(len(brk)):
+        grp = [x for x in brk if abs(x["t"] - brk[i]["t"]) < 5 * 60]
+        if len({x["f"].get("dst") for x in grp}) >= 2:
+            fire("CTX-S-04", grp[:3], f"{len(grp)} breaker commands to {len({x['f'].get('dst') for x in grp})} devices within 5 min")
+            break
+    # S-05: IT credential compromise then OT write from same host (72h)
+    cred = [a for a in alerts if a["rule"]["id"] in ("CTX-IT-01", "CTX-IT-02")]
+    for w in [ev for ev in events if _is_write(ev)]:
+        h = w["srcAsset"]["name"] if w["srcAsset"] else None
+        c = next((a for a in cred if a["t"] <= w["t"] and w["t"] - a["t"] < 72 * H
+                  and any(ev["f"].get("host") == h or (ev["srcAsset"] or {}).get("name") == h for ev in a["events"])), None)
+        if c:
+            fire("CTX-S-05", [c["events"][-1], w], f"{c['rule']['id']} on {h}, then controller write after {round((w['t']-c['t'])/60)} min")
+    # S-06: ransomware precursor on OT host alongside active controller manipulation
+    rw = next((a for a in alerts if a["rule"]["id"] == "CTX-G-04"), None)
+    if rw:
+        ot = next((a for a in alerts if a["rule"]["dom"] == "ot" and a["rule"]["kc"] in ("execute", "modify", "impact") and abs(a["t"] - rw["t"]) < 72 * H), None)
+        if ot:
+            fire("CTX-S-06", [rw["events"][0], ot["events"][0]], "Ransomware precursor on an OT host alongside active controller manipulation")
+    for i, a in enumerate(alerts):
+        a["id"] = f"A{i+1}"
+        a["ents"] = _entities(a)
+        a["score"] = _score(a)
+    alerts.sort(key=lambda x: x["t"])
+    return alerts
+
+
+def _entities(a):
+    s = set()
+    for e in a["events"]:
+        if e["user"] and e["source"] != "RA":
+            s.add("user:" + e["user"])
+        if e["source"] == "RA":
+            s.add("host:" + e["f"].get("target", ""))
+        elif e["srcAsset"]:
+            s.add("host:" + e["srcAsset"]["name"])
+        elif e["f"].get("src") and not asset_of(e["f"]["src"]):
+            s.add("ip:" + e["f"]["src"])
+        if e["source"] in ("WIN", "EDR", "AUTH") and e["f"].get("host"):
+            s.add("host:" + e["f"]["host"])
+        if e["dstAsset"]:
+            s.add("host:" + e["dstAsset"]["name"])
+    return sorted(s)
+
+
+def _score(a):
+    crit, exp = 2, 0
+    for e in a["events"]:
+        for x in (e["dstAsset"], e["srcAsset"]):
+            if x:
+                crit = max(crit, x["crit"])
+                if x.get("exposed"):
+                    exp = max(exp, 15)
+                if x.get("kev"):
+                    exp = max(exp, 10)
+    return min(100, round(data.SEVW[a["rule"]["sev"]] * crit * 4.2) + exp)
+
+
+def correlate(alerts):
+    parent = list(range(len(alerts)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i in range(len(alerts)):
+        for j in range(i + 1, len(alerts)):
+            if abs(alerts[i]["t"] - alerts[j]["t"]) > 72 * H:
+                continue
+            if set(alerts[i]["ents"]) & set(alerts[j]["ents"]):
+                parent[find(i)] = find(j)
+
+    groups = {}
+    for i, a in enumerate(alerts):
+        groups.setdefault(find(i), []).append(a)
+
+    incidents = []
+    for k, al in enumerate(groups.values()):
+        tactics = set()
+        for a in al:
+            for t in a["rule"]["tech"]:
+                if t in data.TECH:
+                    for x in data.TECH[t][2]:
+                        tactics.add(data.TECH[t][1] + ":" + x)
+        doms = set(a["rule"]["dom"] for a in al)
+        mx = max(a["score"] for a in al)
+        score = min(100, mx + max(0, len(tactics) - 1) * 2 + (6 if "x" in doms else 0))
+        sev = "Critical" if score >= 80 else "High" if score >= 55 else "Medium" if score >= 30 else "Low"
+        evs = sorted({e["id"]: e for a in al for e in a["events"]}.values(), key=lambda e: e["t"])
+        assets = sorted({e["dstAsset"]["name"] for e in evs if e["dstAsset"]})
+        actions = suggest_actions(al)
+        cross = "x" in doms
+        rec = ("Capture evidence, contain the source at the IT/OT conduit, and recommend process-side actions for plant approval."
+               if cross or sev == "Critical" else "Investigate and monitor; no autonomous controller action required.")
+        incidents.append({
+            "id": f"INC-{4100 + k}", "score": score, "sev": sev,
+            "title": "Intrusion progressing into the control network" if cross else al[0]["rule"]["name"],
+            "doms": sorted(doms), "assets": assets, "status": "Open",
+            "start": evs[0]["t"], "end": evs[-1]["t"],
+            "alerts": [slim_alert(a) for a in al],
+            "kill_chain": kill_chain_of(al),
+            "attack_path": attack_path(al),
+            "recommendation": rec,
+            "suggested_actions": actions,
+        })
+    incidents.sort(key=lambda i: -i["score"])
+    return incidents
+
+
+def suggest_actions(al):
+    """Proactive next-action prompts for an incident, from its rules' playbooks."""
+    pbs = []
+    for a in al:
+        pb = a["rule"]["pb"]
+        if pb not in pbs:
+            pbs.append(pb)
+    steps, seen = [], set()
+    for pb in pbs:
+        p = data.PLAYBOOKS.get(pb)
+        if not p:
+            continue
+        for tier, text in p["steps"]:
+            if text in seen:
+                continue
+            seen.add(text)
+            steps.append({"tier": tier, "action": text, "approval": data.TIER_RULE[tier],
+                          "auto": tier <= 1})
+    steps.sort(key=lambda s: s["tier"])
+    return steps[:5]
+
+
+def kill_chain_of(alerts):
+    out = []
+    for p in data.KC_PHASES:
+        hits = [a for a in alerts if a["rule"]["kc"] == p["k"]]
+        out.append({"phase": p["name"], "stage": p["s"], "reached": bool(hits), "detections": len(hits)})
+    return out
+
+
+def attack_path(alerts):
+    steps = []
+    for a in sorted(alerts, key=lambda x: x["t"]):
+        ev = a["events"][-1]
+        if ev["source"] == "RA":
+            src, dst = ev["f"].get("src"), ev["f"].get("target")
+        else:
+            src = (ev["srcAsset"] or {}).get("name") or ev["f"].get("src") or ev["f"].get("src_ip") or ev["f"].get("by")
+            dst = (ev["dstAsset"] or {}).get("name") or ev["f"].get("dst") or ev["f"].get("target") or ev["host"]
+        if not dst:
+            continue
+        if not src:
+            src = dst
+        phase = next((p["name"] for p in data.KC_PHASES if p["k"] == a["rule"]["kc"]), "-")
+        steps.append({"from": src, "to": dst, "ts": ev["ts"], "rule": a["rule"]["id"],
+                      "name": a["rule"]["name"], "sev": a["rule"]["sev"], "tech": a["rule"]["tech"], "kill_chain": phase})
+    return steps
+
+
+def slim_alert(a):
+    return {"id": a["id"], "rule_id": a["rule"]["id"], "name": a["rule"]["name"], "engine": a["rule"]["eng"],
+            "severity": a["rule"]["sev"], "domain": a["rule"]["dom"], "tech": a["rule"]["tech"],
+            "iec_62443": a["rule"]["sr"], "kill_chain": a["rule"]["kc"], "score": a["score"],
+            "detail": a["detail"], "ts": a["events"][-1]["ts"]}
+
+
+def analyse(text: str):
+    events, bad = parse(text)
+    alerts = detect(events)
+    incidents = correlate(alerts)
+    return {"events": events, "bad": bad, "alerts": alerts, "incidents": incidents}

@@ -1,0 +1,145 @@
+# ==============================================================================
+#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
+#  (c) 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL.
+#
+#  This file is part of the single source of truth for the NERVE engine.
+#  The backend loads it at startup and the console renders from it, so any
+#  change here - by a person, nervectl, or an LLM via /api/engine/update -
+#  updates detection and response across the whole platform.
+#  Do not hand-edit generated sections without re-validating (nervectl validate).
+# ==============================================================================
+
+frameworks:
+- fw: SOC 2 Type 2 (TSC)
+  scope: Trust Services Criteria CC1-CC9, A1, C1, PI1
+  total: 61
+  met: 52
+- fw: IEC 62443-3-3
+  scope: System security requirements FR1-FR7
+  total: 51
+  met: 42
+- fw: IEC 62443-2-1
+  scope: CSMS - security programme
+  total: 20
+  met: 16
+- fw: NERC CIP
+  scope: CIP-005/007/010/015
+  total: 38
+  met: 33
+- fw: NIST CSF 2.0
+  scope: GV ID PR DE RS RC
+  total: 106
+  met: 88
+- fw: NIST SP 800-82r3
+  scope: OT security overlay
+  total: 34
+  met: 27
+- fw: ISO/IEC 27001:2022
+  scope: Annex A (relevant subset)
+  total: 40
+  met: 35
+- fw: NIS2
+  scope: Art.21 measures, Art.23 reporting
+  total: 12
+  met: 12
+- fw: TSA SD (pipeline/rail)
+  scope: Security directive controls
+  total: 14
+  met: 11
+controls:
+- fw: SOC 2
+  id: CC6.6
+  ctl: Boundary protection of systems
+  status: Gap
+  evidence: HMI-01 reachable from internet (OT-ASM)
+  owner: OT
+- fw: SOC 2
+  id: CC7.1
+  ctl: Detection of security events
+  status: Met
+  evidence: 22 detections across 6 engines
+  owner: OT SOC
+- fw: SOC 2
+  id: CC7.4
+  ctl: Incident response program
+  status: Met
+  evidence: Reflex playbooks for 5 scenarios
+  owner: OT SOC
+- fw: SOC 2
+  id: CC8.1
+  ctl: Change management
+  status: Met
+  evidence: ITSM change records with approvals
+  owner: OT SOC
+- fw: IEC 62443-3-3
+  id: SR 1.2
+  ctl: Software/device authentication
+  status: Gap
+  evidence: CTX-P-13 unknown device observed
+  owner: OT
+- fw: IEC 62443-3-3
+  id: SR 2.1
+  ctl: Authorization enforcement
+  status: Met
+  evidence: Engineering allow-list enforced
+  owner: OT
+- fw: IEC 62443-3-3
+  id: SR 3.4
+  ctl: Software & information integrity
+  status: Gap
+  evidence: Off-window download observed (CTX-B-03)
+  owner: OT
+- fw: IEC 62443-3-3
+  id: SR 5.1
+  ctl: Network segmentation
+  status: Gap
+  evidence: CTX-G-01 L4->L1 flow observed
+  owner: Network
+- fw: IEC 62443-3-3
+  id: SR 6.2
+  ctl: Continuous monitoring
+  status: Met
+  evidence: All Level 1-2 segments tapped
+  owner: OT SOC
+- fw: NERC CIP
+  id: CIP-007-6 R4
+  ctl: Security event monitoring/logging
+  status: Gap
+  evidence: RTU-SUB-07 not forwarding logs
+  owner: OT
+- fw: NERC CIP
+  id: CIP-015-1 R1
+  ctl: Internal network security monitoring
+  status: Met
+  evidence: Cortex INSM feed, 30-day retention
+  owner: OT SOC
+- fw: NIST CSF 2.0
+  id: DE.AE
+  ctl: Adverse event analysis
+  status: Met
+  evidence: Incident correlation + kill chain
+  owner: OT SOC
+- fw: NIST CSF 2.0
+  id: RS.MA
+  ctl: Incident management
+  status: Met
+  evidence: Reflex tiered playbooks
+  owner: OT SOC
+- fw: NIST 800-82r3
+  id: OT-AC
+  ctl: OT remote access control
+  status: Gap
+  evidence: Exposed HMI + vendor path
+  owner: OT
+- fw: ISO/IEC 27001
+  id: A.8.20
+  ctl: Networks security
+  status: Partial
+  evidence: Segmentation partial
+  owner: Network
+- fw: NIS2
+  id: Art.23
+  ctl: Incident reporting readiness
+  status: Met
+  evidence: 24h/72h clocks on incidents
+  owner: GRC

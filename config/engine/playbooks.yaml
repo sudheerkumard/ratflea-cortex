@@ -1,0 +1,55 @@
+# ==============================================================================
+#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
+#  (c) 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL.
+#
+#  This file is part of the single source of truth for the NERVE engine.
+#  The backend loads it at startup and the console renders from it, so any
+#  change here - by a person, nervectl, or an LLM via /api/engine/update -
+#  updates detection and response across the whole platform.
+#  Do not hand-edit generated sections without re-validating (nervectl validate).
+# ==============================================================================
+
+safety_tiers:
+- Autonomous
+- Autonomous (1 analyst can override)
+- SOC analyst + OT owner
+- SOC lead + plant safety engineer - recommend only
+playbooks:
+  RX-G1:
+    name: Unauthorised controller change
+    steps:
+    - tier: 0
+      action: Capture logic diff, controller state and historian snapshot
+    - tier: 2
+      action: Block source at the IT/OT conduit firewall
+    - tier: 3
+      action: Lock controller key-switch to RUN and verify logic against golden image
+    - tier: 3
+      action: Move affected process to manual control
+  RX-G2:
+    name: Rogue device / exposed access
+    steps:
+    - tier: 0
+      action: Fingerprint and locate the device; snapshot flow
+    - tier: 2
+      action: Shut the switch port or close the exposed service
+    - tier: 0
+      action: Raise the OT-ASM exposure to active and open a fix ticket
+  RX-G3:
+    name: Credential / ransomware precursor
+    steps:
+    - tier: 0
+      action: Snapshot process tree and account activity
+    - tier: 1
+      action: Disable account and isolate boundary IT host
+    - tier: 3
+      action: Isolate HMI; operators move to local panels
+  RX-O1:
+    name: Safety-system / vendor-access event
+    steps:
+    - tier: 0
+      action: Capture session and SIS program checksum
+    - tier: 2
+      action: End the vendor session and block the EWS at the conduit
+    - tier: 3
+      action: SIS key-switch to RUN; process-safety decision on controlled shutdown

@@ -1,0 +1,148 @@
+# ==============================================================================
+#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
+#  (c) 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL.
+#
+#  This file is part of the single source of truth for the NERVE engine.
+#  The backend loads it at startup and the console renders from it, so any
+#  change here - by a person, nervectl, or an LLM via /api/engine/update -
+#  updates detection and response across the whole platform.
+#  Do not hand-edit generated sections without re-validating (nervectl validate).
+# ==============================================================================
+
+scenarios:
+  water-intrusion:
+    name: Water & Power - cross-domain intrusion (default)
+    logs: '2026-10-25T00:40:12Z RA vendor=acme-integrator user=v.support action=session_start target=ENG-WS-02
+      src=203.0.113.44
+
+      2026-10-25T01:58:02Z WIN host=CORP-LT-114 EventID=4625 user=j.rao src_ip=198.51.100.23 logon_type=10
+
+      2026-10-25T01:58:20Z WIN host=CORP-LT-114 EventID=4625 user=j.rao src_ip=198.51.100.23 logon_type=10
+
+      2026-10-25T01:58:41Z WIN host=CORP-LT-114 EventID=4625 user=j.rao src_ip=198.51.100.23 logon_type=10
+
+      2026-10-25T01:59:03Z WIN host=CORP-LT-114 EventID=4625 user=j.rao src_ip=198.51.100.23 logon_type=10
+
+      2026-10-25T01:59:30Z WIN host=CORP-LT-114 EventID=4625 user=j.rao src_ip=198.51.100.23 logon_type=10
+
+      2026-10-25T02:00:11Z WIN host=CORP-LT-114 EventID=4624 user=j.rao src_ip=198.51.100.23 logon_type=10
+
+      2026-10-25T02:14:02Z EDR host=CORP-LT-114 user=j.rao alert=credential_access target=lsass
+
+      2026-10-25T02:22:05Z WIN host=HMI-01 EventID=7045 user=j.rao service=remote_exec src_ip=10.20.4.31
+
+      2026-10-25T02:24:18Z FW action=allow src=10.20.4.31 dst=10.50.1.10 dport=502 proto=tcp
+
+      2026-10-25T02:26:40Z ICS proto=modbus src=10.20.4.31 dst=10.50.1.10 func=read count=940
+
+      2026-10-25T02:31:09Z ICS proto=modbus src=10.20.4.31 dst=10.50.1.10 func=write register=40012
+
+      2026-10-25T02:33:55Z HIST host=HIST-01 asset=PLC-BLR-01 tag=BOILER1.PRESSURE_SP old=1200 new=1450
+      unit=kPa by=10.20.4.31
+
+      2026-10-25T02:35:40Z HIST host=HIST-01 asset=PLC-BLR-01 tag=BOILER1.PRESSURE_ALARM_HI action=widened
+      old=1300 new=1600
+
+      2026-10-25T02:38:21Z ICS proto=s7comm src=10.40.2.15 dst=10.50.1.21 func=download block=logic
+
+      2026-10-25T02:39:02Z ICS proto=s7comm src=10.40.2.15 dst=10.50.1.21 func=cpu_stop
+
+      2026-10-25T02:41:47Z ICS proto=s7comm src=10.40.2.15 dst=10.50.1.21 func=firmware_update module=CPU
+
+      2026-10-25T02:44:30Z ICS proto=dnp3 src=10.40.2.15 dst=10.50.3.7 func=cold_restart
+
+      2026-10-25T02:46:12Z ICS proto=modbus src=10.50.1.99 dst=10.50.1.10 func=device_id
+
+      2026-10-25T02:47:05Z WIFI sensor=PLANT-AP-3 type=deauth count=240
+
+      2026-10-25T02:48:30Z ICS proto=tristation src=10.40.2.15 dst=10.50.4.4 func=program_change
+
+      2026-10-25T02:50:44Z EDR host=HMI-01 user=j.rao alert=ransomware_precursor detail=shadow_copy_deletion
+
+      2026-10-25T02:52:10Z WIN host=HMI-01 EventID=1102 user=j.rao
+
+      2026-10-25T03:05:00Z AUTH host=HMI-01 result=success user=operator src_ip=203.0.113.90 note=internet_exposed
+
+      2026-10-25T02:55:00Z MQTT src=10.40.7.4 dst=185.220.101.9 broker=unknown topic=telemetry/pump count=12
+
+      2026-10-25T03:10:00Z IOT host=IOT-CAM-12 alert=default_credentials src_ip=45.134.0.9
+
+      2026-10-25T02:42:30Z ICS proto=enipcip src=10.20.4.31 dst=10.50.1.21 func=download block=PLC2
+
+      2026-10-25T02:43:10Z ICS proto=opcua src=10.50.1.99 dst=10.40.2.30 func=write node=Pump1.Cmd'
+  energy-substation:
+    name: Energy - IEC-104 substation breaker attack
+    logs: '2026-10-25T04:00:00Z ICS proto=iec104 src=10.60.9.9 dst=10.50.3.7 func=general_interrogation
+
+      2026-10-25T04:02:00Z ICS proto=goose src=10.60.9.9 dst=10.50.3.7 publisher=unknown stnum_jump=true
+
+      2026-10-25T04:05:00Z ICS proto=iec104 src=10.60.9.9 dst=10.50.3.7 func=single_command point=breaker1
+
+      2026-10-25T04:06:30Z ICS proto=iec104 src=10.60.9.9 dst=10.50.1.10 func=double_command point=breaker2
+
+      2026-10-25T04:08:00Z FW action=allow src=10.60.9.9 dst=10.50.3.7 dport=2404 proto=tcp'
+  oilgas-sis:
+    name: Oil & Gas - safety-system (SIS) tampering
+    logs: '2026-10-25T05:00:00Z RA vendor=turbine-oem user=t.eng action=session_start target=ENG-WS-01
+      src=203.0.113.77
+
+      2026-10-25T05:10:00Z ICS proto=tristation src=10.40.2.10 dst=10.50.4.4 func=program_change
+
+      2026-10-25T05:12:00Z HIST host=HIST-01 asset=PLC-BLR-01 tag=COMP1.PRESSURE_SP old=600 new=950 unit=kPa
+      by=10.40.2.10
+
+      2026-10-25T05:15:00Z ICS proto=s7comm src=10.40.2.10 dst=10.50.1.21 func=cpu_stop'
+  mfg-ransomware:
+    name: Manufacturing - ransomware to the line
+    logs: '2026-10-25T06:00:00Z WIN host=CORP-LT-114 EventID=4625 user=m.lee src_ip=198.51.100.9 logon_type=10
+
+      2026-10-25T06:00:20Z WIN host=CORP-LT-114 EventID=4625 user=m.lee src_ip=198.51.100.9 logon_type=10
+
+      2026-10-25T06:00:41Z WIN host=CORP-LT-114 EventID=4625 user=m.lee src_ip=198.51.100.9 logon_type=10
+
+      2026-10-25T06:01:03Z WIN host=CORP-LT-114 EventID=4625 user=m.lee src_ip=198.51.100.9 logon_type=10
+
+      2026-10-25T06:01:30Z WIN host=CORP-LT-114 EventID=4625 user=m.lee src_ip=198.51.100.9 logon_type=10
+
+      2026-10-25T06:03:00Z WIN host=CORP-LT-114 EventID=4624 user=m.lee src_ip=198.51.100.9 logon_type=10
+
+      2026-10-25T06:05:00Z WIN host=ENG-WS-02 EventID=7045 user=m.lee service=remote_exec src_ip=10.20.4.31
+
+      2026-10-25T06:08:00Z ICS proto=s7comm src=10.40.2.15 dst=10.50.1.21 func=download block=logic
+
+      2026-10-25T06:09:00Z ICS proto=s7comm src=10.40.2.15 dst=10.50.1.21 func=cpu_stop
+
+      2026-10-25T06:12:00Z EDR host=HMI-01 user=m.lee alert=ransomware_precursor detail=shadow_copy_deletion
+
+      2026-10-25T06:13:00Z WIN host=HMI-01 EventID=1102 user=m.lee'
+  water-dosing:
+    name: Water - exposed HMI & unsafe chlorine dosing
+    logs: '2026-10-25T07:00:00Z AUTH host=HMI-01 result=success user=operator src_ip=203.0.113.50 note=internet_exposed
+
+      2026-10-25T07:05:00Z ICS proto=modbus src=10.40.2.30 dst=10.50.1.10 func=write register=40020
+
+      2026-10-25T07:06:00Z HIST host=HIST-01 asset=PLC-BLR-01 tag=CL2.DOSE_SP old=2 new=9 unit=mg/L limit=4
+      by=10.40.2.30
+
+      2026-10-25T07:08:00Z HIST host=HIST-01 asset=PLC-BLR-01 tag=CL2.RESIDUAL_ALARM_HI action=widened
+      old=4 new=12'
+  iiot-botnet:
+    name: IIoT/IoT - gateway beaconing & botnet
+    logs: '2026-10-25T08:00:00Z MQTT src=10.40.7.4 dst=185.220.101.9 broker=unknown topic=telemetry/pump
+      count=20
+
+      2026-10-25T08:02:00Z IOT host=IOT-CAM-12 alert=default_credentials src_ip=45.134.0.9
+
+      2026-10-25T08:04:00Z IOT host=IOT-CAM-12 alert=botnet_scan src_ip=45.134.0.9
+
+      2026-10-25T08:06:00Z WIFI sensor=PLANT-AP-3 type=deauth count=180'
+
+  rail-signalling:
+    name: Rail - IEC-104 signalling & points manipulation
+    logs: |
+      2026-10-25T09:00:00Z RA vendor=signalling-oem user=s.contractor action=session_start target=ENG-WS-01 src=203.0.113.88
+      2026-10-25T09:03:00Z ICS proto=iec104 src=10.60.5.12 dst=10.50.3.7 func=general_interrogation
+      2026-10-25T09:05:30Z ICS proto=goose src=10.60.5.12 dst=10.50.3.7 publisher=unknown stnum_jump=true
+      2026-10-25T09:08:00Z ICS proto=iec104 src=10.60.5.12 dst=10.50.3.7 func=single_command point=signal_hv7
+      2026-10-25T09:09:30Z ICS proto=iec104 src=10.60.5.12 dst=10.50.1.10 func=double_command point=point_machine_4
+      2026-10-25T09:11:00Z FW action=allow src=10.60.5.12 dst=10.50.3.7 dport=2404 proto=tcp

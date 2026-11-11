@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NERVE Cortex — Live API demo</title>
+<style>
+  :root{--bg:#f4f5f2;--fg:#1b211f;--muted:#59625f;--line:#c4c8c2;--panel:#fff;--crit:#b3261e;--high:#c4620b;--med:#9a7d08;--ok:#2e7d4f;--accent:#2f6076}
+  @media(prefers-color-scheme:dark){:root{--bg:#171b1a;--fg:#e4e8e5;--muted:#99a39f;--line:#363d3a;--panel:#222826;--crit:#ff6b5e;--high:#f5994a;--med:#dcbf52;--ok:#69c08d;--accent:#7fb4cc}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px}
+  .wrap{max-width:1000px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 2px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+  input{flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);font:13px ui-monospace,monospace}
+  button{padding:8px 14px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);border-radius:6px;cursor:pointer;font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .kpi .n{font-size:26px;font-weight:700}
+  .kpi .l{font-size:12px;color:var(--muted)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);padding:6px 8px}
+  td{border-bottom:1px solid var(--line);padding:6px 8px}
+  .sev{font-weight:700}.Critical{color:var(--crit)}.High{color:var(--high)}.Medium{color:var(--med)}.Low{color:var(--muted)}
+  .pill{font:11px ui-monospace,monospace;background:var(--line);padding:2px 7px;border-radius:999px}
+  code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:12px}
+  .err{color:var(--crit)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>NERVE Cortex — Live API demo</h1>
+  <div class="sub">Minimal page that calls the backend REST API and renders the results. The full product UI is at <code>/</code>.</div>
+  <div class="bar">
+    <input id="base" value="" placeholder="API base (blank = same origin)">
+    <button onclick="load()">Refresh</button>
+    <span id="status" class="sub"></span>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="panel"><h3 style="margin-top:0">Incidents <span id="incn" class="pill"></span></h3><div id="incidents">Loading…</div></div>
+  <div class="panel"><h3 style="margin-top:0">Assets <span id="assn" class="pill"></span></h3><div id="assets">Loading…</div></div>
+</div>
+<script>
+async function j(path){const base=document.getElementById('base').value.replace(/\/$/,'');const r=await fetch(base+path);if(!r.ok)throw new Error(path+' -> HTTP '+r.status);return r.json();}
+function kpi(n,l){return `<div class="kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`;}
+async function load(){
+  const st=document.getElementById('status');st.textContent='loading…';st.className='sub';
+  try{
+    const ov=await j('/api/overview');
+    document.getElementById('kpis').innerHTML=[
+      kpi(ov.incidents,'Incidents · '+ov.critical_incidents+' critical'),
+      kpi(ov.alerts,'Detections ('+ov.rules_fired+'/'+ov.rules_total+' rules)'),
+      kpi(ov.assets,'Assets · '+ov.exposed_assets+' exposed'),
+      kpi(ov.iiot_iot_assets,'IIoT/IoT devices'),
+      kpi(ov.compliance_pct+'%','Avg compliance'),
+    ].join('');
+    const inc=await j('/api/incidents');
+    document.getElementById('incn').textContent=inc.length;
+    document.getElementById('incidents').innerHTML='<table><thead><tr><th>ID</th><th>Severity</th><th>Score</th><th>Title</th><th>Assets</th><th>Kill chain</th></tr></thead><tbody>'+
+      inc.map(i=>`<tr><td><code>${i.id}</code></td><td class="sev ${i.sev}">${i.sev}</td><td>${i.score}</td><td>${i.title}</td><td>${i.assets.join(', ')||'—'}</td><td>${i.kill_chain.filter(p=>p.reached).length} phases</td></tr>`).join('')+'</tbody></table>';
+    const ass=await j('/api/assets');
+    document.getElementById('assn').textContent=ass.length;
+    document.getElementById('assets').innerHTML='<table><thead><tr><th>Asset</th><th>IP</th><th>Purdue</th><th>Role</th><th>Crit</th><th>Exposed</th></tr></thead><tbody>'+
+      ass.map(a=>`<tr><td><code>${a.name}</code></td><td>${a.ip}</td><td>L${a.level}</td><td>${a.role}</td><td>${a.crit}/5</td><td>${a.exposed?'<span class="sev Critical">yes</span>':'no'}</td></tr>`).join('')+'</tbody></table>';
+    st.textContent='ok · '+new Date().toLocaleTimeString();
+  }catch(e){st.textContent=e.message;st.className='sub err';}
+}
+load();
+</script>
+</body>
+</html>

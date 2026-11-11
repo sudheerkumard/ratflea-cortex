@@ -1,0 +1,21 @@
+NERVE Cortex(TM) — PROPRIETARY SOFTWARE LICENSE
+Copyright (c) 2026 Sudheer Kumar. All rights reserved.
+
+NERVE Cortex, including the NERVE engine, the Reflex hyperautomation playbooks,
+the detection rules, the correlation and process-physics logic, the OT-safe
+response and pre-action simulation, the proprietary configuration schema under
+/config, and the console UI, is the confidential and proprietary property of
+Sudheer Kumar (the "Owner").
+
+This software and its configuration are provided for authorized evaluation and
+internal use only. No part of it may be copied, modified, distributed, sublicensed,
+reverse engineered, or used to build a competing product without the prior written
+permission of the Owner.
+
+"NERVE", "NERVE Cortex", "NERVE OT-ASM", and "Reflex" are trademarks of the Owner.
+
+Patent status: patent-pending.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+IN NO EVENT SHALL THE OWNER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY
+ARISING FROM THE USE OF THE SOFTWARE.

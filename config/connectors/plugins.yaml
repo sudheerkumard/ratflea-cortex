@@ -1,0 +1,45 @@
+# ==============================================================================
+#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
+#  (c) 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL.
+#
+#  Connector / plugin registry. Each entry is a plugin built into the NERVE
+#  engine. Adding one here (by hand, nervectl, or an LLM via /api/engine/update)
+#  makes it available to onboard in the console marketplace with no code change.
+#  direction: in = reads telemetry into NERVE | out = NERVE pushes incidents/
+#  evidence out | bi = both.  method = how NERVE connects.
+# ==============================================================================
+
+plugins:
+  - { category: "Log & telemetry",      name: "Splunk Enterprise / ES",        direction: bi, method: "HEC API · syslog",   status: Connected }
+  - { category: "Log & telemetry",      name: "Microsoft Sentinel",            direction: bi, method: "Log Analytics API",  status: Connected }
+  - { category: "Log & telemetry",      name: "IBM QRadar",                    direction: in, method: "Syslog / LEEF",      status: Available }
+  - { category: "Log & telemetry",      name: "Elastic / ELK",                 direction: in, method: "Beats / API",        status: Available }
+  - { category: "Log & telemetry",      name: "Generic Syslog · CEF · LEEF",   direction: in, method: "UDP/TCP 514",        status: Connected }
+  - { category: "Log & telemetry",      name: "Kafka / event stream",          direction: in, method: "Kafka consumer",     status: Connected }
+  - { category: "OT / ICS sensors",     name: "Nozomi Guardian / Vantage",     direction: in, method: "REST API",           status: Connected }
+  - { category: "OT / ICS sensors",     name: "Claroty CTD / xDome",           direction: in, method: "REST API",           status: Connected }
+  - { category: "OT / ICS sensors",     name: "Dragos Platform",               direction: in, method: "API / syslog",       status: Available }
+  - { category: "OT / ICS sensors",     name: "Cisco Cyber Vision",            direction: in, method: "Syslog",             status: Connected }
+  - { category: "OT / ICS sensors",     name: "Tenable OT / Forescout",        direction: in, method: "API",               status: Available }
+  - { category: "EDR / XDR",            name: "CrowdStrike Falcon",            direction: bi, method: "Streaming API",      status: Connected }
+  - { category: "EDR / XDR",            name: "Microsoft Defender XDR",        direction: bi, method: "Graph API",          status: Connected }
+  - { category: "EDR / XDR",            name: "SentinelOne / Cortex XDR",      direction: in, method: "API",               status: Available }
+  - { category: "Firewall / NDR",       name: "Palo Alto · Fortinet",          direction: in, method: "Syslog",             status: Connected }
+  - { category: "Firewall / NDR",       name: "Zeek / Corelight",              direction: in, method: "Logs / Kafka",       status: Available }
+  - { category: "Identity",             name: "Entra ID · Okta · AD",          direction: in, method: "API / WEF",          status: Connected }
+  - { category: "Identity",             name: "CyberArk · BeyondTrust",        direction: in, method: "API",               status: Available }
+  - { category: "Incident mgmt / ITSM", name: "ServiceNow ITSM",               direction: bi, method: "Table / Event API",  status: Connected }
+  - { category: "Incident mgmt / ITSM", name: "Jira Service Management",       direction: bi, method: "REST API",           status: Connected }
+  - { category: "Incident mgmt / ITSM", name: "BMC Remedy",                    direction: bi, method: "REST API",           status: Available }
+  - { category: "Incident mgmt / ITSM", name: "PagerDuty · Opsgenie",          direction: out, method: "Events API v2",     status: Connected }
+  - { category: "GRC / audit",          name: "RSA Archer",                    direction: out, method: "REST API",          status: Available }
+  - { category: "GRC / audit",          name: "ServiceNow GRC / IRM",          direction: bi, method: "REST API",           status: Connected }
+  - { category: "GRC / audit",          name: "OneTrust · LogicGate · AuditBoard", direction: out, method: "API / webhook", status: Available }
+  - { category: "Threat intel",         name: "Dragos WorldView · MISP",       direction: in, method: "TAXII / API",        status: Connected }
+  - { category: "Threat intel",         name: "Mandiant · OpenCTI · VirusTotal", direction: in, method: "API",             status: Available }
+  - { category: "Threat intel",         name: "CISA ICS-CERT / KEV feed",      direction: in, method: "STIX / TAXII 2.1",   status: Connected }
+  - { category: "Threat intel",         name: "MITRE ATT&CK for ICS (STIX)",   direction: in, method: "STIX bundle",        status: Connected }
+  - { category: "Threat intel",         name: "Nozomi Labs · Claroty Team82",  direction: in, method: "TAXII / API",        status: Available }
+  - { category: "Cloud / IIoT",         name: "AWS IoT · Security Lake",       direction: in, method: "API / OCSF",         status: Connected }
+  - { category: "Cloud / IIoT",         name: "Azure IoT Hub · GCP",           direction: in, method: "API",               status: Available }
+  - { category: "Cloud / IIoT",         name: "MQTT broker (IIoT fleet)",      direction: in, method: "MQTT sub",           status: Connected }

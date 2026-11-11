@@ -1,0 +1,91 @@
+# ==============================================================================
+#  NERVE Cortex(TM) - PROPRIETARY PLATFORM CONFIGURATION  (root)
+#  (c) 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL.
+#
+#  This is the master config for the NERVE Cortex platform. It is the single
+#  source of truth: the backend engine loads it at boot and the console renders
+#  branding, feature flags and the plugin marketplace from it (GET /api/config).
+#
+#  HOW UPDATES PROPAGATE
+#  ---------------------
+#  A person, the `nervectl` CLI, or an LLM (via POST /api/engine/update) edits a
+#  config file below. The change is schema-validated, written back, and the
+#  engine hot-reloads (POST /api/engine/reload) - so one edit updates detection,
+#  response, connectors and the UI together. Nothing is hard-coded in the engine.
+# ==============================================================================
+
+product:
+  name: NERVE Cortex
+  edition: Platform
+  vendor: Sudheer Kumar
+  proprietary: true
+  license: proprietary
+  patent_status: patent-pending
+  version: 1.0.0
+  tagline: One platform for OT, IIoT and IoT - detection, exposure and response
+
+branding:
+  logo_mark: nerve-orbit          # rotating orbit mark rendered by the console
+  primary_accent: "#7c6cf0"
+  wordmark: NERVE
+  sub_wordmark: Cortex
+  site: Riverside Water & Power    # demo tenant; replace per customer
+
+# Operational config files that make up the engine (relative to this file).
+# The loader reads each; order is deterministic.
+includes:
+  rules:       engine/rules.yaml
+  playbooks:   engine/playbooks.yaml
+  connectors:  connectors/plugins.yaml
+  scenarios:   scenarios/scenarios.yaml
+  compliance:  compliance/frameworks.yaml
+
+engine:
+  correlation_window_hours: 72
+  score:
+    severity_weight: { Low: 1, Medium: 2, High: 3, Critical: 4 }
+    criticality_multiplier: 4.2
+    exposure_boost: 18            # added when a touched asset is internet-exposed
+    kev_boost: 6
+  detection_engines:             # the six engines; rules bind to one via `eng`
+    - Protocol
+    - Physics
+    - Baseline
+    - Boundary
+    - Sequence
+    - IIoT/IoT
+  default_scenario: water-intrusion
+
+# OT safety governs autonomy. Tier 3 is recommend-only: the engine NEVER writes
+# to a Level 0-1 controller on its own, regardless of what a playbook says.
+safety:
+  max_autonomous_tier: 1         # tiers <= this run without human approval
+  controller_write: forbidden    # hard stop - cannot be overridden by config
+  pre_action_simulation: true
+
+feature_flags:
+  ai_intelligence: true
+  predictive_forecast: true
+  secure_remote_access: true
+  zones_segmentation: true
+  vulnerability_management: true
+  threat_intel: true
+  threat_informed_defense: true    # map active-adversary TTPs to live detection coverage
+  coverage_efficacy: true          # "how much are we securing" — ATT&CK ICS / actor / capability coverage score
+  network_topology_map: true       # live Purdue-model architecture-visibility map from passive discovery
+  threat_hunting: true             # MITRE-guided, adversary-led hunt workbench
+  hyperautomation: true
+  ciso_dashboard: true
+  plugin_marketplace: true
+
+# Governs POST /api/engine/update - the hook an LLM or automation uses to change
+# the engine. Every update is validated against the schema before it is applied.
+llm_update:
+  enabled: true
+  validate_schema: true          # reject malformed rules/plugins/playbooks
+  allowed_targets: [rules, playbooks, connectors, scenarios]
+  require_reload: true           # engine re-runs analysis after a change
+  audit: true                    # every change is written to the audit trail
+  protected:                     # fields an LLM may never weaken
+    - safety.controller_write
+    - safety.max_autonomous_tier

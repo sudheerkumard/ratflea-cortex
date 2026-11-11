@@ -1,0 +1,708 @@
+# ==============================================================================
+#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
+#  (c) 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL.
+#  Managed section - edited by nervectl / /api/engine/update. Re-validate after
+#  hand edits with: nervectl validate
+# ==============================================================================
+
+rules:
+- id: CTX-P-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Controller write from non-engineering host
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+- id: CTX-P-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Program download from non-engineering host
+  tech:
+  - T0843
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+- id: CTX-P-03
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Controller switched to STOP/PROGRAM
+  tech:
+  - T0858
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+- id: CTX-P-04
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Firmware transfer to controller
+  tech:
+  - T0857
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+- id: CTX-P-05
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Remote device restart command
+  tech:
+  - T0816
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: execute
+- id: CTX-P-06
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Breaker command from non-SCADA source (IEC 104)
+  tech:
+  - T0855
+  - T0831
+  sr:
+  - SR 2.1
+  pb: RX-E1
+  kc: impact
+- id: CTX-P-07
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: IEC 61850 GOOSE from unknown publisher / stNum jump
+  tech:
+  - T0856
+  - T0830
+  sr:
+  - SR 3.1
+  pb: RX-E1
+  kc: execute
+- id: CTX-P-08
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: CIP program download or mode change (EtherNet/IP)
+  tech:
+  - T0843
+  - T0858
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+- id: CTX-P-09
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: OPC UA write/method call from unknown client
+  tech:
+  - T0855
+  sr:
+  - SR 1.2
+  pb: RX-G1
+  kc: execute
+- id: CTX-P-10
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: Controller identification / enumeration scan
+  tech:
+  - T0888
+  - T0846
+  sr:
+  - SR 6.2
+  pb: RX-G2
+  kc: develop
+- id: CTX-P-11
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Safety controller program/mode change (TriStation)
+  tech:
+  - T0880
+  sr:
+  - SR 3.4
+  pb: RX-O1
+  kc: modify
+- id: CTX-P-12
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Modify controller tasking / logic block change
+  tech:
+  - T0821
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+- id: CTX-P-13
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Unknown device speaking industrial protocol
+  tech:
+  - T0848
+  sr:
+  - SR 1.2
+  pb: RX-G2
+  kc: develop
+- id: CTX-P-14
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: Unauthorized time-sync / clock change to controller
+  tech:
+  - T0856
+  sr:
+  - SR 3.1
+  pb: RX-G1
+  kc: develop
+- id: CTX-P-15
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Block or suppress command/reporting message
+  tech:
+  - T0803
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: execute
+- id: CTX-P-16
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: BACnet write to building controller from non-BMS host
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G2
+  kc: execute
+- id: CTX-F-01
+  eng: Physics
+  dom: ot
+  sev: Critical
+  name: Setpoint outside safe envelope
+  tech:
+  - T0836
+  sr:
+  - SR 3.6
+  pb: RX-G1
+  kc: impact
+- id: CTX-F-02
+  eng: Physics
+  dom: ot
+  sev: Critical
+  name: Sensor value / cross-tag physics mismatch
+  tech:
+  - T0856
+  sr:
+  - SR 3.6
+  pb: RX-G1
+  kc: impact
+- id: CTX-F-03
+  eng: Physics
+  dom: ot
+  sev: High
+  name: Setpoint step exceeds allowed rate of change
+  tech:
+  - T0836
+  sr:
+  - SR 3.6
+  pb: RX-G1
+  kc: execute
+- id: CTX-F-04
+  eng: Physics
+  dom: ot
+  sev: High
+  name: Alarm limit widened or shelved
+  tech:
+  - T0878
+  sr:
+  - SR 6.2
+  pb: RX-G1
+  kc: execute
+- id: CTX-F-05
+  eng: Physics
+  dom: ot
+  sev: Critical
+  name: Dosing/emission value beyond regulatory limit
+  tech:
+  - T0836
+  - T0831
+  sr:
+  - SR 3.6
+  pb: RX-G1
+  kc: impact
+- id: CTX-F-06
+  eng: Physics
+  dom: ot
+  sev: High
+  name: Sensor flatline / frozen value (loss of view)
+  tech:
+  - T0856
+  sr:
+  - SR 3.6
+  pb: RX-G1
+  kc: execute
+- id: CTX-F-07
+  eng: Physics
+  dom: ot
+  sev: Critical
+  name: Actuator command without expected feedback
+  tech:
+  - T0831
+  sr:
+  - SR 3.6
+  pb: RX-G1
+  kc: impact
+- id: CTX-F-08
+  eng: Physics
+  dom: ot
+  sev: Critical
+  name: Safety trip threshold modified
+  tech:
+  - T0836
+  - T0880
+  sr:
+  - SR 3.6
+  pb: RX-O1
+  kc: modify
+- id: CTX-B-01
+  eng: Baseline
+  dom: ot
+  sev: Medium
+  name: New communication pair at Level 0-2
+  tech:
+  - T0886
+  sr:
+  - SR 5.1
+  pb: RX-G2
+  kc: pivot
+- id: CTX-B-02
+  eng: Baseline
+  dom: ot
+  sev: Medium
+  name: Bulk tag reads above baseline
+  tech:
+  - T0861
+  sr:
+  - SR 6.2
+  pb: RX-G1
+  kc: develop
+- id: CTX-B-03
+  eng: Baseline
+  dom: ot
+  sev: High
+  name: Engineering change outside maintenance window
+  tech:
+  - T0843
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+- id: CTX-B-04
+  eng: Baseline
+  dom: ot
+  sev: Medium
+  name: Wireless de-authentication burst
+  tech:
+  - T0814
+  sr:
+  - SR 7.1
+  pb: RX-G2
+  kc: execute
+- id: CTX-B-05
+  eng: Baseline
+  dom: ot
+  sev: Medium
+  name: Periodic beaconing to a new external destination
+  tech:
+  - T0869
+  sr:
+  - SR 5.2
+  pb: RX-G2
+  kc: install
+- id: CTX-B-06
+  eng: Baseline
+  dom: ot
+  sev: Medium
+  name: Network sniffing / port-mirror anomaly
+  tech:
+  - T0842
+  sr:
+  - SR 6.2
+  pb: RX-G2
+  kc: develop
+- id: CTX-B-07
+  eng: Baseline
+  dom: x
+  sev: High
+  name: 'UEBA: engineering account anomalous activity'
+  tech:
+  - T0859
+  sr:
+  - SR 1.11
+  pb: RX-G3
+  kc: act1
+- id: CTX-B-08
+  eng: Baseline
+  dom: ot
+  sev: Medium
+  name: Removable media connected to engineering workstation
+  tech:
+  - T0847
+  sr:
+  - SR 3.2
+  pb: RX-G3
+  kc: delivery
+- id: CTX-B-09
+  eng: Baseline
+  dom: ot
+  sev: Medium
+  name: Protocol function anomaly vs learned profile
+  tech:
+  - T0830
+  sr:
+  - SR 3.1
+  pb: RX-G1
+  kc: develop
+- id: CTX-B-10
+  eng: Baseline
+  dom: x
+  sev: High
+  name: Lateral tool transfer into the control zone
+  tech:
+  - T0867
+  sr:
+  - SR 5.1
+  pb: RX-G2
+  kc: pivot
+- id: CTX-G-01
+  eng: Boundary
+  dom: x
+  sev: High
+  name: Purdue conduit bypass (L4-5 to L0-2)
+  tech:
+  - T0886
+  sr:
+  - SR 5.1
+  pb: RX-G2
+  kc: pivot
+- id: CTX-G-02
+  eng: Boundary
+  dom: x
+  sev: Critical
+  name: Vendor session then controller change
+  tech:
+  - T0822
+  - T0886
+  sr:
+  - SR 2.6
+  pb: RX-O1
+  kc: pivot
+- id: CTX-G-03
+  eng: Boundary
+  dom: x
+  sev: High
+  name: Login to internet-exposed HMI
+  tech:
+  - T0883
+  sr:
+  - SR 5.2
+  pb: RX-G2
+  kc: delivery
+- id: CTX-G-04
+  eng: Boundary
+  dom: x
+  sev: Critical
+  name: Ransomware/wiper precursor on HMI or EWS
+  tech:
+  - T1486
+  - T0828
+  sr:
+  - SR 7.3
+  pb: RX-G3
+  kc: install
+- id: CTX-G-05
+  eng: Boundary
+  dom: x
+  sev: High
+  name: Default credentials used on HMI/controller
+  tech:
+  - T0812
+  sr:
+  - SR 1.5
+  pb: RX-G2
+  kc: delivery
+- id: CTX-G-06
+  eng: Boundary
+  dom: x
+  sev: High
+  name: Exploit against public-facing OT application
+  tech:
+  - T0819
+  sr:
+  - SR 5.2
+  pb: RX-G2
+  kc: delivery
+- id: CTX-G-07
+  eng: Boundary
+  dom: x
+  sev: Medium
+  name: New remote-access account created for OT
+  tech:
+  - T0859
+  sr:
+  - SR 1.13
+  pb: RX-G3
+  kc: install
+- id: CTX-G-08
+  eng: Boundary
+  dom: x
+  sev: High
+  name: Exploitation of remote services into DMZ
+  tech:
+  - T0886
+  sr:
+  - SR 5.2
+  pb: RX-G2
+  kc: pivot
+- id: CTX-G-09
+  eng: Boundary
+  dom: ot
+  sev: Medium
+  name: Replication through removable media (cross-zone)
+  tech:
+  - T0847
+  sr:
+  - SR 3.2
+  pb: RX-G3
+  kc: delivery
+- id: CTX-IT-01
+  eng: Boundary
+  dom: it
+  sev: Medium
+  name: Brute force then successful logon
+  tech:
+  - T1110
+  - T1078
+  sr:
+  - SR 1.11
+  pb: RX-G3
+  kc: delivery
+- id: CTX-IT-02
+  eng: Boundary
+  dom: it
+  sev: High
+  name: Credential dumping on boundary host
+  tech:
+  - T1003.001
+  sr:
+  - SR 3.2
+  pb: RX-G3
+  kc: act1
+- id: CTX-IT-03
+  eng: Boundary
+  dom: it
+  sev: High
+  name: Remote service creation over admin share (PsExec)
+  tech:
+  - T1021.002
+  sr:
+  - SR 2.1
+  pb: RX-G3
+  kc: act1
+- id: CTX-I-01
+  eng: IIoT/IoT
+  dom: ot
+  sev: High
+  name: IIoT gateway beaconing to unknown cloud endpoint
+  tech:
+  - T0869
+  - T0884
+  sr:
+  - SR 5.2
+  pb: RX-G2
+  kc: install
+- id: CTX-I-02
+  eng: IIoT/IoT
+  dom: ot
+  sev: High
+  name: IoT device exposed with default credentials
+  tech:
+  - T0883
+  - T0812
+  sr:
+  - SR 1.5
+  pb: RX-G2
+  kc: delivery
+- id: CTX-I-03
+  eng: IIoT/IoT
+  dom: ot
+  sev: High
+  name: IIoT/IoT firmware OTA from unapproved source
+  tech:
+  - T0857
+  sr:
+  - SR 3.4
+  pb: RX-G2
+  kc: modify
+- id: CTX-I-04
+  eng: IIoT/IoT
+  dom: ot
+  sev: Medium
+  name: Rogue BACnet/Modbus device on building network
+  tech:
+  - T0848
+  sr:
+  - SR 1.2
+  pb: RX-G2
+  kc: develop
+- id: CTX-I-05
+  eng: IIoT/IoT
+  dom: ot
+  sev: High
+  name: IP camera stream / credential exfiltration
+  tech:
+  - T0869
+  sr:
+  - SR 5.2
+  pb: RX-G2
+  kc: install
+- id: CTX-I-06
+  eng: IIoT/IoT
+  dom: ot
+  sev: Medium
+  name: IIoT cloud API key abuse / anomalous API use
+  tech:
+  - T0884
+  sr:
+  - SR 5.2
+  pb: RX-G2
+  kc: install
+- id: CTX-I-07
+  eng: IIoT/IoT
+  dom: ot
+  sev: High
+  name: IoT botnet behaviour (Mirai-class scan/DoS)
+  tech:
+  - T0814
+  sr:
+  - SR 7.1
+  pb: RX-G2
+  kc: execute
+- id: CTX-I-08
+  eng: IIoT/IoT
+  dom: ot
+  sev: Medium
+  name: Zigbee/BLE wireless protocol anomaly
+  tech:
+  - T0860
+  sr:
+  - SR 7.1
+  pb: RX-G2
+  kc: develop
+- id: CTX-S-01
+  eng: Sequence
+  dom: x
+  sev: Critical
+  name: Discovery then control command (same source, 24h)
+  tech:
+  - T0846
+  - T0855
+  sr:
+  - SR 6.2
+  pb: RX-G1
+  kc: execute
+- id: CTX-S-02
+  eng: Sequence
+  dom: x
+  sev: Critical
+  name: Exposure reported by OT-ASM used in attack
+  tech:
+  - T0883
+  - T0819
+  sr:
+  - SR 5.2
+  pb: RX-G2
+  kc: delivery
+- id: CTX-S-03
+  eng: Sequence
+  dom: x
+  sev: Critical
+  name: Safety-system tampering + process change (6h)
+  tech:
+  - T0880
+  sr:
+  - SR 3.4
+  pb: RX-O1
+  kc: impact
+- id: CTX-S-04
+  eng: Sequence
+  dom: x
+  sev: Critical
+  name: Breaker commands to 2+ devices within 5 min
+  tech:
+  - T0831
+  - T0813
+  sr:
+  - SR 7.1
+  pb: RX-E1
+  kc: impact
+- id: CTX-S-05
+  eng: Sequence
+  dom: x
+  sev: Critical
+  name: IT credential compromise then OT write (72h)
+  tech:
+  - T1078
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+- id: CTX-S-06
+  eng: Sequence
+  dom: x
+  sev: Critical
+  name: Full ransomware chain reaching OT
+  tech:
+  - T1486
+  - T0828
+  sr:
+  - SR 7.3
+  pb: RX-G3
+  kc: impact
+- id: CTX-S-07
+  eng: Sequence
+  dom: x
+  sev: High
+  name: Vendor access then logic change then golden-image drift
+  tech:
+  - T0822
+  - T0843
+  sr:
+  - SR 3.4
+  pb: RX-O1
+  kc: modify
+- id: CTX-S-08
+  eng: Sequence
+  dom: x
+  sev: High
+  name: Reconnaissance sweep across multiple zones
+  tech:
+  - T0846
+  - T0840
+  sr:
+  - SR 6.2
+  pb: RX-G2
+  kc: develop
