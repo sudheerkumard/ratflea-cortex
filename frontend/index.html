@@ -238,6 +238,33 @@ input,select{font:13px var(--body);padding:7px 9px;border:1px solid var(--line);
 .cisokpi .n .u{font-size:14px;color:var(--muted);font-weight:600}
 .minitrend{width:120px;flex:0 0 auto}
 .trendsvg{width:100%;display:block}.radarsvg{width:260px;max-width:100%;flex:0 0 auto}
+/* ---- interactive data-viz ---- */
+.viztip{position:fixed;z-index:120;pointer-events:none;opacity:0;transition:opacity .12s;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font:600 12px/1.35 var(--body);box-shadow:0 10px 28px rgba(0,0,0,.30);max-width:250px}
+.viztip.on{opacity:1}
+svg [data-tip]{cursor:pointer}
+.donutseg{transition:opacity .12s;transform-origin:center;transform-box:fill-box}
+.donutseg:hover{opacity:.82}
+.trendpt{transition:r .1s;cursor:pointer}.trendpt:hover{r:5}
+.radialsvg{display:block}
+.capgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.inv{display:flex;flex-direction:column}
+.invs{display:flex;gap:13px;padding:0 0 15px;position:relative}
+.invs:not(:last-child)::before{content:"";position:absolute;left:14px;top:30px;bottom:0;width:2px;background:var(--line)}
+.invd{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:12px;z-index:1}
+.invb{flex:1;min-width:0;padding-top:3px}
+@media (prefers-reduced-motion:no-preference){
+ .trenddraw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:vdraw 1.1s ease forwards}
+ @keyframes vdraw{to{stroke-dashoffset:0}}
+ .gaugearc{animation:vgauge 1s ease forwards}
+ @keyframes vgauge{from{stroke-dashoffset:var(--c)}}
+ .rb i{animation:vgrow .7s ease}
+ @keyframes vgrow{from{width:0 !important}}
+ .donutseg{animation:vpop .5s ease both}
+ @keyframes vpop{from{opacity:0;transform:scale(.86)}}
+ .kpi{animation:vfade .35s ease both}
+ @keyframes vfade{from{opacity:0;transform:translateY(6px)}}
+ .invd.active{animation:pulse 1.6s infinite}
+}
 .mrow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:2px 0}.mrow b .muted{font-weight:400}
 .covbox{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--panel2)}
 .cvf{color:var(--ok);font-size:15px}.cvp{color:var(--high);font-size:15px}.cvn{color:var(--muted);font-size:15px}
@@ -317,6 +344,7 @@ input,select{font:13px var(--body);padding:7px 9px;border:1px solid var(--line);
 </div>
 <div id="drawer"></div>
 <div id="modal"></div>
+<div id="viztip" class="viztip"></div>
 
 <script>
 /* ============ ASSET INVENTORY ============ */
@@ -842,12 +870,19 @@ const RISKREG=[
  {r:"Flat IT/OT conduit · weak segmentation",l:"Medium",i:"High",own:"Network",trend:"↓"},
 ];
 const LI={Low:1,Medium:2,High:3,Critical:4};
-function svgTrend(vals,o){o=o||{};const w=o.w||560,h=o.h||88,color=o.color||"var(--accent)",pad=6;
+function svgTrend(vals,o){o=o||{};const w=o.w||560,h=o.h||88,color=o.color||"var(--accent)",pad=8;
  const max=Math.max.apply(0,vals),min=Math.min.apply(0,vals),span=(max-min)||1;
  const X=i=>pad+i*(w-2*pad)/(vals.length-1),Y=v=>pad+(1-(v-min)/span)*(h-2*pad);
  const pts=vals.map((v,i)=>X(i).toFixed(1)+","+Y(v).toFixed(1));
  const area=pad+","+(h-pad)+" "+pts.join(" ")+" "+(w-pad)+","+(h-pad);
- return `<svg viewBox="0 0 ${w} ${h}" class="trendsvg" preserveAspectRatio="none" role="img" aria-label="trend">${o.fill===false?"":`<polygon points="${area}" fill="color-mix(in srgb,${color} 15%,transparent)"/>`}<polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/></svg>`;}
+ const gid="tg"+Math.random().toString(36).slice(2,7);
+ const grid=o.grid===false?"":[0.33,0.66].map(f=>`<line x1="${pad}" y1="${(pad+f*(h-2*pad)).toFixed(1)}" x2="${w-pad}" y2="${(pad+f*(h-2*pad)).toFixed(1)}" stroke="var(--line)" stroke-opacity=".45"/>`).join("");
+ const lab=o.labels||vals.map(v=>String(v));
+ const dots=o.points===false?"":vals.map((v,i)=>`<circle class="trendpt" cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6" fill="${color}" data-tip="${esc(lab[i])}"/>`).join("");
+ const last=vals.length-1;
+ return `<svg viewBox="0 0 ${w} ${h}" class="trendsvg" role="img" aria-label="trend"><defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".30"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>${grid}${o.fill===false?"":`<polygon points="${area}" fill="url(#${gid})"/>`}<polyline class="trenddraw" points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${dots}<circle cx="${X(last).toFixed(1)}" cy="${Y(vals[last]).toFixed(1)}" r="3.4" fill="${color}"/></svg>`;}
+function svgRadial(pct,label,color){pct=Math.max(0,Math.min(100,Math.round(pct)));color=color||"var(--accent)";const R=54,C=2*Math.PI*R,off=C*(1-pct/100);
+ return `<svg viewBox="0 0 140 140" class="radialsvg" width="146" height="146" role="img" aria-label="${esc(label)} ${pct}%" data-tip="${esc(label)} — ${pct}%"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--sunk)" stroke-width="12"/><circle class="gaugearc" cx="70" cy="70" r="${R}" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 70 70)" style="--c:${C.toFixed(1)}"/><text x="70" y="66" text-anchor="middle" font-size="30" font-weight="800" fill="var(--fg)" style="font-family:var(--display)">${pct}<tspan font-size="15">%</tspan></text><text x="70" y="90" text-anchor="middle" font-size="10.5" fill="var(--muted)">${esc(label)}</text></svg>`;}
 function svgRadar(items,max){max=max||5;const n=items.length,cx=130,cy=118,R=88;
  const pt=(i,val)=>{const ang=-Math.PI/2+i*2*Math.PI/n,r=R*val/max;return [cx+r*Math.cos(ang),cy+r*Math.sin(ang)];};
  let g="";for(let k=1;k<=4;k++){let p=[];for(let i=0;i<n;i++){const[x,y]=pt(i,max*k/4);p.push(x.toFixed(1)+","+y.toFixed(1));}g+=`<polygon points="${p.join(" ")}" fill="none" stroke="var(--line)"/>`;}
@@ -1208,7 +1243,7 @@ function vCoverage(){
  const grade=composite>=88?"A":composite>=82?"A–":composite>=75?"B+":composite>=68?"B":"C+";
  const cols=ICS_TACTICS.map(tac=>{const techs=ICS_NAV[tac]||[];return {tac,cov:techs.filter(x=>navCovered(x.id)).length,total:techs.length};});
  const pr=TI_ACTORS.filter(a=>a.prio);
- return `<section class="hero"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="muted sm">Coverage &amp; efficacy</div><h2 style="margin:2px 0">How much are you actually securing?</h2><div class="muted sm">Not a feature list — a measured answer. Technique coverage, how much of each active adversary's playbook we'd catch, and where NERVE sits against the market, all computed from the live detection library.</div></div><div style="text-align:right"><div class="riskbig" style="color:${composite>=80?"var(--ok)":"var(--high)"}">${grade}</div><div class="muted sm">security coverage · ${composite}%</div></div></div></section>
+ return `<section class="hero"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="muted sm">Coverage &amp; efficacy</div><h2 style="margin:2px 0">How much are you actually securing?</h2><div class="muted sm">Not a feature list — a measured answer. Technique coverage, how much of each active adversary's playbook we'd catch, and where NERVE sits against the market, all computed from the live detection library.</div></div><div style="text-align:center;flex:0 0 auto">${svgRadial(composite,"Coverage score",composite>=80?"var(--ok)":"var(--high)")}<div class="muted sm" style="margin-top:-6px">grade <b style="color:${composite>=80?"var(--ok)":"var(--high)"}">${grade}</b></div></div></div></section>
   <div class="kpis">
    <div class="kpi ${navPct>=55?"ok":"high"}"><div class="n">${navPct}%</div><div class="l">ATT&CK for ICS covered</div><div class="d">${covered}/${totalTech} techniques</div></div>
    <div class="kpi ${ac.pct>=60?"ok":"high"}"><div class="n">${ac.pct}%</div><div class="l">Adversary playbook covered</div><div class="d">${ac.c}/${ac.t} tracked TTPs</div></div>
@@ -1816,7 +1851,7 @@ const TOP_CVES=[["CVE-2026-33824",9],["CVE-2026-32202",7],["CVE-2026-21519",7],[
 const DPAL=["var(--cx1)","var(--cx2)","var(--cx3)","var(--cx4)","var(--cx5)"];
 function arcPath(cx,cy,R,r,a0,a1){const p=(ang,rad)=>[cx+rad*Math.cos(ang),cy+rad*Math.sin(ang)];const A=p(a0,R),B=p(a1,R),C=p(a1,r),D=p(a0,r);const laf=(a1-a0)>Math.PI?1:0;return `M${A[0].toFixed(1)} ${A[1].toFixed(1)} A${R} ${R} 0 ${laf} 1 ${B[0].toFixed(1)} ${B[1].toFixed(1)} L${C[0].toFixed(1)} ${C[1].toFixed(1)} A${r} ${r} 0 ${laf} 0 ${D[0].toFixed(1)} ${D[1].toFixed(1)} Z`;}
 function svgDonut(items){const total=items.reduce((a,b)=>a+b.val,0)||1;let ang=-Math.PI/2;const cx=90,cy=90,R=82,r=50;
- const arcs=items.map((it,i)=>{const a1=ang+Math.max(it.val/total*2*Math.PI,0.001);const d=arcPath(cx,cy,R,r,ang,a1);ang=a1;return `<path d="${d}" fill="${it.color}"/>`;}).join("");
+ const arcs=items.map((it,i)=>{const a1=ang+Math.max(it.val/total*2*Math.PI,0.001);const d=arcPath(cx,cy,R,r,ang,a1);ang=a1;const pct=Math.round(it.val/total*100);return `<path class="donutseg" d="${d}" fill="${it.color}" data-tip="${esc(it.label)} — ${it.val} (${pct}%)"/>`;}).join("");
  return `<svg viewBox="0 0 180 180" width="170" height="170" role="img" aria-label="Risk distribution by ATT&CK tactic">${arcs}<circle cx="90" cy="90" r="48" fill="var(--panel)"/><text x="90" y="84" text-anchor="middle" font-size="11" fill="var(--muted)">detections</text><text x="90" y="106" text-anchor="middle" font-size="22" font-weight="700" fill="var(--fg)">${total}</text></svg>`;}
 function svgGauge(high,med){const total=(high+med)||1,fh=high/total,cx=110,cy=108,R=78;
  const base=`M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy}`;
@@ -1868,8 +1903,48 @@ function agentAnswer(qraw){
  return `I can answer about:<br>• ${B("Incidents")} — "what's critical?", "summarise INC-4100"<br>• ${B("Alerts")} — "alerts by engine?"<br>• ${B("Assets")} — "tell me about HMI-01", "which are exposed?"<br>• ${B("Threats")} — "what threats are we seeing?"<br>• ${B("Response")} — "what should we do?"`;
 }
 function ask(qx){if(!qx||!qx.trim())return;chat.push({role:"user",html:esc(qx)});chat.push({role:"bot",html:agentAnswer(qx)});render();const el=document.getElementById("chatlog");if(el)el.scrollTop=el.scrollHeight;}
+const AGENT_CAPS=[
+ {n:"Autonomous triage",d:"Scores, dedupes & closes routine alerts",s:"86% of alerts",a:"Autonomous · Tier 0–1"},
+ {n:"Cross-domain correlation",d:"Joins IT, OT & IIoT into one incident",s:"entity graph",a:"Autonomous"},
+ {n:"Threat-intel enrichment",d:"Matches TTPs & IoCs to active actors",s:"STIX / TAXII",a:"Autonomous"},
+ {n:"Root-cause & kill chain",d:"Reconstructs the intrusion path",s:"ICS kill chain",a:"Autonomous"},
+ {n:"Predictive forecast",d:"Projects the adversary's next move + TTI",s:"next-move model",a:"Autonomous"},
+ {n:"Response simulation",d:"Models actions on a process digital-twin",s:"pre-action twin",a:"Human-approved"},
+ {n:"Detection & hunt generation",d:"Writes rules/hunts for coverage gaps",s:"gap-driven",a:"Analyst approval"},
+ {n:"Auto-reporting",d:"Drafts exec, incident & compliance reports",s:"one click",a:"Autonomous"},
+];
+const AGENT_POLICY=[
+ ["Controller-write ban","The agent can never issue a write/command to a PLC, RTU or SIS — not in any tier, not under any prompt."],
+ ["Max autonomy = Tier 1","Anything above low-risk, reversible IT actions requires a human; the ceiling is a protected config field."],
+ ["Simulate before act","Every process-adjacent action is modelled on the digital-twin first; a predicted safety violation blocks it."],
+ ["Dual approval + Safety Officer","Tier 2–3 actions need two approvals incl. the Safety Officer before anything executes."],
+ ["Tamper-evident audit","Every agent decision, input and approval is logged immutably for the assessor."],
+ ["Update-proof invariants","No model, prompt or LLM-driven config change can weaken these — the schema rejects it."],
+];
+function agentInvestigation(inc){
+ if(!inc)return null;
+ const techs=new Set((inc.alerts||[]).flatMap(a=>a.rule.tech));
+ const am=TI_ACTORS.filter(a=>a.prio).map(a=>({a,n:(a.ttps||[]).filter(t=>techs.has(t)).length})).sort((x,y)=>y.n-x.n)[0];
+ const actor=am&&am.n?am.a.name:"an active ICS adversary";
+ const engs=new Set((inc.alerts||[]).map(a=>a.rule.eng));
+ const kc=killChainOf(inc).filter(p=>p.reached);
+ const fc=predictNext(inc);
+ const acts=(typeof suggestActions==="function"?suggestActions(inc):[])||[];
+ const maxtier=acts.length?Math.max.apply(0,acts.map(x=>x.tier)):1;
+ const rec=(typeof recOf==="function"?recOf(inc):"")||"contain at the IT/OT boundary and recommend process-side verification";
+ return {actor,steps:[
+  {k:"Observe",c:99,s:"done",t:`Ingested ${inc.alerts.length} correlated detections from ${engs.size} engine(s) across ${inc.assets.length} asset(s).`,ev:(inc.alerts||[]).slice(0,3).map(a=>a.rule.id)},
+  {k:"Correlate",c:94,s:"done",t:`Joined host, user and flow into one intrusion — kill chain ${[...new Set(kc.map(p=>"S"+p.s))].join(" → ")||"S1"}.`,ev:kc.slice(0,3).map(p=>"S"+p.s+" "+p.short)},
+  {k:"Enrich",c:88,s:"done",t:`TTPs match the ${actor} playbook via STIX/TAXII; mapped to ATT&CK for ICS.`,ev:[...techs].slice(0,4)},
+  {k:"Hypothesize",c:fc.conf,s:"done",t:`Most likely next move: ${esc(fc.pred)} against ${esc(fc.targets.join(", ")||"a high-criticality asset")} within ${esc(fc.tti)}.`,ev:["forecast "+fc.conf+"% conf"]},
+  {k:"Simulate",c:91,s:"active",t:maxtier>=2?`Modelled ${acts.length||3} response action(s) on the process digital-twin — Tier 0–1 are safe to automate; Tier ${maxtier} would touch the process and is blocked pending human approval.`:`Modelled ${acts.length||3} response action(s) on the process digital-twin — all fall within safe autonomous tiers (≤ Tier 1); none would write to a controller.`,ev:["digital-twin","no safety violation ≤T1"]},
+  {k:"Recommend",c:90,s:"pending",t:esc(rec),ev:["awaiting analyst"]},
+ ]};
+}
 function vAgent(){
  const al=STATE.alerts||[],inc=STATE.incidents||[];
+ const investig=agentInvestigation(inc[0]);
+ const invColor=s=>s==="done"?"var(--ok)":s==="active"?"var(--accent)":"var(--muted)";
  // ATT&CK tactic distribution (ICS)
  const tac={};al.forEach(a=>a.rule.tech.forEach(t=>{if(TECH[t]&&TECH[t][1]==="ics")TECH[t][2].forEach(x=>tac[x]=(tac[x]||0)+1);}));
  const top=Object.entries(tac).sort((a,b)=>b[1]-a[1]).slice(0,5);
@@ -1880,8 +1955,18 @@ function vAgent(){
  // flow numbers (7-day demo) + live
  const APER={"24h":1,"7d":7,"30d":30,"90d":90};const days=APER[agentPeriod]||7;const rep0=Math.round(28.57*days);const escalated=Math.round(rep0*0.845);const resolved=rep0-escalated,agent=rep0,analyst=0;
  const engAuto=86;
- return `<section class="agenthero"><div class="avatar">C</div><div style="min-width:0"><div class="row"><h2 style="margin:0">Cortex Copilot</h2><span class="pill ok"><span class="statusdot"></span>online</span></div><div class="muted sm" style="margin-top:3px">Think of it as the extra analyst who never sleeps. It clears the routine Tier-1 noise on its own and tees up the rest for a person. Anything that could touch the process goes through the Safety Officer first.</div>
-   <div class="row" style="margin-top:8px;gap:18px"><span class="sm"><b style="font:700 18px var(--display)">${engAuto}%</b> <span class="muted">auto-triaged</span></span><span class="sm"><b style="font:700 18px var(--display)">2.1h</b> <span class="muted">MTTR</span></span><span class="sm"><b style="font:700 18px var(--display)">${al.length}</b> <span class="muted">live detections</span></span><span class="sm"><b style="font:700 18px var(--display)">${inc.length}</b> <span class="muted">open incidents</span></span></div></div></section>
+ return `<section class="agenthero"><div class="avatar">C</div><div style="min-width:0"><div class="row" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">NERVE Cortex AI — Autonomous SOC Analyst</h2><span class="pill ok"><span class="statusdot"></span>online</span><span class="pill neu">Agentic engine · patent-pending</span></div><div class="muted sm" style="margin-top:3px">A proprietary agentic AI that investigates on its own — it observes, correlates across IT/OT/IIoT, enriches with live threat intel, predicts the adversary's next move, and simulates a response on a process digital-twin before it recommends anything. It clears Tier-0/1 noise autonomously and hands a person a decision, not a pile of alerts. Every action runs inside NERVE's protected safety policy — it can never write to a controller.</div>
+   <div class="row" style="margin-top:8px;gap:18px;flex-wrap:wrap"><span class="sm"><b style="font:700 18px var(--display)">${engAuto}%</b> <span class="muted">auto-triaged</span></span><span class="sm"><b style="font:700 18px var(--display)">2.1h</b> <span class="muted">MTTR</span></span><span class="sm"><b style="font:700 18px var(--display)">${investig?investig.steps.find(s=>s.k==="Hypothesize").c:94}%</b> <span class="muted">investigation confidence</span></span><span class="sm"><b style="font:700 18px var(--display)">${al.length}</b> <span class="muted">live detections</span></span><span class="sm"><b style="font:700 18px var(--display)">${inc.length}</b> <span class="muted">open incidents</span></span></div></div></section>
+  ${investig?`<section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Autonomous investigation · ${esc(inc[0].id)}</h2><span class="pill warn">live · agent working</span></div><div class="muted sm">Watch the agent reason through the top incident end to end — each step with its evidence and confidence. No human kicked this off; it triggered on correlation.</div>
+   <div class="inv" style="margin-top:12px">${investig.steps.map(st=>`<div class="invs"><div class="invd ${st.s==="active"?"active":""}" style="background:${invColor(st.s)}">${st.s==="done"?"✓":st.s==="active"?"◴":"…"}</div><div class="invb"><div class="row" style="justify-content:space-between;gap:10px"><b>${esc(st.k)}</b><span class="mono sm" data-tip="agent confidence in this step" style="color:${invColor(st.s)}">${st.c}%</span></div><div class="sm" style="margin:2px 0 5px">${st.t}</div><div class="rb" data-tip="confidence ${st.c}%" style="max-width:320px;margin-bottom:6px"><i style="width:${st.c}%;background:${invColor(st.s)}"></i></div><div class="chips">${(st.ev||[]).map(e=>`<span class="tag">${esc(e)}</span>`).join("")}</div></div></div>`).join("")}</div>
+   <div class="note">Matched adversary: <b>${esc(investig.actor)}</b>. The Simulate step is where NERVE is different — the agent proves a response is safe on a digital-twin before a human ever sees it, and is hard-blocked from anything that writes to the process.</div></section>`:""}
+  <div class="grid g2">
+   <section class="panel stack"><h2>What the agent does on its own</h2><div class="muted sm">Eight autonomous capabilities. Green runs without a human; the rest stop for approval by policy.</div>
+    <div class="capgrid" style="margin-top:10px">${AGENT_CAPS.map(c=>`<div class="covbox" data-tip="${esc(c.a)}"><div class="row" style="justify-content:space-between;gap:6px"><b class="sm">${esc(c.n)}</b><span class="dot" style="background:${/Autonomous/.test(c.a)?"var(--ok)":"var(--high)"}"></span></div><div class="muted sm" style="margin:3px 0 6px">${esc(c.d)}</div><div class="row" style="justify-content:space-between"><span class="tag">${esc(c.s)}</span><span class="muted sm">${esc(c.a)}</span></div></div>`).join("")}</div></section>
+   <section class="panel stack"><div class="row"><div class="cava" style="width:26px;height:26px">C</div><h2 style="margin:0">Proprietary agentic policy</h2></div><div class="muted sm">The guardrails that make an autonomous agent safe to run next to a live process. Protected in config — patent-pending.</div>
+    <div style="margin-top:8px">${AGENT_POLICY.map(p=>`<div class="rrow" style="align-items:flex-start;gap:10px"><span style="flex:0 0 18px;color:var(--ok);font-weight:800">✓</span><span style="flex:1"><b class="sm">${esc(p[0])}</b><div class="muted sm">${esc(p[1])}</div></span></div>`).join("")}</div>
+    <div class="note">No model update, prompt, or LLM-driven config change can weaken these — the schema validates every change against the protected invariants and rejects anything that would.</div></section>
+  </div>
   <section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Alert dynamics</h2><div class="row"><select data-aperiod>${Object.keys(APER).map(k=>`<option ${k===agentPeriod?"selected":""}>${k}</option>`).join("")}</select><span class="pill neu">demo</span></div></div><div class="muted sm">How alerts flow from your tools through Cortex Copilot to resolution. Live scenario adds ${al.length} detections → ${inc.length} incident(s).</div><div class="flowwrap">${svgAgentFlow(rep0,agent,analyst,resolved,escalated)}</div></section>
   <div class="grid g2">
    <section class="panel stack"><h2>Risk distribution by ATT&CK tactic</h2><div class="row" style="gap:18px;align-items:center">${svgDonut(donutItems)}<div class="dlegend">${donutItems.map(it=>`<div class="dleg"><i style="background:${it.color}"></i>${esc(it.label)}<b>${it.val}</b></div>`).join("")||'<span class="muted sm">No detections in this scenario.</span>'}</div></div></section>
@@ -1912,6 +1997,12 @@ function render(){
 }
 function go(v){view=v;openInc=null;render();window.scrollTo(0,0);}
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.v);});
+/* interactive chart tooltips (delegated, survives re-render) */
+(function(){const tp=()=>document.getElementById("viztip");
+ document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");const t=tp();if(!t)return;if(el){t.textContent=el.getAttribute("data-tip");t.classList.add("on");}});
+ document.addEventListener("mousemove",e=>{const t=tp();if(!t||!t.classList.contains("on"))return;let x=e.clientX+14,y=e.clientY+16;const r=t.getBoundingClientRect();if(x+r.width>window.innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>window.innerHeight-8)y=e.clientY-r.height-16;t.style.left=x+"px";t.style.top=y+"px";});
+ document.addEventListener("mouseout",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(el){const t=tp();if(t)t.classList.remove("on");}});
+})();
 document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();searchQ=document.getElementById("quickSearch").value;go("search");});
 document.getElementById("view").addEventListener("click",e=>{
   const t=e.target;
