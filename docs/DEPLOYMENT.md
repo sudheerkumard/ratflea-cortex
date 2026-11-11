@@ -44,3 +44,31 @@ scoped production pilot.
 - Ingest scales with collectors + bus partitions; detection engines are stateless per shard.
 - The entity-correlation window (72 h default) and baseline windows (14 days) are configurable.
 - For MSSPs, deploy one core with per-tenant isolation and per-tenant safety policies.
+
+## Restricted, proxied, or air-gapped networks (TLS inspection)
+Customer OT networks often intercept TLS or block public PyPI. If the image build
+fails with `CERTIFICATE_VERIFY_FAILED: self-signed certificate in certificate chain`,
+pick one:
+
+**A — Trust the proxy CA (cleanest).** Get the proxy's root CA (PEM) from IT and save it:
+```
+cp corp-root-ca.crt backend/certs/corp-ca.crt
+docker compose build && docker compose up
+```
+The build installs it into the image trust store; pip and the service then verify normally.
+
+**B — Internal mirror or skip-verify for named hosts (quick, for a demo).**
+```
+PIP_TRUSTED_HOST="pypi.org files.pythonhosted.org" docker compose build
+# or an internal mirror:
+PIP_INDEX_URL="https://nexus.corp/repository/pypi/simple" docker compose build
+docker compose up
+```
+
+**C — Fully offline wheelhouse (true air gap).** On a connected host, pre-download deps,
+ship them with the repo/tarball, then build with no network:
+```
+scripts/build_wheelhouse.sh          # populates backend/vendor/wheels
+docker compose build                 # auto-detects wheelhouse, installs --no-index
+```
+Nothing else changes — the build picks the wheelhouse automatically when present.

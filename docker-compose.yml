@@ -5,6 +5,11 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      args:
+        # For TLS-inspected / proxied networks (see backend/Dockerfile header).
+        # Set in your shell or .env, e.g. PIP_TRUSTED_HOST="pypi.org files.pythonhosted.org"
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-}
     image: nerve-cortex:1.0
     container_name: nerve-cortex
     environment:
