@@ -8,15 +8,18 @@ Run:  uvicorn app.main:app --reload --port 8000
 Docs: http://localhost:8000/api/docs
 """
 from __future__ import annotations
+import asyncio
 import os
+import threading
+from collections import deque
 from datetime import datetime, timezone
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import data, engine, reports, agent, nerve_config, security, store
+from . import data, engine, reports, agent, nerve_config, security, store, ingest
 
 app = FastAPI(
     title=f"{nerve_config.PRODUCT.get('name', 'NERVE Cortex')} API",
@@ -58,6 +61,57 @@ _run()
 class IngestBody(BaseModel):
     logs: str
     replace: bool = True
+
+
+class PushBody(BaseModel):
+    lines: str                       # one or more raw log lines (newline-separated)
+
+
+# ----------------------------------------------------------------- live streaming
+_WINDOW = int((nerve_config.INGESTION or {}).get("window", 400))
+LIVE_RAW: deque = deque(maxlen=_WINDOW)
+_live_seen: set = set()
+_live_lock = threading.Lock()
+
+
+def _ingest_line(line: str, source: str = "push") -> int:
+    """Process one streamed log line through the real engine; persist + broadcast."""
+    line = line.strip()
+    if not line:
+        return 0
+    with _live_lock:
+        LIVE_RAW.append(line)
+        result = engine.analyse("\n".join(LIVE_RAW))
+        STATE["raw"] = "\n".join(LIVE_RAW)
+        STATE["result"] = result
+        STATE["scenario"] = "live"
+    ingest.HUB.stats["received"] += 1
+    # publish the parsed event(s) from this line
+    evs, _bad = engine.parse(line)
+    for e in evs:
+        ingest.HUB.publish({"type": "event", "ts": e["ts"], "source": e["source"],
+                            "domain": e["domain"], "host": e.get("host"), "summary": e["summary"],
+                            "feed": source})
+    # publish any newly-seen alert (signature = rule + time + detail)
+    new_alerts = 0
+    for a in result["alerts"]:
+        sig = f'{a["rule"]["id"]}|{a["t"]}|{a["detail"]}'
+        if sig not in _live_seen:
+            _live_seen.add(sig)
+            sl = engine.slim_alert(a)
+            ingest.HUB.publish({"type": "alert", "severity": sl["severity"], "rule_id": sl["rule_id"],
+                                "name": sl["name"], "engine": sl["engine"],
+                                "host": a["events"][-1].get("host"), "detail": sl["detail"],
+                                "ts": sl["ts"], "feed": source})
+            ingest.HUB.stats["alerts"] += 1
+            new_alerts += 1
+    if len(_live_seen) > 4000:               # bound memory
+        _live_seen.clear()
+    try:
+        STORE.save_analysis("live", _snapshot(result))
+    except Exception:
+        pass
+    return new_alerts
 
 
 class AskBody(BaseModel):
@@ -105,6 +159,49 @@ def store_events(q: str = "", limit: int = 200):
 @app.get("/api/store/audit")
 def store_audit(limit: int = 100):
     return STORE.audit(limit)
+
+
+# ----------------------------------------------------------------- live streaming API
+@app.on_event("startup")
+async def _start_streaming():
+    ingest.HUB.attach_loop(asyncio.get_running_loop())
+    cfg = dict(nerve_config.INGESTION or {})
+    # make scenario telemetry available to the synthetic generator
+    cfg["_demo_lines"] = [ln for s in data.SCENARIOS.values()
+                          for ln in (s.get("logs", "") or "").splitlines() if ln.strip()]
+    mode = ingest.start(cfg, _ingest_line)
+    if mode != "off":
+        STATE["scenario"] = "live"
+
+
+@app.on_event("shutdown")
+def _stop_streaming():
+    ingest.stop_all()
+
+
+@app.get("/api/stream")
+async def stream():
+    """Server-Sent Events: live events + alerts as the engine processes the feed."""
+    return StreamingResponse(ingest.HUB.sse(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no",
+                                      "Connection": "keep-alive"})
+
+
+@app.post("/api/stream/push", dependencies=[Depends(security.require_role("responder"))])
+def stream_push(body: PushBody):
+    """HTTP push ingestion (HEC-style): post raw log lines; they stream through the engine."""
+    n = alerts = 0
+    for line in body.lines.splitlines():
+        if line.strip():
+            alerts += _ingest_line(line.strip(), "push")
+            n += 1
+    return {"ingested": n, "new_alerts": alerts, "stats": ingest.HUB.stats}
+
+
+@app.get("/api/stream/status")
+def stream_status():
+    return {"stats": ingest.HUB.stats, "window": len(LIVE_RAW),
+            "live": STATE.get("scenario") == "live"}
 
 
 @app.get("/api/overview")
@@ -228,7 +325,7 @@ def report(report_type: str, period: str = "Weekly", fmt: str = "json"):
 
 # ----------------------------------------------------------------- ingest
 @app.post("/api/ingest", dependencies=[Depends(security.require_role("responder"))])
-def ingest(body: IngestBody):
+def ingest_logs(body: IngestBody):
     STATE["raw"] = body.logs if body.replace else STATE["raw"] + "\n" + body.logs
     STATE["scenario"] = "custom"
     r = _run()

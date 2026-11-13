@@ -10,7 +10,8 @@ Start with the **[Product Overview](PRODUCT_OVERVIEW.md)** (2 pages) or the full
 |---|---|
 | [PRODUCT_OVERVIEW.md](PRODUCT_OVERVIEW.md) | Executives / evaluators — the 2-page story |
 | [PRODUCT_DOCUMENT.md](PRODUCT_DOCUMENT.md) | Everything: architecture, invention, capabilities, source, requirements, data security |
-| [img/architecture.png](img/architecture.png) · [.svg](img/architecture.svg) | End-to-end architecture diagram |
+| [PATENT_DISCLOSURE.md](PATENT_DISCLOSURE.md) | Unified invention disclosure for patent counsel (claims, enablement, source map) |
+| [img/architecture.png](img/architecture.png) · [img/method-flow.png](img/method-flow.png) | Architecture (FIG.1) & core method flow (FIG.2) diagrams |
 
 ### Architecture & engineering
 | Doc | For |

@@ -7,3 +7,5 @@ PyYAML>=6.0
 SQLAlchemy>=2.0,<3
 psycopg[binary]>=3.2        # PostgreSQL driver — storage.backend: sql (DATABASE_URL)
 # opensearch-py>=2.6        # optional — storage.backend: opensearch (OPENSEARCH_URL)
+# paho-mqtt>=2.1            # optional — ingestion.source: mqtt
+# kafka-python>=2.0         # optional — ingestion.source: kafka

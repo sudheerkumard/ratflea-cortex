@@ -134,3 +134,17 @@ storage:
   # url: https://opensearch:9200                          # or env OPENSEARCH_URL
   retention_days: 365            # evidence retention (NERC CIP / NIS2 / IEC 62443)
   tiers: [hot, warm, cold, archive]
+
+# ------------------------------------------------------------------ ingestion
+# Real-time streaming ingestion. 'off' (default) uses loaded scenarios; set a
+# live source to run on real feeds. The same engine processes every event;
+# results persist to the storage tier and stream to the console over SSE.
+ingestion:
+  source: "off"                  # off | synthetic | syslog | mqtt | kafka  (env NERVE_INGEST overrides)
+  interval: 2.5                  # synthetic: seconds between emitted events
+  bind: "0.0.0.0"                # syslog: listen address
+  port: 5514                     # syslog: UDP port (env NERVE_SYSLOG_PORT)
+  url: "localhost:1883"          # mqtt broker (env MQTT_URL)
+  brokers: "localhost:9092"      # kafka bootstrap (env KAFKA_BROKERS)
+  topic: "nerve/#"               # mqtt topic / kafka topic (nerve-logs)
+  window: 400                    # live analysis window (recent lines)

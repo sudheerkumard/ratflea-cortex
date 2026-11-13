@@ -67,6 +67,7 @@ FEATURE_FLAGS: dict = {}
 LLM_UPDATE: dict = {}
 SECURITY: dict = {}           # auth, RBAC, CORS, data-security policy
 STORAGE: dict = {}            # persistence backend selection (memory | sql | opensearch)
+INGESTION: dict = {}          # streaming ingestion source (off | synthetic | syslog | mqtt | kafka)
 _PATHS: dict = {}             # resolved absolute paths of include files
 
 
@@ -78,7 +79,7 @@ def load() -> None:
     """(Re)load the whole config tree from disk into module state."""
     global ROOT, RULES, PLAYBOOKS, TIER_RULE, CONNECTORS, SCENARIOS, SAMPLE_LOGS
     global COMPLIANCE, CONTROLS, BRANDING, PRODUCT, ENGINE, SAFETY, FEATURE_FLAGS
-    global LLM_UPDATE, SECURITY, STORAGE, _PATHS
+    global LLM_UPDATE, SECURITY, STORAGE, INGESTION, _PATHS
     with _LOCK:
         cdir = config_dir()
         root_path = os.path.join(cdir, "nerve.config.yaml")
@@ -120,6 +121,7 @@ def load() -> None:
         LLM_UPDATE = ROOT.get("llm_update", {})
         SECURITY = ROOT.get("security", {})
         STORAGE = ROOT.get("storage", {})
+        INGESTION = ROOT.get("ingestion", {})
 
 
 def ENGINE_default() -> str:
@@ -153,12 +155,47 @@ class UpdateError(ValueError):
     pass
 
 
+def _enforce_invariants(target: str, item: dict) -> None:
+    """Protected safety invariants. No update — human, CLI, or LLM — may weaken these.
+
+    Enforced on every engine update, independently of schema validation. This is the
+    structural guarantee behind the config-driven engine: the ban on controller writes
+    and the autonomy ceiling cannot be edited away.
+    """
+    saf = SAFETY or {}
+    cw = str(saf.get("controller_write", "forbidden")).lower()
+    max_auto = int(saf.get("max_autonomous_tier", 1))
+    protected = (LLM_UPDATE or {}).get("protected", [])
+    # 1) an update may not carry or flip a protected field
+    for p in protected:
+        leaf = p.split(".")[-1]
+        if isinstance(item, dict) and leaf in item:
+            raise UpdateError(f"protected invariant '{p}' cannot be modified via update")
+    # 2) a playbook may not AUTONOMOUSLY run a controller-writing action
+    if target == "playbooks":
+        writes = ("write", "download", "program", "setpoint", "actuate",
+                  "command", "controller", "plc", "rtu", "sis")
+        for step in item.get("steps", []) or []:
+            tier = step.get("tier")
+            action = str(step.get("action", "")).lower()
+            if tier is None:
+                continue
+            if int(tier) > 3:
+                raise UpdateError(f"invalid safety tier {tier} (max 3)")
+            is_write = any(w in action for w in writes)
+            if is_write and int(tier) <= max_auto and cw in ("forbidden", "human", "deny", "block"):
+                raise UpdateError(
+                    f"protected invariant: a controller-writing action ('{action}') cannot run "
+                    f"autonomously at tier {tier} (controller_write={cw}, "
+                    f"max_autonomous_tier={max_auto}); it must be tier > {max_auto} for human approval")
+
+
 def update(target: str, item: dict) -> dict:
     """Validate and persist one new/updated item, then reload.
 
     This is the mechanism an LLM or automation uses to change the engine.
-    Returns {"target", "id", "applied": True}. Raises UpdateError on bad input
-    or if the update is not permitted by config.
+    Returns {"target", "id", "applied": True}. Raises UpdateError on bad input,
+    if the update is not permitted, or if it would weaken a protected invariant.
     """
     with _LOCK:
         pol = LLM_UPDATE or {}
@@ -170,6 +207,8 @@ def update(target: str, item: dict) -> dict:
                 item = schema.validate_item(target, item)
             except Exception as e:  # noqa: BLE001
                 raise UpdateError(f"schema validation failed: {e}") from e
+
+        _enforce_invariants(target, item)   # protected safety invariants — cannot be weakened
 
         if target == "rules":
             _upsert_list(_PATHS["rules"], "rules", item, key="id")

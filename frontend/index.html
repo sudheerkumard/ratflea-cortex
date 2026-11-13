@@ -2129,4 +2129,15 @@ run(SAMPLE);
   if(wm&&b.wordmark)wm.textContent=b.wordmark;if(sw&&b.sub_wordmark)sw.textContent=b.sub_wordmark;
   if(p.version){const el=document.querySelector(".brand");if(el)el.title=(p.name||"NERVE Cortex")+" v"+p.version+(p.proprietary?" · proprietary":"");}
 }).catch(()=>{});}catch(e){}})();
+/* Live streaming: when served by the backend with an ingestion source on, subscribe
+   to Server-Sent Events and show the live pulse. No-ops as a standalone artifact. */
+(function liveStream(){try{
+  if(typeof location==="undefined"||!/^https?:/.test(location.protocol)||typeof EventSource==="undefined")return;
+  let n=0,a=0;
+  function pill(){let el=document.getElementById("nvlive");if(!el){el=document.createElement("button");el.id="nvlive";el.style.cssText="position:fixed;right:16px;bottom:16px;z-index:80;border:1px solid var(--ok);background:var(--panel);color:var(--fg);border-radius:20px;padding:8px 14px;font:600 12px/1 var(--body);box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer;display:flex;gap:8px;align-items:center";el.innerHTML='<span style="width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 1.6s infinite"></span><span id="nvlivetxt"></span>';el.onclick=()=>{try{go("alerts");}catch(_){}};document.body.appendChild(el);}return el;}
+  const es=new EventSource("/api/stream");
+  es.onmessage=function(ev){let m;try{m=JSON.parse(ev.data);}catch(_){return;}if(!m||!m.type)return;n++;if(m.type==="alert"){a++;try{toast("● LIVE "+(m.severity||"")+": "+(m.name||"alert"));}catch(_){}}
+    pill();const t=document.getElementById("nvlivetxt");if(t)t.textContent="LIVE · "+n+" streamed · "+a+" alerts";};
+  es.onerror=function(){/* backend closed or no stream; keep last state */};
+}catch(e){}})();
 </script>
