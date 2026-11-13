@@ -110,7 +110,8 @@ exec/compliance/incident reporting (JSON/Markdown/CSV).
 ## 6. Source code & technology
 | Component | Language / tech | Size |
 |---|---|---|
-| Backend API & engine | **Python 3.12+**, FastAPI, Pydantic, Uvicorn, PyYAML | ~1,900 LOC (`backend/app/`) |
+| Backend API & engine | **Python 3.12+**, FastAPI, Pydantic, Uvicorn, PyYAML | ~2,300 LOC (`backend/app/`) |
+| Persistence | **SQLAlchemy** → PostgreSQL (`psycopg`), SQLite (dev), OpenSearch (optional) | `backend/app/store.py` |
 | Console (frontend) | **Single-file HTML + CSS + vanilla JavaScript** (no framework, no build step) | ~2,100 LOC (`frontend/index.html`) |
 | Proprietary config | **YAML** (schema-validated) | ~1,225 LOC (`config/`) |
 | CLI | Python (`nervectl`) | — |
@@ -134,9 +135,10 @@ NERVE-Cortex/
 console renders branding, feature flags and the plugin marketplace from `GET /api/config`. One config
 edit updates detection, response, connectors and UI together.
 
-**28 REST endpoints**, OpenAPI at `/api/docs`. Key: `/api/health`, `/api/ready`, `/api/overview`,
+**REST API** with OpenAPI at `/api/docs`. Key: `/api/health`, `/api/ready`, `/api/overview`,
 `/api/incidents`, `/api/alerts`, `/api/assets`, `/api/search`, `/api/reports/{type}`, `/api/config`,
-`/api/engine/update` (auth: admin), `/api/engine/reload` (auth: admin), `/api/ask` (auth: analyst).
+`/api/engine/update` (auth: admin), `/api/engine/reload` (auth: admin), `/api/ask` (auth: analyst), and
+the persistence tier `/api/store/{health,incidents,alerts,events,audit}`.
 
 ---
 
@@ -152,10 +154,12 @@ edit updates detection, response, connectors and UI together.
 offline/air-gapped builds supported via the wheelhouse. The console runs in any modern browser; it is
 static and needs no server-side rendering.
 
-**Deployment model today:** the shipped build runs the detection engine over telemetry with an
-**in-memory analysis state** (ideal for PoC and demo). For full production, connect real sensors/log
-sources to the ingestion API and attach a persistent datastore (documented integration points) — the
-engine, config, APIs and console are unchanged.
+**Deployment model & data tier:** the platform has a **pluggable persistence tier**
+(`backend/app/store.py`): `memory` (default, demo/PoC), `sql` (**PostgreSQL** via SQLAlchemy; SQLite for
+dev), or `opensearch`. It persists analysis snapshots + a tamper-evident audit trail, queryable at
+`/api/store/*`, and falls back to memory if a backend is unreachable. For full production, connect real
+sensors/log sources to the ingestion API and point `storage.backend` at PostgreSQL/OpenSearch — the
+engine, config, APIs and console are unchanged. See `docs/STORAGE.md`.
 
 ---
 

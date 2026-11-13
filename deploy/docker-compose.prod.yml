@@ -19,11 +19,15 @@ services:
     container_name: nerve-cortex
     restart: unless-stopped
     expose: ["8000"]                 # not published to host; only Caddy reaches it
+    depends_on:
+      db: { condition: service_healthy }
     environment:
       NERVE_CONFIG_DIR: /srv/config
       FRONTEND_DIR: /srv/frontend
       NERVE_AUTH_ENABLED: "true"
       NERVE_CORS_ORIGINS: "https://${NERVE_DOMAIN}"
+      NERVE_STORE: "sql"             # durable persistence tier (PostgreSQL)
+      DATABASE_URL: "postgresql+psycopg://cortex:${DB_PASSWORD:?set in .env}@db:5432/cortex"
       NERVE_KEY_VIEWER: ${NERVE_KEY_VIEWER:?set in .env}
       NERVE_KEY_SOC: ${NERVE_KEY_SOC:?set in .env}
       NERVE_KEY_RESPONDER: ${NERVE_KEY_RESPONDER:?set in .env}
@@ -62,6 +66,24 @@ services:
     cap_add: ["NET_BIND_SERVICE"]
     security_opt: ["no-new-privileges:true"]
 
+  db:
+    image: postgres:16-alpine
+    container_name: nerve-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cortex
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set in .env}
+      POSTGRES_DB: cortex
+    volumes:
+      - nerve_pgdata:/var/lib/postgresql/data
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cortex"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   caddy_data:
   caddy_config:
+  nerve_pgdata:

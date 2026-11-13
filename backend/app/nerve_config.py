@@ -66,6 +66,7 @@ SAFETY: dict = {}
 FEATURE_FLAGS: dict = {}
 LLM_UPDATE: dict = {}
 SECURITY: dict = {}           # auth, RBAC, CORS, data-security policy
+STORAGE: dict = {}            # persistence backend selection (memory | sql | opensearch)
 _PATHS: dict = {}             # resolved absolute paths of include files
 
 
@@ -77,7 +78,7 @@ def load() -> None:
     """(Re)load the whole config tree from disk into module state."""
     global ROOT, RULES, PLAYBOOKS, TIER_RULE, CONNECTORS, SCENARIOS, SAMPLE_LOGS
     global COMPLIANCE, CONTROLS, BRANDING, PRODUCT, ENGINE, SAFETY, FEATURE_FLAGS
-    global LLM_UPDATE, SECURITY, _PATHS
+    global LLM_UPDATE, SECURITY, STORAGE, _PATHS
     with _LOCK:
         cdir = config_dir()
         root_path = os.path.join(cdir, "nerve.config.yaml")
@@ -118,6 +119,7 @@ def load() -> None:
         FEATURE_FLAGS = ROOT.get("feature_flags", {})
         LLM_UPDATE = ROOT.get("llm_update", {})
         SECURITY = ROOT.get("security", {})
+        STORAGE = ROOT.get("storage", {})
 
 
 def ENGINE_default() -> str:

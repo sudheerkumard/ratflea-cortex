@@ -1,5 +1,21 @@
 # NERVE Cortex — Architecture
 
+> Proprietary. © 2026 Sudheer Kumar. All rights reserved. Patent-pending.
+
+## End-to-end architecture
+![NERVE Cortex end-to-end architecture](img/architecture.png)
+
+*Vector source: [`img/architecture.svg`](img/architecture.svg). The seven layers flow top to bottom
+(Sources → Collection → Ingestion → NERVE Engine → Agentic AI → OT-safe Response → Experience & API).
+Two cross-cutting concerns wrap every layer: the **Proprietary Config** (single source of truth,
+schema-validated, LLM-updatable, protected invariants) and **Data Security** (TLS, AES-256, RBAC,
+in-tenant AI, residency, audit, retention). Red marks the patent-core inventions: physics-residual
+detection driven by an updatable config, and simulate-before-act response with update-proof safety
+invariants.*
+
+A layer-by-layer component/function table is in
+[`PRODUCT_DOCUMENT.md §3`](PRODUCT_DOCUMENT.md), and the persistence tier in [`STORAGE.md`](STORAGE.md).
+
 ## Platform context
 NERVE Cortex is one of two products on the NERVE platform:
 

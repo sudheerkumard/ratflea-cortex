@@ -1,161 +1,123 @@
-# NERVE Cortex™ — Proprietary OT + IIoT + IoT SIEM & SOAR
+<div align="center">
 
-> © 2026 Sudheer Kumar. All rights reserved. Proprietary — see [`LICENSE`](LICENSE). Patent-pending.
+# NERVE Cortex™
 
-NERVE Cortex is the detection-and-response product on the **NERVE platform**, sitting
-beside **NERVE OT-ASM** (attack-surface management) and sharing one asset/exposure graph.
-OT-ASM finds what is exposed; Cortex detects and stops what is being attacked.
+### Proprietary OT · IIoT · IoT SIEM + SOAR for critical infrastructure
 
-This is a **product build**: a config-driven detection engine, a REST API, a self-service
-plugin marketplace, and the console — all driven by one **proprietary configuration**
-([`/config`](config)) that is the single source of truth. It runs in one command.
+**Detect · correlate · decide · respond — safely — on one config-driven engine.**
 
-```
-   person / nervectl / LLM
-            │  POST /api/engine/update  (validated)
-            ▼
-┌───────────────────────┐   loads   ┌──────────────────────────────┐   JSON   ┌──────────────┐
-│  /config  (YAML, the  │──────────▶│  NERVE engine (Python)        │─────────▶│ Console UI +  │
-│  single source of     │  hot      │  parse→detect→correlate→      │  /api/*   │ REST clients  │
-│  truth, proprietary)  │  reload   │  kill-chain + attack-path     │           │ (reads config)│
-└───────────────────────┘           └──────────────────────────────┘           └──────────────┘
-```
+© 2026 Sudheer Kumar · Proprietary ([LICENSE](LICENSE)) · **Patent-pending** · Version 1.1
 
-**Nothing the engine runs is hard-coded.** Rules, playbooks, connectors and scenarios all
-live in `/config`. Change config — by hand, with `nervectl`, or an LLM via
-`POST /api/engine/update` — and detection, response, the marketplace and the UI update
-together. See [`docs/LLM_UPDATE.md`](docs/LLM_UPDATE.md).
+</div>
+
+---
+
+NERVE Cortex is a single platform that secures **IT, OT and IIoT/IoT** together: it reads OT protocols
+down to the process variable, detects with six engines (including a **physics/process-aware** engine),
+correlates weak signals into real incidents, investigates them with an **autonomous agentic AI**, and —
+uniquely — can **respond near a live process without endangering it**. Its entire engine is driven by a
+proprietary, schema-validated configuration that a human, the `nervectl` CLI, or an AI can update, with
+safety invariants that **no update can weaken**.
+
+![NERVE Cortex architecture](docs/img/architecture.png)
+
+## What it solves
+- **Blind spots** — <10% of OT networks have real monitoring; NERVE sees every domain, IT to the process floor.
+- **Two half-solutions** — IT SIEMs can't read OT; OT monitors detect but don't safely respond, unify SIEM/SOAR, or offer a config-driven engine. NERVE does all of it.
+- **Unsafe automation** — generic SOAR can trip a process. NERVE **simulates every response on a digital-twin first** and can never write to a controller.
+- **Static engines** — rules are hard-coded elsewhere. NERVE's engine is **updatable as data, safely**.
+
+## The invention (patent-pending)
+A combination no competitor offers: a **config-driven, LLM-updatable engine with protected safety
+invariants**, **physics-residual detection**, and **simulate-before-act** OT-safe response. See
+[`docs/PRODUCT_DOCUMENT.md §4`](docs/PRODUCT_DOCUMENT.md).
+
+## Capabilities at a glance
+| Area | Highlights |
+|---|---|
+| **Detection** | 6 engines, 62 rules, MITRE ATT&CK for ICS, physics/process-aware |
+| **Correlation** | entity graph, ICS kill chain, Purdue attack path, exposure-weighted scoring |
+| **Agentic AI** | autonomous investigation, predictive next-move, natural-language query, explainable MLOps |
+| **OT-safe SOAR** | safety tiers, digital-twin simulation, controller-write ban, human-in-the-loop |
+| **Coverage science** | live ATT&CK-ICS %, adversary-TTP %, capability matrix vs the market |
+| **Console** | 28 operational views incl. live alerts, network map, threat hunting, CISO dashboard |
+| **Governance** | IEC 62443 & NERC CIP mapping, tamper-evident audit, RBAC, reports (JSON/MD/CSV) |
+| **Platform** | config-driven engine, plugin marketplace (33 connectors), native passive sensor |
 
 ## Quickstart
 
-### Option A — Docker (recommended for a customer POC)
+### Demo / PoC (one command)
 ```bash
-docker compose up --build
+docker compose up --build        # → console http://localhost:8000
 ```
-Then open:
-- **Console:**  http://localhost:8000/
-- **Live API demo:**  http://localhost:8000/app/api.html
-- **API docs (OpenAPI):**  http://localhost:8000/api/docs
+Open the **Console** at `/`, **API docs** at `/api/docs`. Runs with an in-memory store — nothing to configure.
 
-### Option B — Local Python
+### Production (TLS + auth + PostgreSQL persistence)
 ```bash
-make install      # creates backend/.venv and installs deps
-make run          # http://localhost:8000
-# in another shell:
-make test         # runs the engine test suite (6 tests)
+cd deploy
+cp ../.env.example .env           # set NERVE_DOMAIN, DB_PASSWORD, NERVE_KEY_* (openssl rand -hex 24)
+docker compose -f docker-compose.prod.yml up -d
 ```
-or without make:
+Brings up the API (auth on, hardened), a **Caddy TLS** proxy, and **PostgreSQL** as the durable data
+tier. Kubernetes manifests are in [`deploy/kubernetes/`](deploy/kubernetes). Full guide:
+[`deploy/README.md`](deploy/README.md).
+
+### Local Python
 ```bash
-cd backend && python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-```
-
-## Configuration & engine control (proprietary, config-driven)
-
-Everything the engine runs lives in [`/config`](config) as proprietary YAML. Control it with
-`nervectl` or the API — no code change, no redeploy:
-
-```bash
-cd backend
-./nervectl status        # product, rule/plugin/scenario counts, feature flags, safety
-./nervectl validate      # schema-check the whole config
-./nervectl add-rule my_rule.json   # validated → persisted → hot-loaded into the engine
-./nervectl reload
+make install && make run          # http://localhost:8000
+make test                         # 24 tests (engine, auth/RBAC, persistence)
 ```
 
-- **Single source of truth:** `config/nerve.config.yaml` + `engine/`, `connectors/`,
-  `scenarios/`, `compliance/`. The console renders branding, feature flags and the
-  marketplace from it via `GET /api/config`.
-- **LLM/automation hook:** `POST /api/engine/update` validates and hot-loads a change —
-  so an LLM can extend NERVE by editing config. See [`docs/LLM_UPDATE.md`](docs/LLM_UPDATE.md).
-- **Safety is protected:** `safety.controller_write: forbidden` and `max_autonomous_tier`
-  cannot be weakened by any update, including an LLM's.
+## Data tier (live, not in-memory)
+Set the backend in [`config/nerve.config.yaml`](config/nerve.config.yaml) (`storage.backend`) or by env:
+| Backend | Use | Config |
+|---|---|---|
+| `memory` | demo/PoC (default) | — |
+| `sql` | production | `DATABASE_URL=postgresql+psycopg://…` (PostgreSQL; SQLite for dev) |
+| `opensearch` | search tier | `OPENSEARCH_URL=https://…` |
+Persists analysis snapshots + a tamper-evident audit trail; queryable at `/api/store/*`. Falls back to
+memory if the backend is unreachable, so a deployment never hard-fails on storage. See
+[`docs/STORAGE.md`](docs/STORAGE.md).
 
-## What it does
+## Security
+Secure by default: API-key/bearer **auth + 4-role RBAC**, TLS 1.2+, security headers, non-root read-only
+container, default-deny egress, protected safety invariants, **all data stays in the customer's
+environment**. See [`SECURITY.md`](SECURITY.md) and [`docs/DATA_SECURITY.md`](docs/DATA_SECURITY.md).
 
-- **6 detection engines, 62 rules** mapped to **MITRE ATT&CK for ICS v19** and **IEC 62443-3-3**:
-  Protocol semantics, Process physics, Behavioural baseline, Boundary/access, Kill-chain
-  sequence, and **IIoT/IoT** (MQTT, exposed devices).
-- **Correlation** into incidents on a shared-entity graph, scored by asset criticality and
-  **exposure context** (internet-exposed / KEV) from the NERVE graph.
-- **ICS Cyber Kill Chain** mapping (two-stage) and a **Purdue-layered attack path** per incident.
-- **Compliance posture** across SOC 2 Type 2 (TSC), IEC 62443, NERC CIP, NIST CSF 2.0, NIS2 and more.
-- **Reports** (executive / compliance / incidents) as JSON, Markdown or CSV.
-- **Reflex Hyperautomation** (Torq-class, OT-safe): event-driven workflows, a multi-agent AI SOC, 40+ integration catalog, cases and human-in-the-loop approvals with safety tiers.
-- **6 demo scenarios** (water intrusion, energy IEC-104 breaker attack, oil & gas SIS tampering, manufacturing ransomware, water dosing, IIoT botnet) — switch in the console or via `POST /api/scenario/{key}`; each lights up a different rule set.
-- **Interactive workflow builder** and detection-bound workflows that visibly trigger per scenario.
-- **Cortex Copilot** — a grounded natural-language Q&A over the live analysis, wired both into the
-  console chat box and the backend `POST /api/ask`, plus a proactive **"suggested next action"**
-  (tiered, approval-aware) on every incident.
-- **AI Intelligence center** (console `AI Intelligence` tab) — the differentiating AI layer:
-  - **Predictive attack forecasting** — projects the adversary's likely next tactic, target and
-    time-to-impact from the live kill chain (also surfaced inline on each incident).
-  - **Explainable model intelligence / MLOps** — a model registry with precision/recall, drift
-    status and a human-feedback retraining loop (no black box, air-gap capable).
-  - **AI exposure prioritization (CTEM)** — a remediation queue ranked by exploitability ×
-    criticality × live exposure, with predicted risk reduction per fix.
-  - **AI detection-engineering copilot** — drafts new detections for ATT&CK-for-ICS coverage gaps,
-    mapped to IEC 62443, ready to review and deploy (simulated).
-- **Full platform surface** (console) — the pillars a single OT/IIoT/IoT SIEM+SOAR needs, benchmarked
-  against Splunk, Microsoft Sentinel, Nozomi, Claroty and Armis:
-  - **Data & ingestion** — one normalized pipeline for IT/OT/IIoT/cloud, 14 protocol parsers,
-    hot/warm/cold/WORM retention, EPS and source health.
-  - **Vulnerability & exposure management** — CVEs prioritized by KEV + EPSS + reachability +
-    criticality (not raw CVSS), each with a compensating control / virtual patch for un-patchable OT.
-  - **Zones & segmentation** — Purdue zones, approved conduits, and live segmentation-violation detection.
-  - **Secure remote access** — brokered, just-in-time, MFA'd, fully recorded OT vendor sessions with
-    human approval for anything touching a controller.
-  - **Threat intelligence** — OT threat-actor tracking and IoC feeds matched against live assets.
-  - **Integrations — plugin marketplace** — 30+ connectors (SIEM/log telemetry, OT sensors, EDR,
-    identity, ITSM/incident management, GRC, threat intel, cloud) as built-in plugins with one-click
-    Connect/onboard, two-way (bi-directional) sync where relevant, and an SDK path to build your own.
-  - **6 demo scenarios** including **Rail — IEC-104 signalling & points manipulation**.
-  - **Why NERVE** — proprietary single-platform positioning with a capability matrix vs the five named products.
-- **CISO dashboard** (console `Reports` tab) — board-ready posture: cyber risk index with trend,
-  business value at risk ($ ALE) and Cortex mitigation, MTTD/MTTR, NIST CSF 2.0 program-maturity
-  radar, top risk register and a board narrative — alongside the exportable detailed reports and
-  scheduled PDF/CSV exports.
-- The full **demo console** (`frontend/index.html`) with command center, sector packs,
-  ATT&CK navigator, Reflex SOAR, ITSM and scheduled exports.
+## Documentation
+Full index: [`docs/README.md`](docs/README.md).
+
+| Doc | What |
+|---|---|
+| [PRODUCT_OVERVIEW](docs/PRODUCT_OVERVIEW.md) | 2-page executive overview |
+| [PRODUCT_DOCUMENT](docs/PRODUCT_DOCUMENT.md) | Full product & technical document (architecture, invention, capabilities, source, requirements, data security) |
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | Architecture & data flow |
+| [DATA_SECURITY](docs/DATA_SECURITY.md) | Data classes, storage, encryption, residency, AI isolation |
+| [DEPLOYMENT](docs/DEPLOYMENT.md) · [deploy/README](deploy/README.md) | Production deployment (Docker/K8s/air-gapped) |
+| [STORAGE](docs/STORAGE.md) | Persistence tier |
+| [API_REFERENCE](docs/API_REFERENCE.md) | REST API |
+| [INSTALL_SOP](docs/INSTALL_SOP.md) · [DEMO_SOP](docs/DEMO_SOP.md) · [POC_RUNBOOK](docs/POC_RUNBOOK.md) | Operations |
+| [LLM_UPDATE](docs/LLM_UPDATE.md) | How a person / CLI / LLM updates the engine |
+| [NERVE_PASSIVE_SENSOR_SPEC](docs/NERVE_PASSIVE_SENSOR_SPEC.md) | Native sensor design |
+| [ROADMAP](ROADMAP.md) · [CHANGELOG](CHANGELOG.md) | Direction & history |
 
 ## Repository layout
 ```
-nerve-cortex/
-├── README.md
-├── LICENSE                     # proprietary
-├── docker-compose.yml          # one-command stack (config live-mounted)
-├── Makefile
-├── config/                     # ★ PROPRIETARY — single source of truth
-│   ├── nerve.config.yaml       #   product, branding, engine, safety, flags, update policy
-│   ├── engine/rules.yaml       #   detection rules (62)
-│   ├── engine/playbooks.yaml   #   Reflex playbooks + safety tiers
-│   ├── connectors/plugins.yaml #   plugin marketplace catalog (30+)
-│   ├── scenarios/scenarios.yaml#   demo/replay scenarios (incl. Rail IEC-104)
-│   ├── compliance/frameworks.yaml
-│   └── README.md
-├── backend/
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   ├── nervectl                # engine-control CLI (status/validate/add-rule/reload)
-│   ├── app/
-│   │   ├── main.py             # FastAPI routes + static UI + config/engine endpoints
-│   │   ├── nerve_config.py     # config loader / hot-reload / validated update
-│   │   ├── schema.py           # pydantic validation for every config change
-│   │   ├── engine.py           # parse → detect → correlate → kill chain → attack path
-│   │   ├── data.py             # asset graph; rules/playbooks/… sourced from /config
-│   │   ├── agent.py            # Cortex Copilot
-│   │   └── reports.py          # report builders (json/md/csv)
-│   └── tests/test_engine.py    # pytest (14 tests, incl. config + LLM-update)
-├── frontend/
-│   ├── index.html              # console (reads /api/config; standalone fallback)
-│   └── api.html
-├── sample_data/
-└── docs/
-    ├── LLM_UPDATE.md           # how people / nervectl / an LLM update the engine
-    ├── POC_RUNBOOK.md · ARCHITECTURE.md · API_REFERENCE.md · CUSTOMER_SETUP.md · DEPLOYMENT.md
+NERVE-Cortex/
+├── backend/app/     FastAPI engine · security.py · store.py · nerve_config.py · schema.py · agent.py
+├── config/          ★ proprietary single source of truth (rules, playbooks, connectors, scenarios, security, storage)
+├── frontend/        the console (index.html)
+├── deploy/          docker-compose.prod.yml · Caddyfile · kubernetes/ · README
+├── docs/            product, architecture, security, deployment, operations, API  (+ img/)
+├── scripts/         run_local.sh · build_wheelhouse.sh
+└── docker-compose.yml · Makefile · LICENSE · SECURITY.md · README.md
 ```
 
-## Status & disclaimers
-This is a POC for demonstration and evaluation. The AI agent narratives in the console are
-deterministic stand-ins, and the framework control mappings are reference targets to validate
-with a qualified assessor. See `docs/` for the production architecture and roadmap.
+## Technology
+Python 3.12 / FastAPI (engine & API), single-file HTML+CSS+JS console (no build step), YAML config,
+SQLAlchemy (PostgreSQL), Docker + Kubernetes. ~5,200 LOC, 24 tests.
+
+## License & IP
+Proprietary — all rights reserved ([LICENSE](LICENSE)). Patent-pending on the config-driven,
+LLM-updatable engine with protected safety invariants + physics-residual detection + simulate-before-act
+response. "NERVE Cortex" and "NERVE" are product marks of Sudheer Kumar.

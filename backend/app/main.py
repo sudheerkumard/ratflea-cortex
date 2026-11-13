@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import data, engine, reports, agent, nerve_config, security
+from . import data, engine, reports, agent, nerve_config, security, store
 
 app = FastAPI(
     title=f"{nerve_config.PRODUCT.get('name', 'NERVE Cortex')} API",
@@ -28,12 +28,27 @@ app.add_middleware(CORSMiddleware, allow_origins=security.cors_origins(),
                    allow_methods=["*"], allow_headers=["*"])
 security.install(app)   # API-key/RBAC auth (off by default), security headers, request IDs
 
-# in-memory analysis state (seeded with the demo scenario; re-runnable via /api/ingest)
+# analysis state (seeded with the demo scenario; re-runnable via /api/ingest)
 STATE = {"raw": data.SAMPLE_LOGS, "scenario": nerve_config.ENGINE_default() or "water-intrusion"}
+STORE = store.make_store()   # memory (default) | sql/Postgres | opensearch
+
+
+def _snapshot(result: dict) -> dict:
+    """Serializable snapshot of the current analysis for the persistence tier."""
+    return {
+        "incidents": result["incidents"],
+        "alerts": [engine.slim_alert(a) for a in result["alerts"]],
+        "events": [{"ts": e["ts"], "source": e["source"], "domain": e["domain"],
+                    "host": e["host"], "summary": e["summary"]} for e in result["events"]],
+    }
 
 
 def _run():
     STATE["result"] = engine.analyse(STATE["raw"])
+    try:
+        STORE.save_analysis(STATE.get("scenario"), _snapshot(STATE["result"]))
+    except Exception:  # persistence is best-effort; never breaks analysis
+        pass
     return STATE["result"]
 
 
@@ -59,10 +74,37 @@ def health():
 
 @app.get("/api/ready")
 def ready():
-    """Readiness probe: engine loaded, config parsed, analysis produced."""
+    """Readiness probe: engine loaded, config parsed, analysis produced, store reachable."""
     ok = bool(STATE.get("result")) and len(data.RULES) > 0
     return {"ready": ok, "rules": len(data.RULES), "scenario": STATE.get("scenario"),
-            "auth_enabled": security.auth_enabled()}
+            "auth_enabled": security.auth_enabled(), "store": STORE.info()}
+
+
+# ----------------------------------------------------------------- persistence tier
+@app.get("/api/store/health")
+def store_health():
+    """Persistence backend status + row counts (proves the data tier is live)."""
+    return {"store": STORE.info(), "counts": STORE.counts()}
+
+
+@app.get("/api/store/incidents")
+def store_incidents(limit: int = 50):
+    return STORE.recent_incidents(limit)
+
+
+@app.get("/api/store/alerts")
+def store_alerts(limit: int = 200):
+    return STORE.recent_alerts(limit)
+
+
+@app.get("/api/store/events")
+def store_events(q: str = "", limit: int = 200):
+    return STORE.search_events(q, limit)
+
+
+@app.get("/api/store/audit")
+def store_audit(limit: int = 100):
+    return STORE.audit(limit)
 
 
 @app.get("/api/overview")
@@ -206,6 +248,7 @@ def load_scenario(key: str):
     STATE["raw"] = data.SCENARIOS[key]["logs"]
     STATE["scenario"] = key
     r = _run()
+    STORE.append_audit("api", "scenario.load", key)
     return {"scenario": key, "events": len(r["events"]), "alerts": len(r["alerts"]), "incidents": len(r["incidents"])}
 
 
@@ -269,6 +312,7 @@ def engine_update(body: UpdateBody):
         raise HTTPException(400, str(e))
     data.apply_config()              # re-point the engine data at the new config
     r = _run()                       # re-run analysis with the updated engine
+    STORE.append_audit("api", f"engine.update:{body.target}", str(res.get("id", "")))
     res.update({"rules": len(data.RULES), "alerts": len(r["alerts"]),
                 "incidents": len(r["incidents"])})
     return res
@@ -280,6 +324,7 @@ def engine_reload():
     nerve_config.load()
     data.apply_config()
     r = _run()
+    STORE.append_audit("api", "engine.reload", f"rules={len(data.RULES)}")
     return {"status": "reloaded", "rules": len(data.RULES),
             "connectors": len(nerve_config.CONNECTORS), "scenarios": len(data.SCENARIOS),
             "alerts": len(r["alerts"]), "incidents": len(r["incidents"])}

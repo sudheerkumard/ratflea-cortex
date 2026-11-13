@@ -122,3 +122,15 @@ security:
   audit:
     enabled: true
     tamper_evident: true           # hash-chained audit of every config + response action
+
+# ------------------------------------------------------------------ storage
+# Production data tier. 'memory' (default) keeps the demo/PoC in-process.
+# For production set backend: sql and provide DATABASE_URL (PostgreSQL), or
+# backend: opensearch with OPENSEARCH_URL. Selection falls back to memory if the
+# chosen backend is unreachable, so a deployment never hard-fails on storage.
+storage:
+  backend: memory                # memory | sql | opensearch  (env NERVE_STORE overrides)
+  # dsn: postgresql+psycopg://cortex:***@db:5432/cortex   # or env DATABASE_URL
+  # url: https://opensearch:9200                          # or env OPENSEARCH_URL
+  retention_days: 365            # evidence retention (NERC CIP / NIS2 / IEC 62443)
+  tiers: [hot, warm, cold, archive]

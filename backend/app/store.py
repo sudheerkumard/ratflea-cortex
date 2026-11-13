@@ -1,0 +1,368 @@
+"""NERVE Cortex(TM) - PROPRIETARY. (c) 2026 Sudheer Kumar. All rights reserved.
+
+Persistence layer — the production data tier.
+
+Three interchangeable backends, selected by config (`storage:` block) or env:
+  - memory      : in-process (default; demo/PoC, nothing persisted)
+  - sql         : SQLAlchemy -> PostgreSQL in production (DATABASE_URL),
+                  SQLite for dev/test. Durable, queryable.
+  - opensearch  : OpenSearch/Elasticsearch search tier (OPENSEARCH_URL).
+
+Selection is resilient: if the chosen backend's driver or server is unavailable
+the platform logs a warning and falls back to memory, so a deployment never
+hard-fails on storage. The engine, API and console are identical across backends.
+
+Persisted objects: analysis snapshots (events, alerts, incidents per run) and a
+tamper-evident-style append-only audit trail.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import os
+import uuid
+from datetime import datetime, timezone
+
+from . import nerve_config
+
+log = logging.getLogger("nerve.store")
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+# --------------------------------------------------------------------------- base
+class Store:
+    kind = "base"
+
+    def ready(self) -> bool:
+        return True
+
+    def info(self) -> dict:
+        return {"backend": self.kind, "ready": self.ready()}
+
+    def save_analysis(self, scenario: str, snapshot: dict) -> str:  # returns run_id
+        raise NotImplementedError
+
+    def counts(self) -> dict:
+        raise NotImplementedError
+
+    def recent_incidents(self, limit: int = 50) -> list:
+        raise NotImplementedError
+
+    def recent_alerts(self, limit: int = 200) -> list:
+        raise NotImplementedError
+
+    def search_events(self, q: str, limit: int = 200) -> list:
+        raise NotImplementedError
+
+    def append_audit(self, actor: str, action: str, detail: str = "") -> dict:
+        raise NotImplementedError
+
+    def audit(self, limit: int = 100) -> list:
+        raise NotImplementedError
+
+
+# --------------------------------------------------------------------------- memory
+class MemoryStore(Store):
+    kind = "memory"
+
+    def __init__(self):
+        self._latest = {"scenario": None, "incidents": [], "alerts": [], "events": []}
+        self._audit: list = []
+
+    def save_analysis(self, scenario, snapshot):
+        run_id = uuid.uuid4().hex[:12]
+        self._latest = {"run_id": run_id, "scenario": scenario,
+                        "incidents": snapshot.get("incidents", []),
+                        "alerts": snapshot.get("alerts", []),
+                        "events": snapshot.get("events", [])}
+        return run_id
+
+    def counts(self):
+        return {"incidents": len(self._latest["incidents"]),
+                "alerts": len(self._latest["alerts"]),
+                "events": len(self._latest["events"]),
+                "audit": len(self._audit)}
+
+    def recent_incidents(self, limit=50):
+        return self._latest["incidents"][:limit]
+
+    def recent_alerts(self, limit=200):
+        return self._latest["alerts"][:limit]
+
+    def search_events(self, q, limit=200):
+        ql = (q or "").lower()
+        return [e for e in self._latest["events"]
+                if ql in json.dumps(e).lower()][:limit]
+
+    def append_audit(self, actor, action, detail=""):
+        entry = {"id": uuid.uuid4().hex[:12], "at": _now(),
+                 "actor": actor, "action": action, "detail": detail}
+        self._audit.insert(0, entry)
+        return entry
+
+    def audit(self, limit=100):
+        return self._audit[:limit]
+
+
+# --------------------------------------------------------------------------- SQL
+class SqlStore(Store):
+    """PostgreSQL in production; SQLite for dev/test. One DSN switches between them."""
+    kind = "sql"
+
+    def __init__(self, dsn: str, keep_runs: int = 5):
+        import sqlalchemy as sa
+        self.sa = sa
+        self.dsn = dsn
+        self.keep_runs = keep_runs
+        self.engine = sa.create_engine(dsn, future=True, pool_pre_ping=True)
+        self.md = sa.MetaData()
+        J = sa.Text
+        self.t_runs = sa.Table("nerve_runs", self.md,
+            sa.Column("run_id", sa.String(32), primary_key=True),
+            sa.Column("scenario", sa.String(64)),
+            sa.Column("created_at", sa.String(40)),
+            sa.Column("seq", sa.Integer, autoincrement=True))
+        self.t_inc = sa.Table("nerve_incidents", self.md,
+            sa.Column("run_id", sa.String(32), index=True),
+            sa.Column("id", sa.String(64)),
+            sa.Column("sev", sa.String(16)),
+            sa.Column("title", sa.Text),
+            sa.Column("doc", J))
+        self.t_alert = sa.Table("nerve_alerts", self.md,
+            sa.Column("run_id", sa.String(32), index=True),
+            sa.Column("aid", sa.String(64)),
+            sa.Column("ts", sa.String(40)),
+            sa.Column("severity", sa.String(16)),
+            sa.Column("engine", sa.String(32)),
+            sa.Column("rule_id", sa.String(64)),
+            sa.Column("host", sa.String(128)),
+            sa.Column("detail", sa.Text),
+            sa.Column("doc", J))
+        self.t_event = sa.Table("nerve_events", self.md,
+            sa.Column("run_id", sa.String(32), index=True),
+            sa.Column("ts", sa.String(40)),
+            sa.Column("source", sa.String(64)),
+            sa.Column("domain", sa.String(16)),
+            sa.Column("host", sa.String(128)),
+            sa.Column("summary", sa.Text))
+        self.t_audit = sa.Table("nerve_audit", self.md,
+            sa.Column("id", sa.String(32), primary_key=True),
+            sa.Column("at", sa.String(40)),
+            sa.Column("actor", sa.String(64)),
+            sa.Column("action", sa.String(64)),
+            sa.Column("detail", sa.Text),
+            sa.Column("seq", sa.Integer, autoincrement=True))
+        self.md.create_all(self.engine)
+
+    def ready(self):
+        try:
+            with self.engine.connect() as c:
+                c.execute(self.sa.text("SELECT 1"))
+            return True
+        except Exception:
+            return False
+
+    def info(self):
+        return {"backend": self.kind, "ready": self.ready(),
+                "dialect": self.engine.dialect.name}
+
+    def _latest_run(self, conn):
+        row = conn.execute(self.sa.select(self.t_runs.c.run_id)
+                           .order_by(self.t_runs.c.seq.desc()).limit(1)).first()
+        return row[0] if row else None
+
+    def save_analysis(self, scenario, snapshot):
+        sa = self.sa
+        run_id = uuid.uuid4().hex[:12]
+        with self.engine.begin() as conn:
+            conn.execute(sa.insert(self.t_runs).values(
+                run_id=run_id, scenario=scenario, created_at=_now()))
+            inc = snapshot.get("incidents", [])
+            if inc:
+                conn.execute(sa.insert(self.t_inc), [
+                    {"run_id": run_id, "id": i.get("id"), "sev": i.get("sev"),
+                     "title": i.get("title", ""), "doc": json.dumps(i)} for i in inc])
+            al = snapshot.get("alerts", [])
+            if al:
+                conn.execute(sa.insert(self.t_alert), [
+                    {"run_id": run_id, "aid": (a.get("rule") or {}).get("id"),
+                     "ts": str(a.get("t", "")), "severity": (a.get("rule") or {}).get("sev"),
+                     "engine": (a.get("rule") or {}).get("eng"),
+                     "rule_id": (a.get("rule") or {}).get("id"),
+                     "host": a.get("host", ""), "detail": a.get("detail", ""),
+                     "doc": json.dumps(a)} for a in al])
+            ev = snapshot.get("events", [])
+            if ev:
+                conn.execute(sa.insert(self.t_event), [
+                    {"run_id": run_id, "ts": str(e.get("ts", "")), "source": e.get("source", ""),
+                     "domain": e.get("domain", ""), "host": e.get("host", ""),
+                     "summary": e.get("summary", "")} for e in ev])
+            # prune old runs
+            keep = [r[0] for r in conn.execute(sa.select(self.t_runs.c.run_id)
+                    .order_by(self.t_runs.c.seq.desc()).limit(self.keep_runs))]
+            if keep:
+                for t in (self.t_inc, self.t_alert, self.t_event):
+                    conn.execute(sa.delete(t).where(t.c.run_id.notin_(keep)))
+                conn.execute(sa.delete(self.t_runs).where(self.t_runs.c.run_id.notin_(keep)))
+        return run_id
+
+    def counts(self):
+        sa = self.sa
+        with self.engine.connect() as conn:
+            rid = self._latest_run(conn)
+            def n(t):
+                return conn.execute(sa.select(sa.func.count()).select_from(t)
+                                    .where(t.c.run_id == rid)).scalar() if rid else 0
+            audit_n = conn.execute(sa.select(sa.func.count()).select_from(self.t_audit)).scalar()
+            return {"incidents": n(self.t_inc), "alerts": n(self.t_alert),
+                    "events": n(self.t_event), "audit": audit_n, "run_id": rid}
+
+    def recent_incidents(self, limit=50):
+        sa = self.sa
+        with self.engine.connect() as conn:
+            rid = self._latest_run(conn)
+            if not rid:
+                return []
+            rows = conn.execute(sa.select(self.t_inc.c.doc)
+                                .where(self.t_inc.c.run_id == rid).limit(limit))
+            return [json.loads(r[0]) for r in rows]
+
+    def recent_alerts(self, limit=200):
+        sa = self.sa
+        with self.engine.connect() as conn:
+            rid = self._latest_run(conn)
+            if not rid:
+                return []
+            rows = conn.execute(sa.select(self.t_alert.c.doc)
+                                .where(self.t_alert.c.run_id == rid).limit(limit))
+            return [json.loads(r[0]) for r in rows]
+
+    def search_events(self, q, limit=200):
+        sa = self.sa
+        like = f"%{(q or '').lower()}%"
+        with self.engine.connect() as conn:
+            rid = self._latest_run(conn)
+            if not rid:
+                return []
+            t = self.t_event
+            rows = conn.execute(sa.select(t.c.ts, t.c.source, t.c.domain, t.c.host, t.c.summary)
+                .where(t.c.run_id == rid)
+                .where(sa.func.lower(t.c.summary + " " + t.c.source + " " + t.c.host).like(like))
+                .limit(limit))
+            return [dict(r._mapping) for r in rows]
+
+    def append_audit(self, actor, action, detail=""):
+        sa = self.sa
+        entry = {"id": uuid.uuid4().hex[:12], "at": _now(),
+                 "actor": actor, "action": action, "detail": detail}
+        with self.engine.begin() as conn:
+            conn.execute(sa.insert(self.t_audit).values(**entry))
+        return entry
+
+    def audit(self, limit=100):
+        sa = self.sa
+        with self.engine.connect() as conn:
+            rows = conn.execute(sa.select(
+                self.t_audit.c.id, self.t_audit.c.at, self.t_audit.c.actor,
+                self.t_audit.c.action, self.t_audit.c.detail)
+                .order_by(self.t_audit.c.seq.desc()).limit(limit))
+            return [dict(r._mapping) for r in rows]
+
+
+# --------------------------------------------------------------------------- opensearch
+class OpenSearchStore(Store):
+    """OpenSearch/Elasticsearch search tier. Requires `opensearch-py` and a reachable cluster."""
+    kind = "opensearch"
+
+    def __init__(self, url: str, prefix: str = "nerve"):
+        from opensearchpy import OpenSearch  # noqa: F401  (import-guarded in make_store)
+        self.prefix = prefix
+        self.client = OpenSearch(hosts=[url], http_compress=True, timeout=5)
+        for idx in ("incidents", "alerts", "events", "audit"):
+            name = f"{prefix}-{idx}"
+            if not self.client.indices.exists(name):
+                self.client.indices.create(name, ignore=400)
+        self._run = None
+
+    def ready(self):
+        try:
+            return bool(self.client.ping())
+        except Exception:
+            return False
+
+    def _bulk(self, idx, docs):
+        if not docs:
+            return
+        from opensearchpy.helpers import bulk
+        bulk(self.client, [{"_index": f"{self.prefix}-{idx}", "_source": d} for d in docs])
+
+    def save_analysis(self, scenario, snapshot):
+        self._run = uuid.uuid4().hex[:12]
+        tag = {"run_id": self._run, "scenario": scenario}
+        self._bulk("incidents", [{**tag, **i} for i in snapshot.get("incidents", [])])
+        self._bulk("alerts", [{**tag, **a} for a in snapshot.get("alerts", [])])
+        self._bulk("events", [{**tag, **e} for e in snapshot.get("events", [])])
+        self.client.indices.refresh(index=f"{self.prefix}-*")
+        return self._run
+
+    def _q(self, idx, body, limit):
+        r = self.client.search(index=f"{self.prefix}-{idx}", body=body, size=limit)
+        return [h["_source"] for h in r.get("hits", {}).get("hits", [])]
+
+    def counts(self):
+        out = {}
+        for idx in ("incidents", "alerts", "events", "audit"):
+            try:
+                out[idx] = self.client.count(index=f"{self.prefix}-{idx}")["count"]
+            except Exception:
+                out[idx] = 0
+        return out
+
+    def recent_incidents(self, limit=50):
+        return self._q("incidents", {"query": {"match_all": {}}}, limit)
+
+    def recent_alerts(self, limit=200):
+        return self._q("alerts", {"query": {"match_all": {}}}, limit)
+
+    def search_events(self, q, limit=200):
+        return self._q("events", {"query": {"multi_match": {"query": q,
+                       "fields": ["summary", "source", "host"]}}}, limit)
+
+    def append_audit(self, actor, action, detail=""):
+        entry = {"id": uuid.uuid4().hex[:12], "at": _now(),
+                 "actor": actor, "action": action, "detail": detail}
+        self.client.index(index=f"{self.prefix}-audit", body=entry, refresh=True)
+        return entry
+
+    def audit(self, limit=100):
+        return self._q("audit", {"query": {"match_all": {}},
+                                  "sort": [{"at": "desc"}]}, limit)
+
+
+# --------------------------------------------------------------------------- factory
+def _storage_cfg() -> dict:
+    return getattr(nerve_config, "STORAGE", {}) or {}
+
+
+def make_store() -> Store:
+    cfg = _storage_cfg()
+    kind = (os.environ.get("NERVE_STORE") or cfg.get("backend") or "memory").lower()
+    try:
+        if kind in ("sql", "postgres", "postgresql"):
+            dsn = os.environ.get("DATABASE_URL") or cfg.get("dsn") or "sqlite:///./nerve.db"
+            s = SqlStore(dsn)
+            log.info("NERVE store: sql (%s)", s.engine.dialect.name)
+            return s
+        if kind in ("opensearch", "elasticsearch"):
+            url = os.environ.get("OPENSEARCH_URL") or cfg.get("url")
+            if not url:
+                raise RuntimeError("OPENSEARCH_URL not set")
+            s = OpenSearchStore(url)
+            log.info("NERVE store: opensearch (%s)", url)
+            return s
+    except Exception as e:  # noqa: BLE001
+        log.warning("store backend '%s' unavailable (%s); using memory", kind, e)
+    return MemoryStore()
