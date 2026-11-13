@@ -21,7 +21,7 @@ product:
   proprietary: true
   license: proprietary
   patent_status: patent-pending
-  version: 1.0.0
+  version: 1.1.0
   tagline: One platform for OT, IIoT and IoT - detection, exposure and response
 
 branding:
@@ -89,3 +89,36 @@ llm_update:
   protected:                     # fields an LLM may never weaken
     - safety.controller_write
     - safety.max_autonomous_tier
+
+# ------------------------------------------------------------------ security
+# Production security posture. DISABLED by default so the local demo/PoC runs
+# open; enable for any shared or customer deployment. Secrets are never stored
+# here - API keys are referenced by the env var that holds them.
+security:
+  auth:
+    enabled: false                 # set true (or NERVE_AUTH_ENABLED=true) in prod
+    scheme: api-key                # api-key | bearer  (Authorization: Bearer <key> or X-API-Key)
+    keys:                          # each entry names the ENV VAR holding the secret
+      - { key_env: NERVE_KEY_VIEWER,    role: viewer }
+      - { key_env: NERVE_KEY_SOC,       role: analyst }
+      - { key_env: NERVE_KEY_RESPONDER, role: responder }
+      - { key_env: NERVE_KEY_ADMIN,     role: admin }
+    rbac:                          # least privilege; enforced on the API
+      viewer:    [read]
+      analyst:   [read, ask, hunt]
+      responder: [read, ask, hunt, ingest, scenario, respond_tier0_1]
+      admin:     [read, ask, hunt, ingest, scenario, engine_update, engine_reload]
+  cors:
+    allow_origins: []              # e.g. ["https://soc.customer.example"] - empty = none when auth on
+  data:
+    deployment_model: self-hosted  # self-hosted | air-gapped | customer-cloud | hybrid
+    residency: customer-controlled # all data stays in the customer's environment/region
+    classification: [public, internal, confidential, restricted]
+    encryption_in_transit: TLS1.2+ # terminated at the NERVE ingress / reverse proxy
+    encryption_at_rest: AES-256    # provided by the customer's volume/DB layer
+    pii_minimization: true         # OT telemetry is process data; PII is minimized/tokenized
+    ai_data_isolation: true        # models run in-tenant; no telemetry leaves for training
+    retention_days: 365            # hot; archive/cold tiers configurable per compliance
+  audit:
+    enabled: true
+    tamper_evident: true           # hash-chained audit of every config + response action

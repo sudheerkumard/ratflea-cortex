@@ -65,6 +65,7 @@ ENGINE: dict = {}
 SAFETY: dict = {}
 FEATURE_FLAGS: dict = {}
 LLM_UPDATE: dict = {}
+SECURITY: dict = {}           # auth, RBAC, CORS, data-security policy
 _PATHS: dict = {}             # resolved absolute paths of include files
 
 
@@ -76,7 +77,7 @@ def load() -> None:
     """(Re)load the whole config tree from disk into module state."""
     global ROOT, RULES, PLAYBOOKS, TIER_RULE, CONNECTORS, SCENARIOS, SAMPLE_LOGS
     global COMPLIANCE, CONTROLS, BRANDING, PRODUCT, ENGINE, SAFETY, FEATURE_FLAGS
-    global LLM_UPDATE, _PATHS
+    global LLM_UPDATE, SECURITY, _PATHS
     with _LOCK:
         cdir = config_dir()
         root_path = os.path.join(cdir, "nerve.config.yaml")
@@ -116,6 +117,7 @@ def load() -> None:
         SAFETY = ROOT.get("safety", {})
         FEATURE_FLAGS = ROOT.get("feature_flags", {})
         LLM_UPDATE = ROOT.get("llm_update", {})
+        SECURITY = ROOT.get("security", {})
 
 
 def ENGINE_default() -> str:
@@ -132,6 +134,9 @@ def public_config() -> dict:
                    "default_scenario": ENGINE_default(),
                    "correlation_window_hours": ENGINE.get("correlation_window_hours")},
         "safety": SAFETY,
+        "security": {"auth_enabled": bool((SECURITY.get("auth", {}) or {}).get("enabled")),
+                     "data_residency": (SECURITY.get("data", {}) or {}).get("residency"),
+                     "deployment_model": (SECURITY.get("data", {}) or {}).get("deployment_model")},
         "counts": {"rules": len(RULES), "playbooks": len(PLAYBOOKS),
                    "connectors": len(CONNECTORS), "scenarios": len(SCENARIOS),
                    "frameworks": len(COMPLIANCE)},

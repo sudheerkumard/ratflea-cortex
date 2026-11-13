@@ -763,7 +763,7 @@ let SCHEDULES=[
  {id:"SCH-01",type:"Executive summary",freq:"Weekly",fmt:"PDF (signed)",rcpt:"ciso@riverside.example",chan:"Email",next:"2026-10-27 06:00",status:"Active"},
  {id:"SCH-02",type:"Compliance attestation",freq:"Monthly",fmt:"PDF + CSV",rcpt:"auditor@assurance.example",chan:"Email + SharePoint",next:"2026-11-01 06:00",status:"Active"},
 ];
-let STATE={},AUDIT=[],TICKETS=[],view="overview",openInc=null,assetFilter="all",searchQ="",ticketSeed=4800,openAsset=null,cmpFw="all",reportType="Executive summary",reportPeriod="Weekly",sector="water",modalOpen=false,schedSeed=3,builderOpen=false,wfSeed=9,draft={name:"",trigger:"",steps:[],bind:""},agentPeriod="7d",feedSrc="All",feedNonce=0,chat=[];
+let STATE={},AUDIT=[],TICKETS=[],view="overview",openInc=null,assetFilter="all",searchQ="",nlqNote="",ticketSeed=4800,openAsset=null,cmpFw="all",reportType="Executive summary",reportPeriod="Weekly",sector="water",modalOpen=false,schedSeed=3,builderOpen=false,wfSeed=9,draft={name:"",trigger:"",steps:[],bind:""},agentPeriod="7d",feedSrc="All",feedNonce=0,chat=[];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hhmm=t=>new Date(t).toISOString().slice(11,16),ymd=t=>new Date(t).toISOString().slice(0,16).replace("T"," ");
 function log(actor,what){AUDIT.unshift({t:new Date().toISOString().slice(0,19).replace("T"," "),actor,what});}
@@ -1449,13 +1449,32 @@ function vAssets(){
    ${list.slice().sort((a,b)=>a.level-b.level||b.crit-a.crit).map(a=>`<tr class="clickrow" data-asset="${esc(a.name)}"><td class="mono">${a.name}</td><td class="mono">${a.ip}</td><td class="num">L${a.level}</td><td>${esc(a.zone)}</td><td>${esc(a.role)}<div class="muted sm">${esc(a.vendor)} · fw ${esc(a.fw)}</div></td><td class="num">${a.crit}/5</td><td>${a.exposed?'<span class="pill bad">Internet</span>':'<span class="pill ok">Internal</span>'}</td><td class="num">${a.cves}${a.kev?' <span class="pill warn">'+a.kev+' KEV</span>':''}</td><td>${incByAsset[a.name]?'<span class="pill bad">'+incByAsset[a.name]+'</span>':'<span class="muted">—</span>'}</td><td class="mono sm">${esc(a.last)}</td></tr>`).join("")}
    </tbody></table></div><div class="note">Inventory and exposure are shared with NERVE OT-ASM. Exposure and KEV flags raise the score of any Cortex alert on the asset.</div></section>`;
 }
+function nlqTranslate(text){
+  const t=" "+(text||"").toLowerCase().replace(/[^a-z0-9.\-\s]/g," ")+" ";const out=[];
+  const sev=["critical","high","medium","low"].find(s=>t.includes(" "+s+" ")||t.includes(" "+s+"s "));if(sev)out.push("severity="+sev);
+  const protos={modbus:"modbus",dnp3:"dnp3",s7:"s7",iec:"iec",tristation:"tristation",sis:"tristation",opc:"opc",profinet:"profinet",bacnet:"bacnet",mqtt:"mqtt",goose:"iec"};
+  for(const k in protos){if(t.includes(" "+k)){out.push("proto="+protos[k]);break;}}
+  if(/\b(exposed|internet.facing|internet exposed|public facing)\b/.test(t))out.push("exposed");
+  if(/\b(firmware|outdated|eol|end.of.life|unpatched|old)\b/.test(t))out.push("firmware");
+  const hm=(text||"").match(/\b[A-Za-z]{2,6}-\d{1,3}\b/);if(hm)out.push("host="+hm[0]);
+  const vendors=["siemens","rockwell","schneider","ge","abb","honeywell","emerson","mitsubishi"];const v=vendors.find(x=>t.includes(x));if(v)out.push("vendor="+v);
+  const free=[];
+  if(/\b(write|writes|command|unauthorized|overwrite|download)\b/.test(t))free.push("write");
+  if(/\b(login|credential|password|default cred|auth)\b/.test(t))free.push("login");
+  const role=(t.match(/\b(plc|rtu|hmi|sis|controller|pump|valve|breaker|sensor|gateway|camera)\b/)||[])[1];if(role&&!out.some(x=>x.startsWith("host=")))free.push(role);
+  const q=out.concat(free).join(" ").trim();return q||(text||"").trim();
+}
 function vSearch(){
   const q=searchQ.trim();let res=null;
   if(q){res=searchAll(q);}
-  return `<section class="panel stack"><h2>Search</h2>
-   <form id="searchInner" class="row" style="gap:6px"><input id="searchBox" value="${esc(q)}" placeholder='proto=modbus · severity=critical · host=HMI-01 · 10.50.1.10 · firmware' style="flex:1;min-width:0;font-family:var(--mono)"><button class="btn" type="submit">Search</button></form>
+  const ex=["show me critical alerts","internet-exposed assets","modbus activity in the plant","high severity on a controller"];
+  return `<section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Search &amp; natural-language hunt</h2><span class="pill neu">AI · plain-English query</span></div>
+   <form id="nlqForm" class="row" style="gap:6px"><input id="nlqBox" placeholder="Ask in plain English — e.g. “critical modbus writes to a PLC”" style="flex:1;min-width:0"><button class="btn" type="submit">Ask</button></form>
+   <div class="chips">${ex.map(x=>`<button class="chip" data-nlq="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+   ${nlqNote?`<div class="muted sm">Interpreted as <span class="mono hl">${esc(nlqNote)}</span> — refine the precise query below.</div>`:'<div class="muted sm">Ask a question and NERVE translates it into a precise query across events, alerts, assets and tickets — the natural-language hunting that modern SOCs expect, kept fully on-box.</div>'}
+   <form id="searchInner" class="row" style="gap:6px;margin-top:4px"><input id="searchBox" value="${esc(q)}" placeholder='proto=modbus · severity=critical · host=HMI-01 · 10.50.1.10 · firmware' style="flex:1;min-width:0;font-family:var(--mono)"><button class="btn" type="submit">Search</button></form>
    <div class="chips">${["severity=critical","proto=modbus","proto=tristation","host=HMI-01","exposed","firmware","vendor"].map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>
-   ${q?searchResults(res,q):'<p class="muted">Search across events, alerts, assets and tickets. Use <span class="mono">key=value</span> (proto, severity, host, func, zone) or free text. Field keys: proto, severity, host, func, vendor, zone, register, tag.</p>'}</section>`;
+   ${q?searchResults(res,q):'<p class="muted">Use <span class="mono">key=value</span> (proto, severity, host, func, zone) or free text. Field keys: proto, severity, host, func, vendor, zone, register, tag.</p>'}</section>`;
 }
 function searchAll(q){
   const terms=q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -2068,7 +2087,8 @@ document.getElementById("view").addEventListener("click",e=>{
     WORKFLOWS.push({id:"WF-"+String(wfSeed++).padStart(2,"0"),name:nm,trig:draft.trigger,steps:draft.steps.slice(),tier,runs:0,auto,custom:true,bind:draft.bind?[draft.bind]:[]});
     log("Hyperautomation","Workflow created: "+nm+" (T"+tier+")");toast("Workflow saved");builderOpen=false;draft={name:"",trigger:"",steps:[],bind:""};render();return;}
   const zone=t.closest("[data-zone]");if(zone){assetFilter=zone.dataset.zone;render();return;}
-  const qc=t.closest("[data-q]");if(qc){searchQ=qc.dataset.q;render();return;}
+  const qc=t.closest("[data-q]");if(qc){searchQ=qc.dataset.q;nlqNote="";render();return;}
+  const nc=t.closest("[data-nlq]");if(nc){const tq=nlqTranslate(nc.dataset.nlq);nlqNote=tq;searchQ=tq;go("search");return;}
   const tk=t.closest("[data-ticket]");if(tk){const i=STATE.incidents.find(x=>x.id===tk.dataset.ticket);const id=ticket(i,"Security change","Manual change for "+i.title,"OT SOC");render();return;}
   const rem=t.closest("[data-remediate]");if(rem){const c=CONTROL_TESTS.find(x=>x.id===rem.dataset.remediate);ticket(null,"Compliance remediation",c.id+" — "+c.ctl,c.owner);go("itsm");return;}
   if(t.closest("[data-newticket]")){ticket(null,"Manual change","Operator-raised change request","OT SOC");render();return;}
@@ -2077,7 +2097,7 @@ document.getElementById("view").addEventListener("click",e=>{
   const cc=t.closest("[data-connect]");if(cc){const c=CONNECTORS[+cc.dataset.connect];c[4]="Connected";log("Integrations",`${c[1]} plugin connected (simulated)`);toast(c[1]+" connected");render();return;}
   if(t.closest("[data-addconn]")){log("Integrations","Custom plugin requested via SDK (simulated)");toast("Plugin request sent — the NERVE SDK scaffolds a new connector");return;}
 });
-document.getElementById("view").addEventListener("submit",e=>{if(e.target.id==="searchInner"){e.preventDefault();searchQ=document.getElementById("searchBox").value;render();return;}if(e.target.id==="chatForm"){e.preventDefault();const v=(document.getElementById("chatInput")||{}).value||"";ask(v);return;}});
+document.getElementById("view").addEventListener("submit",e=>{if(e.target.id==="nlqForm"){e.preventDefault();const raw=(document.getElementById("nlqBox")||{}).value||"";const tq=nlqTranslate(raw);nlqNote=tq;searchQ=tq;render();return;}if(e.target.id==="searchInner"){e.preventDefault();searchQ=document.getElementById("searchBox").value;nlqNote="";render();return;}if(e.target.id==="chatForm"){e.preventDefault();const v=(document.getElementById("chatInput")||{}).value||"";ask(v);return;}});
 document.getElementById("view").addEventListener("change",e=>{
   const tr=e.target.closest("[data-wftrig]");if(tr){draft.trigger=e.target.value;render();return;}
   const sp=e.target.closest("[data-wfstep]");if(sp){draft.steps[+sp.dataset.wfstep]=e.target.value;render();return;}

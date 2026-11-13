@@ -1,0 +1,26 @@
+# NERVE Cortex - TLS reverse proxy. Public domain -> auto Let's Encrypt.
+{$NERVE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy cortex:8000
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# the API docs and config are open by design; everything else under /api
+	# is enforced by the app's API-key/RBAC layer.
+	log {
+		output file /data/access.log
+	}
+}
+
+# ---------------------------------------------------------------------------
+# AIR-GAPPED / internal CA: no public ACME. Uncomment and use an internal name.
+# {$NERVE_DOMAIN} {
+#   tls /etc/caddy/certs/nerve.crt /etc/caddy/certs/nerve.key   # your internal PKI
+#   reverse_proxy cortex:8000
+# }

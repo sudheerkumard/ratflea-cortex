@@ -1,0 +1,141 @@
+"""NERVE Cortex(TM) - PROPRIETARY. (c) 2026 Sudheer Kumar. All rights reserved.
+
+Production security layer: API-key / bearer authentication, role-based access
+control (RBAC), configurable CORS, security headers and request IDs.
+
+Driven by the proprietary config (`security:` block in nerve.config.yaml) and
+environment overrides, so one config controls the whole platform's posture:
+
+    security:
+      auth:
+        enabled: true
+        keys:
+          - { key_env: NERVE_KEY_SOC,   role: analyst }
+          - { key_env: NERVE_KEY_ADMIN, role: admin }
+      cors:
+        allow_origins: ["https://soc.customer.example"]
+
+Auth is DISABLED by default so the local demo/PoC runs open; enable it (config
+or NERVE_AUTH_ENABLED=true) for any shared or customer deployment. In a hardened
+deployment auth is typically also enforced at the ingress/API gateway (mTLS or
+SSO); this layer is the in-app backstop and the source of role for RBAC.
+"""
+from __future__ import annotations
+import logging
+import os
+import uuid
+
+from fastapi import Header, HTTPException, Request
+from fastapi.responses import JSONResponse
+
+from . import nerve_config
+
+log = logging.getLogger("nerve.security")
+
+ROLE_RANK = {"viewer": 1, "analyst": 2, "responder": 3, "admin": 4}
+# endpoints reachable without a key even when auth is on (branding + liveness + docs)
+_OPEN = {"/api/health", "/api/ready", "/api/docs", "/api/openapi.json", "/api/redoc", "/api/config"}
+
+
+def _cfg() -> dict:
+    return getattr(nerve_config, "SECURITY", {}) or {}
+
+
+def auth_enabled() -> bool:
+    env = os.environ.get("NERVE_AUTH_ENABLED")
+    if env is not None:
+        return env.strip().lower() in ("1", "true", "yes", "on")
+    return bool((_cfg().get("auth", {}) or {}).get("enabled", False))
+
+
+def _keys() -> dict:
+    """Return {api_key: role}. Keys come from env (never hard-coded in config)."""
+    out = {}
+    # 1) compact env form:  NERVE_API_KEYS="key1:analyst,key2:admin"
+    for pair in os.environ.get("NERVE_API_KEYS", "").split(","):
+        if ":" in pair:
+            k, r = pair.split(":", 1)
+            if k.strip():
+                out[k.strip()] = r.strip() or "viewer"
+    # 2) config form: each entry names an env var that holds the secret
+    for item in (_cfg().get("auth", {}) or {}).get("keys", []):
+        key = os.environ.get(item["key_env"]) if item.get("key_env") else item.get("key")
+        if key:
+            out[key] = item.get("role", "viewer")
+    return out
+
+
+def principal(authorization: str | None, x_api_key: str | None) -> dict | None:
+    token = None
+    if x_api_key:
+        token = x_api_key.strip()
+    elif authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+    if not token:
+        return None
+    role = _keys().get(token)
+    return {"role": role, "token_suffix": token[-4:]} if role else None
+
+
+def _is_open(path: str) -> bool:
+    return path in _OPEN or path.startswith("/app") or path == "/" or not path.startswith("/api")
+
+
+def _sec_headers(request_id: str) -> dict:
+    return {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "X-Request-ID": request_id,
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
+    }
+
+
+def require_role(min_role: str = "viewer"):
+    """FastAPI dependency: enforce a minimum role on a route (for mutations)."""
+    async def _dep(request: Request,
+                   authorization: str = Header(None),
+                   x_api_key: str = Header(None, alias="X-API-Key")):
+        if not auth_enabled():
+            return {"role": "admin", "anonymous": True}
+        p = getattr(request.state, "principal", None) or principal(authorization, x_api_key)
+        if not p:
+            raise HTTPException(401, "missing or invalid API key")
+        if ROLE_RANK.get(p["role"], 0) < ROLE_RANK.get(min_role, 1):
+            raise HTTPException(403, f"role '{p['role']}' cannot perform a '{min_role}' action")
+        return p
+    return _dep
+
+
+def cors_origins() -> list:
+    cfg = (_cfg().get("cors", {}) or {}).get("allow_origins")
+    env = os.environ.get("NERVE_CORS_ORIGINS")
+    if env:
+        return [o.strip() for o in env.split(",") if o.strip()]
+    if cfg:
+        return cfg
+    if auth_enabled():
+        log.warning("CORS allow_origins not set while auth is enabled; defaulting to none.")
+        return []
+    return ["*"]  # demo/PoC default
+
+
+def install(app) -> None:
+    """Attach the auth + security-headers + request-id middleware to the app."""
+    @app.middleware("http")
+    async def _mw(request: Request, call_next):  # noqa: ANN001
+        rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
+        path = request.url.path
+        if auth_enabled() and not _is_open(path):
+            p = principal(request.headers.get("authorization"), request.headers.get("x-api-key"))
+            if not p:
+                return JSONResponse({"detail": "missing or invalid API key", "request_id": rid},
+                                    status_code=401, headers=_sec_headers(rid))
+            request.state.principal = p
+        resp = await call_next(request)
+        for k, v in _sec_headers(rid).items():
+            resp.headers.setdefault(k, v)
+        return resp
+
+    log.info("NERVE security installed (auth_enabled=%s)", auth_enabled())

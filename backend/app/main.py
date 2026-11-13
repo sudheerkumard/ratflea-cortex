@@ -10,13 +10,13 @@ Docs: http://localhost:8000/api/docs
 from __future__ import annotations
 import os
 from datetime import datetime, timezone
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import data, engine, reports, agent, nerve_config
+from . import data, engine, reports, agent, nerve_config, security
 
 app = FastAPI(
     title=f"{nerve_config.PRODUCT.get('name', 'NERVE Cortex')} API",
@@ -24,7 +24,9 @@ app = FastAPI(
     description="Proprietary OT + IIoT + IoT SIEM & SOAR — config-driven NERVE engine.",
     docs_url="/api/docs", openapi_url="/api/openapi.json",
 )
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=security.cors_origins(),
+                   allow_methods=["*"], allow_headers=["*"])
+security.install(app)   # API-key/RBAC auth (off by default), security headers, request IDs
 
 # in-memory analysis state (seeded with the demo scenario; re-runnable via /api/ingest)
 STATE = {"raw": data.SAMPLE_LOGS, "scenario": nerve_config.ENGINE_default() or "water-intrusion"}
@@ -53,6 +55,14 @@ def health():
     r = STATE["result"]
     return {"status": "ok", "version": app.version, "time": datetime.now(timezone.utc).isoformat(),
             "events": len(r["events"]), "alerts": len(r["alerts"]), "incidents": len(r["incidents"])}
+
+
+@app.get("/api/ready")
+def ready():
+    """Readiness probe: engine loaded, config parsed, analysis produced."""
+    ok = bool(STATE.get("result")) and len(data.RULES) > 0
+    return {"ready": ok, "rules": len(data.RULES), "scenario": STATE.get("scenario"),
+            "auth_enabled": security.auth_enabled()}
 
 
 @app.get("/api/overview")
@@ -175,7 +185,7 @@ def report(report_type: str, period: str = "Weekly", fmt: str = "json"):
 
 
 # ----------------------------------------------------------------- ingest
-@app.post("/api/ingest")
+@app.post("/api/ingest", dependencies=[Depends(security.require_role("responder"))])
 def ingest(body: IngestBody):
     STATE["raw"] = body.logs if body.replace else STATE["raw"] + "\n" + body.logs
     STATE["scenario"] = "custom"
@@ -189,7 +199,7 @@ def scenarios_list():
     return [{"key": k, "name": v["name"]} for k, v in data.SCENARIOS.items()]
 
 
-@app.post("/api/scenario/{key}")
+@app.post("/api/scenario/{key}", dependencies=[Depends(security.require_role("responder"))])
 def load_scenario(key: str):
     if key not in data.SCENARIOS:
         raise HTTPException(404, "unknown scenario")
@@ -199,13 +209,13 @@ def load_scenario(key: str):
     return {"scenario": key, "events": len(r["events"]), "alerts": len(r["alerts"]), "incidents": len(r["incidents"])}
 
 
-@app.post("/api/ask")
+@app.post("/api/ask", dependencies=[Depends(security.require_role("analyst"))])
 def ask(body: AskBody):
     """Cortex Copilot — ask about incidents, alerts, threats or an asset."""
     return agent.answer(body.question, STATE["result"], STATE.get("scenario"))
 
 
-@app.post("/api/reset")
+@app.post("/api/reset", dependencies=[Depends(security.require_role("responder"))])
 def reset():
     STATE["raw"] = data.SAMPLE_LOGS
     STATE["scenario"] = nerve_config.ENGINE_default() or "water-intrusion"
@@ -245,7 +255,7 @@ def engine_rules():
             "rules": data.RULES}
 
 
-@app.post("/api/engine/update")
+@app.post("/api/engine/update", dependencies=[Depends(security.require_role("admin"))])
 def engine_update(body: UpdateBody):
     """Update the NERVE engine from config — the LLM / automation hook.
 
@@ -264,7 +274,7 @@ def engine_update(body: UpdateBody):
     return res
 
 
-@app.post("/api/engine/reload")
+@app.post("/api/engine/reload", dependencies=[Depends(security.require_role("admin"))])
 def engine_reload():
     """Reload the whole proprietary config from disk and re-run analysis."""
     nerve_config.load()

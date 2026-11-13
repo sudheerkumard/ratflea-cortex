@@ -1,0 +1,148 @@
+# NERVE Cortex - Kubernetes manifests (single file for easy apply).
+#   kubectl apply -f nerve-cortex.yaml
+# Build/push the image first and set it below (image:). Create the api-key
+# secret from real values before applying (see the Secret stub at the bottom).
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nerve
+  labels: { app.kubernetes.io/part-of: nerve-cortex }
+---
+# Proprietary config, mounted read-only. In practice, generate this ConfigMap
+# from the repo config tree:  kubectl -n nerve create configmap nerve-config --from-file=config/
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nerve-config
+  namespace: nerve
+data:
+  PLACEHOLDER: "replace with: kubectl -n nerve create configmap nerve-config --from-file=../../config/"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nerve-cortex
+  namespace: nerve
+  labels: { app: nerve-cortex }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: nerve-cortex } }
+  template:
+    metadata:
+      labels: { app: nerve-cortex }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: cortex
+          image: registry.example.com/nerve-cortex:1.1   # <- set your registry/tag
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: NERVE_CONFIG_DIR, value: /srv/config }
+            - { name: NERVE_AUTH_ENABLED, value: "true" }
+            - { name: NERVE_CORS_ORIGINS, value: "https://soc.customer.example" }
+            - { name: NERVE_KEY_VIEWER,    valueFrom: { secretKeyRef: { name: nerve-apikeys, key: viewer } } }
+            - { name: NERVE_KEY_SOC,       valueFrom: { secretKeyRef: { name: nerve-apikeys, key: analyst } } }
+            - { name: NERVE_KEY_RESPONDER, valueFrom: { secretKeyRef: { name: nerve-apikeys, key: responder } } }
+            - { name: NERVE_KEY_ADMIN,     valueFrom: { secretKeyRef: { name: nerve-apikeys, key: admin } } }
+          volumeMounts:
+            - { name: config, mountPath: /srv/config, readOnly: true }
+          readinessProbe:
+            httpGet: { path: /api/ready, port: 8000 }
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          livenessProbe:
+            httpGet: { path: /api/health, port: 8000 }
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources:
+            requests: { cpu: "250m", memory: "256Mi" }
+            limits:   { cpu: "2",    memory: "1Gi" }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+      volumes:
+        - name: config
+          configMap: { name: nerve-config }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nerve-cortex
+  namespace: nerve
+spec:
+  selector: { app: nerve-cortex }
+  ports: [{ port: 80, targetPort: 8000 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nerve-cortex
+  namespace: nerve
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod       # or your internal issuer
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  tls:
+    - hosts: [soc.customer.example]
+      secretName: nerve-tls
+  rules:
+    - host: soc.customer.example
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: nerve-cortex, port: { number: 80 } } }
+---
+# Default-deny egress; allow only DNS + intra-namespace. OT deployments stay
+# inside the plant network - no outbound to the internet.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nerve-default-deny-egress
+  namespace: nerve
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to: [{ namespaceSelector: {} }]
+    - ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: nerve-cortex
+  namespace: nerve
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: nerve-cortex }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
+---
+# Stub only - DO NOT commit real keys. Create for real with:
+#   kubectl -n nerve create secret generic nerve-apikeys \
+#     --from-literal=viewer=$(openssl rand -hex 24) \
+#     --from-literal=analyst=$(openssl rand -hex 24) \
+#     --from-literal=responder=$(openssl rand -hex 24) \
+#     --from-literal=admin=$(openssl rand -hex 24)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: nerve-apikeys
+  namespace: nerve
+type: Opaque
+stringData:
+  viewer: "CHANGE-ME"
+  analyst: "CHANGE-ME"
+  responder: "CHANGE-ME"
+  admin: "CHANGE-ME"
