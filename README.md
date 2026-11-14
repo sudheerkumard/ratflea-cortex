@@ -91,7 +91,8 @@ Full index: [`docs/README.md`](docs/README.md).
 |---|---|
 | [PRODUCT_OVERVIEW](docs/PRODUCT_OVERVIEW.md) | 2-page executive overview |
 | [PRODUCT_DOCUMENT](docs/PRODUCT_DOCUMENT.md) | Full product & technical document (architecture, invention, capabilities, source, requirements, data security) |
-| [PATENT_DISCLOSURE](docs/PATENT_DISCLOSURE.md) | Unified invention disclosure for patent counsel (draft claims, enablement, source-code map) |
+| [PATENT_PACKAGE](docs/PATENT_PACKAGE.md) | Complete patent filing package — specification, claims, abstract, drawings, checklist (+ [filing guide](docs/PATENT_FILING_GUIDE.md)) |
+| [PATENT_DISCLOSURE](docs/PATENT_DISCLOSURE.md) | Invention disclosure for patent counsel (draft claims, enablement, source-code map) |
 | [STREAMING](docs/STREAMING.md) | Real-time ingestion (syslog/MQTT/Kafka/HTTP) |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Architecture & data flow |
 | [DATA_SECURITY](docs/DATA_SECURITY.md) | Data classes, storage, encryption, residency, AI isolation |
