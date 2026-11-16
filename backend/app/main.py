@@ -205,6 +205,13 @@ async def _start_streaming():
             intel.start(interval)
     except Exception:
         pass
+    # scheduled segmentation config collection (air-gapped-safe; samples if no sources)
+    try:
+        seg_int = float(os.environ.get("NERVE_SEG_COLLECT_SEC",
+                        (data.SEGMENTATION.get("collection", {}) or {}).get("interval_sec", 3600)))
+        segmentation.start_collection(seg_int)
+    except Exception:
+        pass
     cfg = dict(nerve_config.INGESTION or {})
     # make scenario telemetry available to the synthetic generator
     cfg["_demo_lines"] = [ln for s in data.SCENARIOS.values()
@@ -436,9 +443,29 @@ def segmentation_policy():
 
 @app.get("/api/segmentation/report")
 def segmentation_report():
-    """Assess the shipped sample firewall configs against the design and live traffic
-    (Intent × Permitted × Observed reconciliation)."""
-    return segmentation.assess(STATE["result"], segmentation.sample_configs())
+    """Assess the current firewall configs (collected, or shipped samples) against the
+    design and live traffic (Intent × Permitted × Observed reconciliation)."""
+    return segmentation.assess(STATE["result"], segmentation.current_configs())
+
+
+@app.get("/api/segmentation/path")
+def segmentation_path(src: str, dst: str):
+    """Trace the permitted path src→dst back to the exact rule(s) + file + line, inside
+    the three-plane model (also says whether it's approved and in use)."""
+    return segmentation.path_analysis(segmentation.current_configs(), STATE["result"], src, dst)
+
+
+@app.get("/api/segmentation/collector")
+def segmentation_collector():
+    """Scheduled-collection status (devices, cycles, last run)."""
+    return {"stats": segmentation.COLLECT_STATS, "sources": segmentation._collection_sources(),
+            "configs_loaded": len(segmentation.current_configs())}
+
+
+@app.post("/api/segmentation/collect", dependencies=[Depends(security.require_role("admin"))])
+def segmentation_collect():
+    """Force one config-collection cycle."""
+    return segmentation.collect_once()
 
 
 class SegAssessBody(BaseModel):

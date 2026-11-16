@@ -16,6 +16,7 @@
 - **Guided pilot onboarding** (checkable 5-step flow, `nervectl onboard`).
 - **Compliance evidence exports** (mapped, SHA-256-manifested bundles: json/csv/html/md).
 - **Ops hardening**: Prometheus `/metrics`, rate limiting, JSON logs, fail-fast production preflight.
+- **Segmentation Assurance**: Intent × Permitted × Observed three-plane reconciliation; Palo Alto / Cisco ASA / FortiGate / Juniper SRX config parsers; rule→file→line path analysis; scheduled config collection.
 
 ## Next
 - Native **NERVE-PS passive sensor** GA (phases in the sensor spec).

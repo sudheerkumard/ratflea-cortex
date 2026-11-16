@@ -49,7 +49,7 @@ def _obj_map(text: str) -> dict:
 def parse_paloalto(text: str, fname: str = "paloalto") -> list:
     objs = _obj_map(text)
     rules = []
-    for ln in text.splitlines():
+    for i, ln in enumerate(text.splitlines()):
         if "rulebase security rules" not in ln:
             continue
         name = (re.search(r'rules "([^"]+)"', ln) or re.search(r'rules (\S+)', ln))
@@ -63,7 +63,8 @@ def parse_paloalto(text: str, fname: str = "paloalto") -> list:
         svc = tok("service") or "any"
         act = (tok("action") or "allow").lower()
         rules.append({"name": name, "action": "allow" if act in ("allow", "permit") else "deny",
-                      "src": src, "dst": dst, "service": svc, "vendor": "paloalto", "file": fname, "raw": ln.strip()})
+                      "src": src, "dst": dst, "service": svc, "vendor": "paloalto",
+                      "file": fname, "line": i + 1, "raw": ln.strip()})
     return rules
 
 
@@ -84,7 +85,7 @@ def _asa_addr(toks: list, i: int):
 
 def parse_cisco_asa(text: str, fname: str = "cisco-asa") -> list:
     rules = []
-    for ln in text.splitlines():
+    for i, ln in enumerate(text.splitlines()):
         s = ln.strip()
         if not s.startswith("access-list") or "extended" not in s:
             continue
@@ -102,7 +103,110 @@ def parse_cisco_asa(text: str, fname: str = "cisco-asa") -> list:
         except (ValueError, IndexError):
             continue
         rules.append({"name": f"{acl}", "action": "allow" if action == "permit" else "deny",
-                      "src": src, "dst": dst, "service": svc, "vendor": "cisco-asa", "file": fname, "raw": s})
+                      "src": src, "dst": dst, "service": svc, "vendor": "cisco-asa",
+                      "file": fname, "line": i + 1, "raw": s})
+    return rules
+
+
+def _mask_to_cidr(ip, mask):
+    try:
+        return str(ipaddress.ip_network(f"{ip}/{mask}", strict=False))
+    except ValueError:
+        return None
+
+
+def parse_fortinet(text: str, fname: str = "fortinet") -> list:
+    """FortiGate: 'config firewall address' objects + 'config firewall policy' blocks."""
+    lines = text.splitlines()
+    addr = {}
+    # address objects
+    i = 0
+    while i < len(lines):
+        if lines[i].strip() == "config firewall address":
+            name = None
+            while i < len(lines) and lines[i].strip() != "end":
+                s = lines[i].strip()
+                me = re.match(r'edit "?([^"]+)"?', s)
+                if me:
+                    name = me.group(1)
+                ms = re.match(r'set subnet (\S+) (\S+)', s)
+                if ms and name:
+                    c = _mask_to_cidr(ms.group(1), ms.group(2))
+                    if c:
+                        addr[name] = c
+                i += 1
+        i += 1
+    # policies
+    rules, i = [], 0
+    while i < len(lines):
+        if lines[i].strip() == "config firewall policy":
+            i += 1
+            cur, start = {}, i
+            while i < len(lines) and lines[i].strip() != "end":
+                s = lines[i].strip()
+                if s.startswith("edit "):
+                    cur, start = {}, i
+                elif s.startswith("set name"):
+                    cur["name"] = s.split('"')[1] if '"' in s else s.split()[-1]
+                elif s.startswith("set srcaddr"):
+                    cur["src"] = re.findall(r'"([^"]+)"', s) or s.split()[2:]
+                elif s.startswith("set dstaddr"):
+                    cur["dst"] = re.findall(r'"([^"]+)"', s) or s.split()[2:]
+                elif s.startswith("set service"):
+                    cur["svc"] = (re.findall(r'"([^"]+)"', s) or s.split()[2:])
+                elif s.startswith("set action"):
+                    cur["action"] = s.split()[-1]
+                elif s == "next":
+                    act = "allow" if cur.get("action", "deny") == "accept" else "deny"
+                    svc = ",".join(cur.get("svc", ["any"])) or "any"
+                    for sa in (cur.get("src") or ["all"]):
+                        for da in (cur.get("dst") or ["all"]):
+                            rules.append({"name": cur.get("name", f"policy-{start+1}"), "action": act,
+                                          "src": "any" if sa.lower() == "all" else addr.get(sa, sa),
+                                          "dst": "any" if da.lower() == "all" else addr.get(da, da),
+                                          "service": "any" if svc.upper() == "ALL" else svc,
+                                          "vendor": "fortinet", "file": fname, "line": start + 1,
+                                          "raw": f"policy {cur.get('name','')}"})
+                    cur = {}
+                i += 1
+        i += 1
+    return rules
+
+
+def parse_juniper(text: str, fname: str = "juniper") -> list:
+    """Juniper SRX: address-book + 'set security policies from-zone .. to-zone .. policy ..'."""
+    addr = {}
+    for m in re.finditer(r'address-book(?: global)?(?: address| address )(\S+) (\S+/\d+)', text):
+        addr[m.group(1)] = m.group(2)
+    for m in re.finditer(r'security-zone \S+ address-book address (\S+) (\S+/\d+)', text):
+        addr[m.group(1)] = m.group(2)
+    pols = {}
+    for i, ln in enumerate(text.splitlines()):
+        m = re.search(r'from-zone (\S+) to-zone (\S+) policy (\S+) (.*)', ln)
+        if not m:
+            continue
+        key = (m.group(1), m.group(2), m.group(3))
+        p = pols.setdefault(key, {"src": [], "dst": [], "action": "deny", "line": i + 1})
+        rest = m.group(4)
+        sm = re.search(r'match source-address (\S+)', rest)
+        dm = re.search(r'match destination-address (\S+)', rest)
+        if sm:
+            p["src"].append(sm.group(1))
+        if dm:
+            p["dst"].append(dm.group(1))
+        if "then permit" in rest:
+            p["action"] = "allow"
+        elif "then deny" in rest or "then reject" in rest:
+            p["action"] = "deny"
+    rules = []
+    for (fz, tz, name), p in pols.items():
+        for sa in (p["src"] or ["any"]):
+            for da in (p["dst"] or ["any"]):
+                rules.append({"name": name, "action": p["action"],
+                              "src": "any" if sa.lower() in ("any", "all") else addr.get(sa, sa),
+                              "dst": "any" if da.lower() in ("any", "all") else addr.get(da, da),
+                              "service": "any", "vendor": "juniper", "file": fname,
+                              "line": p["line"], "raw": f"from {fz} to {tz} policy {name}"})
     return rules
 
 
@@ -119,8 +223,10 @@ def parse_generic(obj, fname: str = "generic") -> list:
 
 _PARSERS = {"paloalto": parse_paloalto, "pan-os": parse_paloalto,
             "cisco-asa": parse_cisco_asa, "asa": parse_cisco_asa, "cisco": parse_cisco_asa,
+            "fortinet": parse_fortinet, "fortigate": parse_fortinet,
+            "juniper": parse_juniper, "srx": parse_juniper, "junos": parse_juniper,
             "generic": parse_generic}
-SUPPORTED = ["paloalto", "cisco-asa", "generic"]
+SUPPORTED = ["paloalto", "cisco-asa", "fortinet", "juniper", "generic"]
 
 
 def parse(vendor: str, payload, fname: str = "") -> list:
@@ -189,7 +295,8 @@ def _crosses_down(a, b, pol):
 def _fin(cat, sev, a, b, detail, rules=None, evidence=None):
     f = {"category": cat, "severity": sev, "from": a, "to": b, "detail": detail}
     if rules:
-        f["rules"] = [{"name": r["name"], "file": r["file"], "vendor": r["vendor"]} for r in rules[:4]]
+        f["rules"] = [{"name": r["name"], "file": r["file"], "line": r.get("line"),
+                       "vendor": r["vendor"], "service": r.get("service")} for r in rules[:4]]
     if evidence:
         f["evidence"] = evidence
     return f
@@ -311,6 +418,124 @@ def _matrix(subnets, intended, permitted, observed, pol):
     return cells
 
 
+# --------------------------------------------------------------------------- path analysis
+def _resolve_zone(target: str, subnets: list):
+    """A zone name, an IP, or an asset name -> a zone."""
+    if not target:
+        return None
+    for s in subnets:
+        if s["zone"].lower() == target.lower():
+            return s["zone"]
+    z = _zone_of_ip(target, subnets)
+    if z:
+        return z
+    for a in getattr(data, "ASSETS", []):          # asset name/ip -> zone via its subnet
+        if target.lower() in (a.get("name", "").lower(), a.get("ip", "")):
+            return _zone_of_ip(a.get("ip"), subnets)
+    return None
+
+
+def path_analysis(configs: list, result: dict, src: str, dst: str) -> dict:
+    """Trace the permitted path from src to dst back to the exact rule(s) and file+line.
+    This is the config-only question — but answered inside the three-plane model, so the
+    result also says whether the path is approved (intent) and in use (observed)."""
+    pol = _policy()
+    subnets = pol.get("subnets", []) or []
+    intended = {(c["from"], c["to"]) for c in pol.get("intended_conduits", [])}
+    za, zb = _resolve_zone(src, subnets), _resolve_zone(dst, subnets)
+    rules = []
+    for c in configs:
+        rules += parse(c["vendor"], c.get("text", c.get("payload")), c.get("name", ""))
+    hits = []
+    for r in rules:
+        if r["action"] != "allow":
+            continue
+        if za in zones_for(r["src"], subnets) and zb in zones_for(r["dst"], subnets):
+            hits.append({"name": r["name"], "file": r["file"], "line": r.get("line"),
+                         "vendor": r["vendor"], "service": r.get("service"), "raw": r.get("raw")})
+    observed = (za, zb) in _observed(result, subnets)
+    permitted = bool(hits)
+    approved = (za, zb) in intended
+    if permitted and not approved:
+        verdict = "latent_exposure" if not observed else "active_violation_permitted"
+    elif observed and not permitted:
+        verdict = "shadow_path"
+    elif not permitted and approved:
+        verdict = "operational_gap"
+    elif permitted and approved:
+        verdict = "in_policy"
+    else:
+        verdict = "blocked"
+    return {"src": src, "dst": dst, "src_zone": za, "dst_zone": zb,
+            "permitted": permitted, "approved": approved, "observed": observed,
+            "verdict": verdict, "permitting_rules": hits}
+
+
+# --------------------------------------------------------------------------- scheduled collection
+import threading
+from datetime import datetime, timezone
+
+COLLECT_STATS = {"running": False, "cycles": 0, "last": None, "devices": {}}
+CURRENT_CONFIGS: list = []
+_c_thread = None
+_c_stop = threading.Event()
+
+
+def _collection_sources() -> list:
+    """Device config sources. Air-gapped-safe: file paths (a staged drop dir / git export).
+    A per-deployment fetcher can replace this to pull over SSH/API/SCP."""
+    pol = _policy()
+    srcs = (pol.get("collection", {}) or {}).get("sources", [])
+    return srcs or []
+
+
+def collect_once() -> dict:
+    """One collection cycle: read each configured device's current config and re-stage it.
+    Returns the collected config set (also stored in CURRENT_CONFIGS)."""
+    import os
+    now = datetime.now(timezone.utc).isoformat()
+    cfgs = []
+    for s in _collection_sources():
+        path = s.get("path")
+        if path and os.path.exists(path):
+            try:
+                cfgs.append({"vendor": s["vendor"], "name": s.get("name", os.path.basename(path)),
+                             "text": open(path, encoding="utf-8").read()})
+                COLLECT_STATS["devices"][s.get("name", path)] = {"vendor": s["vendor"], "collected": now, "ok": True}
+            except Exception:
+                COLLECT_STATS["devices"][s.get("name", path)] = {"vendor": s["vendor"], "collected": now, "ok": False}
+    if not cfgs:
+        cfgs = sample_configs()           # fall back to shipped samples
+    CURRENT_CONFIGS[:] = cfgs
+    COLLECT_STATS.update(cycles=COLLECT_STATS["cycles"] + 1, last=now)
+    return {"collected": len(cfgs), "at": now, "devices": list(COLLECT_STATS["devices"])}
+
+
+def current_configs() -> list:
+    return CURRENT_CONFIGS or sample_configs()
+
+
+def _c_loop(interval: float):
+    collect_once()
+    while not _c_stop.wait(interval):
+        collect_once()
+
+
+def start_collection(interval: float = 3600.0):
+    global _c_thread
+    if COLLECT_STATS["running"]:
+        return
+    _c_stop.clear()
+    _c_thread = threading.Thread(target=_c_loop, args=(interval,), daemon=True)
+    _c_thread.start()
+    COLLECT_STATS["running"] = True
+
+
+def stop_collection():
+    _c_stop.set()
+    COLLECT_STATS["running"] = False
+
+
 # --------------------------------------------------------------------------- sample configs
 import os
 
@@ -328,7 +553,8 @@ def sample_configs() -> list:
     d = _sample_dir()
     out = []
     if d:
-        for vendor, fn in (("paloalto", "paloalto.conf"), ("cisco-asa", "cisco-asa.conf")):
+        for vendor, fn in (("paloalto", "paloalto.conf"), ("cisco-asa", "cisco-asa.conf"),
+                           ("fortinet", "fortinet.conf"), ("juniper", "juniper.conf")):
             p = os.path.join(d, fn)
             if os.path.exists(p):
                 out.append({"vendor": vendor, "name": fn, "text": open(p, encoding="utf-8").read()})

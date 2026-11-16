@@ -47,6 +47,15 @@ segmentation:
   # Zones that must never accept an inbound conduit (diode / air-gap).
   isolated_zones: ["Safety (SIS)"]
 
+  # Scheduled config collection. Air-gapped-safe: each source is a file path that a
+  # per-deployment job stages (SSH/SCP/API export into a drop directory). Empty ->
+  # the shipped sample configs are used. 'vendor' selects the parser.
+  collection:
+    interval_sec: 3600
+    sources: []
+    # - { name: "fw-itot-01 (Palo Alto)", vendor: paloalto, path: /var/nerve/configs/fw-itot-01.conf }
+    # - { name: "fw-sub-07 (Cisco ASA)",  vendor: cisco-asa, path: /var/nerve/configs/fw-sub-07.conf }
+
   # scoring weights per finding category
   weights:
     observed_not_intended: 25      # traffic crossing a line the design forbids (active)

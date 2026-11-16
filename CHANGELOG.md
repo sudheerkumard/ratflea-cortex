@@ -2,6 +2,25 @@
 
 All notable changes to this product. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
 
+## [1.3.0] — 2026-11-16
+### Added — Segmentation Assurance (NERVE's own concept, not config-only)
+- **Three-plane reconciliation** (`backend/app/segmentation.py`,
+  `config/segmentation/`): Intent (approved design) × Permitted (parsed device
+  configs) × Observed (live engine traffic). Every gap is a severity-ranked
+  finding mapped to IEC 62443 / NERC CIP-005 — including the output a config-only
+  validator cannot produce: the firewall permitted the exact path the attacker
+  observably used, and it was never in the design.
+- **Config parsers:** Palo Alto, Cisco ASA, FortiGate, Juniper SRX, generic JSON
+  — each rule carries file + line for traceability.
+- **Path analysis (Phase 2):** `GET /api/segmentation/path` traces a src→dst
+  permitted path back to the exact rule, file and line, inside the three-plane model.
+- **Scheduled config collection (Phase 2):** air-gapped-safe collector that
+  re-assesses automatically; `GET /api/segmentation/collector`, `POST .../collect`.
+- Surfaces: `/api/segmentation/*`, `nervectl segmentation`, and a new console
+  **Segmentation assurance** view (live-wired with an embedded demo fallback).
+- `docs/SEGMENTATION.md`. Tests: `test_segmentation.py` (15). Full suite 90 passed.
+- Version → 1.3.0.
+
 ## [1.2.0] — 2026-11-16
 ### Added — roadmap "Next" delivered, production hardening
 - **Physics / process-aware engine** (`backend/app/physics.py`, `config/engine/physics.yaml`):
