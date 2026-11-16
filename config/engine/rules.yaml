@@ -3041,3 +3041,1845 @@ rules:
     - f: type
       eq: sniff
   det: Wireless sniffing at {f.sensor}
+- id: CTX-FC-01
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Program/logic change to a controller (any protocol)
+  tech:
+  - T0843
+  - T0889
+  - T0821
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  when:
+    src: ICS
+    all:
+    - f: fclass
+      eq: program
+    ctx:
+    - src_not_eng
+  det: Program-class op {f.fname} (code {f.fcode}) on {dstName} from {src}
+- id: CTX-FC-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Controller administrative command (stop/restart/reset)
+  tech:
+  - T0816
+  - T0858
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: fclass
+      eq: admin
+    ctx:
+    - src_not_eng
+  det: Admin-class op {f.fname} (code {f.fcode}) on {dstName} from {src}
+- id: CTX-FC-03
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Write to a controller from a non-engineering host (any protocol)
+  tech:
+  - T0855
+  - T0836
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: fclass
+      eq: write
+    ctx:
+    - src_not_eng
+  det: Write {f.fname} (code {f.fcode}) to {dstName} from {src}
+- id: CTX-FC-04
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Safety-instrumented-system operation (any SIS protocol)
+  tech:
+  - T0837
+  - T0880
+  sr:
+  - SR 3.1
+  pb: RX-O1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: fclass
+      eq: safety
+  det: SIS op {f.fname} on {dstName}
+- id: CTX-FC-05
+  eng: Baseline
+  dom: ot
+  sev: Low
+  name: Configuration-class change to a controller
+  tech:
+  - T0836
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  when:
+    src: ICS
+    all:
+    - f: fclass
+      eq: config
+    ctx:
+    - src_not_eng
+  det: Config op {f.fname} (code {f.fcode}) on {dstName}
+- id: CTX-FC-06
+  eng: Baseline
+  dom: ot
+  sev: Low
+  name: Device identification / reconnaissance operation
+  tech:
+  - T0888
+  - T0846
+  sr:
+  - SR 5.1
+  pb: RX-G2
+  kc: discover
+  when:
+    src: ICS
+    all:
+    - f: fclass
+      eq: recon
+    ctx:
+    - src_unknown
+  det: Recon op {f.fname} from {src}
+- id: CTX-MBFC-05
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Modbus FC05 — Write Single Coil to actuator
+  tech:
+  - T0831
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: manipulate
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fcode
+      eq: '05'
+    ctx:
+    - src_not_eng
+  det: Modbus FC{f.fcode} (Write Single Coil to actuator) to {dstName} from {src}
+- id: CTX-MBFC-06
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Modbus FC06 — Write Single Register (setpoint)
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: manipulate
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fcode
+      eq: '06'
+    ctx:
+    - src_not_eng
+  det: Modbus FC{f.fcode} (Write Single Register (setpoint)) to {dstName} from {src}
+- id: CTX-MBFC-15
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Modbus FC15 — Write Multiple Coils
+  tech:
+  - T0831
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: manipulate
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fcode
+      eq: '15'
+    ctx:
+    - src_not_eng
+  det: Modbus FC{f.fcode} (Write Multiple Coils) to {dstName} from {src}
+- id: CTX-MBFC-16
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Modbus FC16 — Write Multiple Registers
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: manipulate
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fcode
+      eq: '16'
+    ctx:
+    - src_not_eng
+  det: Modbus FC{f.fcode} (Write Multiple Registers) to {dstName} from {src}
+- id: CTX-MBFC-22
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: Modbus FC22 — Mask Write Register
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: modify
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fcode
+      eq: '22'
+    ctx:
+    - src_not_eng
+  det: Modbus FC{f.fcode} (Mask Write Register) to {dstName} from {src}
+- id: CTX-MBFC-23
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Modbus FC23 — Read/Write Multiple Registers
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: modify
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fcode
+      eq: '23'
+    ctx:
+    - src_not_eng
+  det: Modbus FC{f.fcode} (Read/Write Multiple Registers) to {dstName} from {src}
+- id: CTX-MBFC-21
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: Modbus FC21 — Write File Record (logic/firmware)
+  tech:
+  - T0889
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: modify
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fcode
+      eq: '21'
+    ctx:
+    - src_not_eng
+  det: Modbus FC{f.fcode} (Write File Record (logic/firmware)) to {dstName} from {src}
+- id: CTX-MBFC-08
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Modbus FC08 — Diagnostics (restart/clear counters)
+  tech:
+  - T0816
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fcode
+      eq: 08
+    ctx:
+    - src_not_eng
+  det: Modbus FC{f.fcode} (Diagnostics (restart/clear counters)) to {dstName} from {src}
+- id: CTX-MBFC-43
+  eng: Protocol
+  dom: ot
+  sev: Low
+  name: Modbus FC43 — Read Device Identification
+  tech:
+  - T0888
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: discover
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fcode
+      eq: '43'
+    ctx:
+    - src_unknown
+  det: Modbus FC{f.fcode} (Read Device Identification) to {dstName} from {src}
+- id: CTX-MBFC-90
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Modbus FC90 — Schneider UMAS vendor function
+  tech:
+  - T0843
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: modify
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fcode
+      eq: '90'
+    ctx:
+    - src_not_eng
+  det: Modbus FC{f.fcode} (Schneider UMAS vendor function) to {dstName} from {src}
+- id: CTX-DNFC-4
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: DNP3 FC4 — Operate
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: fcode
+      eq: '4'
+    ctx:
+    - src_not_eng
+  det: DNP3 Operate (FC{f.fcode}) to {dstName} from {src}
+- id: CTX-DNFC-5
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: DNP3 FC5 — Direct Operate
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: fcode
+      eq: '5'
+    ctx:
+    - src_not_eng
+  det: DNP3 Direct Operate (FC{f.fcode}) to {dstName} from {src}
+- id: CTX-DNFC-2
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: DNP3 FC2 — Write
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: modify
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: fcode
+      eq: '2'
+    ctx:
+    - src_not_eng
+  det: DNP3 Write (FC{f.fcode}) to {dstName} from {src}
+- id: CTX-DNFC-13
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: DNP3 FC13 — Cold Restart
+  tech:
+  - T0816
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: fcode
+      eq: '13'
+    ctx:
+    - src_not_eng
+  det: DNP3 Cold Restart (FC{f.fcode}) to {dstName} from {src}
+- id: CTX-DNFC-14
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: DNP3 FC14 — Warm Restart
+  tech:
+  - T0816
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: fcode
+      eq: '14'
+    ctx:
+    - src_not_eng
+  det: DNP3 Warm Restart (FC{f.fcode}) to {dstName} from {src}
+- id: CTX-DNFC-18
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: DNP3 FC18 — Stop Application
+  tech:
+  - T0881
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: fcode
+      eq: '18'
+    ctx:
+    - src_not_eng
+  det: DNP3 Stop Application (FC{f.fcode}) to {dstName} from {src}
+- id: CTX-DNFC-21
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: DNP3 FC21 — Disable Unsolicited
+  tech:
+  - T0878
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: fcode
+      eq: '21'
+    ctx:
+    - src_not_eng
+  det: DNP3 Disable Unsolicited (FC{f.fcode}) to {dstName} from {src}
+- id: CTX-DNFC-31
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: DNP3 FC31 — Activate Configuration
+  tech:
+  - T0889
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: modify
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: fcode
+      eq: '31'
+    ctx:
+    - src_not_eng
+  det: DNP3 Activate Configuration (FC{f.fcode}) to {dstName} from {src}
+- id: CTX-CPFC-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: CIP Set Attribute Single (0x10)
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: modify
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - enipcip
+      - cip
+    - f: fcode
+      eq: '0x10'
+    ctx:
+    - src_not_eng
+  det: CIP Set Attribute Single ({f.fcode}) to {dstName} from {src}
+- id: CTX-CPFC-02
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: CIP Write Tag (0x4D)
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - enipcip
+      - cip
+    - f: fcode
+      eq: '0x4D'
+    ctx:
+    - src_not_eng
+  det: CIP Write Tag ({f.fcode}) to {dstName} from {src}
+- id: CTX-CPFC-03
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: CIP Forward Open (0x54)
+  tech:
+  - T0814
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: develop
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - enipcip
+      - cip
+    - f: fcode
+      eq: '0x54'
+    ctx:
+    - src_not_eng
+  det: CIP Forward Open ({f.fcode}) to {dstName} from {src}
+- id: CTX-CPFC-04
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: CIP Execute PCCC (0x4B)
+  tech:
+  - T0869
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - enipcip
+      - cip
+    - f: fcode
+      eq: '0x4B'
+    ctx:
+    - src_not_eng
+  det: CIP Execute PCCC ({f.fcode}) to {dstName} from {src}
+- id: CTX-CPFC-05
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: CIP Generic Service (0x50)
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - enipcip
+      - cip
+    - f: fcode
+      eq: '0x50'
+    ctx:
+    - src_not_eng
+  det: CIP Generic Service ({f.fcode}) to {dstName} from {src}
+- id: CTX-104FC-45
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: IEC-104 TI45 — Single Command C_SC
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: fcode
+      eq: '45'
+    ctx:
+    - src_not_eng
+  det: IEC-104 Single Command C_SC (TI{f.fcode}) to {dstName} from {src}
+- id: CTX-104FC-46
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: IEC-104 TI46 — Double Command C_DC
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: fcode
+      eq: '46'
+    ctx:
+    - src_not_eng
+  det: IEC-104 Double Command C_DC (TI{f.fcode}) to {dstName} from {src}
+- id: CTX-104FC-50
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: IEC-104 TI50 — Setpoint C_SE_NC
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: manipulate
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: fcode
+      eq: '50'
+    ctx:
+    - src_not_eng
+  det: IEC-104 Setpoint C_SE_NC (TI{f.fcode}) to {dstName} from {src}
+- id: CTX-104FC-105
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: IEC-104 TI105 — Reset Process
+  tech:
+  - T0816
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: fcode
+      eq: '105'
+    ctx:
+    - src_not_eng
+  det: IEC-104 Reset Process (TI{f.fcode}) to {dstName} from {src}
+- id: CTX-104FC-103
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: IEC-104 TI103 — Clock Sync
+  tech:
+  - T0856
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: evade
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: fcode
+      eq: '103'
+    ctx:
+    - src_not_eng
+  det: IEC-104 Clock Sync (TI{f.fcode}) to {dstName} from {src}
+- id: CTX-104FC-100
+  eng: Protocol
+  dom: ot
+  sev: Low
+  name: IEC-104 TI100 — General Interrogation
+  tech:
+  - T0888
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: discover
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: fcode
+      eq: '100'
+    ctx:
+    - src_unknown
+  det: IEC-104 General Interrogation (TI{f.fcode}) to {dstName} from {src}
+- id: CTX-SIE-01
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Siemens — S7-1500/1200 PLC STOP
+  tech:
+  - T0858
+  - T0881
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: siemens
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: s7comm
+    - f: func
+      eq: plc_stop
+    - f: dst_vendor
+      contains: Siemens
+    ctx:
+    - src_not_eng
+  det: 'Siemens: S7-1500/1200 PLC STOP on {dstName} from {src}'
+- id: CTX-SIE-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Siemens — S7 block download
+  tech:
+  - T0843
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  vendor: siemens
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: s7comm
+    - f: func
+      eq: download
+    - f: dst_vendor
+      contains: Siemens
+    ctx:
+    - src_not_eng
+  det: 'Siemens: S7 block download on {dstName} from {src}'
+- id: CTX-SIE-03
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Siemens — S7 firmware update
+  tech:
+  - T0857
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  vendor: siemens
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: s7comm
+    - f: func
+      eq: firmware_update
+    - f: dst_vendor
+      contains: Siemens
+    ctx:
+    - src_not_eng
+  det: 'Siemens: S7 firmware update on {dstName} from {src}'
+- id: CTX-SIE-04
+  eng: Protocol
+  dom: ot
+  sev: Low
+  name: Siemens — S7 SZL recon
+  tech:
+  - T0888
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: discover
+  vendor: siemens
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: s7comm
+    - f: func
+      eq: read_szl
+    - f: dst_vendor
+      contains: Siemens
+    ctx:
+    - src_unknown
+  det: 'Siemens: S7 SZL recon on {dstName} from {src}'
+- id: CTX-SIE-05
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Siemens — S7comm-plus auth attempt
+  tech:
+  - T0891
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: privesc
+  vendor: siemens
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: s7comm
+    - f: func
+      eq: password_auth
+    - f: dst_vendor
+      contains: Siemens
+    ctx:
+    - src_not_eng
+  det: 'Siemens: S7comm-plus auth attempt on {dstName} from {src}'
+- id: CTX-RCK-01
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Rockwell/Allen-Bradley — ControlLogix processor mode change
+  tech:
+  - T0858
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: rockwell
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: enipcip
+    - f: func
+      eq: mode_change
+    - f: dst_vendor
+      contains: Rockwell
+    ctx:
+    - src_not_eng
+  det: 'Rockwell/Allen-Bradley: ControlLogix processor mode change on {dstName} from {src}'
+- id: CTX-RCK-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Rockwell/Allen-Bradley — Logix program download
+  tech:
+  - T0843
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  vendor: rockwell
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: enipcip
+    - f: func
+      eq: download
+    - f: dst_vendor
+      contains: Rockwell
+    ctx:
+    - src_not_eng
+  det: 'Rockwell/Allen-Bradley: Logix program download on {dstName} from {src}'
+- id: CTX-RCK-03
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Rockwell/Allen-Bradley — Logix tag write
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: rockwell
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: enipcip
+    - f: fcode
+      eq: '0x4D'
+    - f: dst_vendor
+      contains: Rockwell
+    ctx:
+    - src_not_eng
+  det: 'Rockwell/Allen-Bradley: Logix tag write on {dstName} from {src}'
+- id: CTX-RCK-04
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: Rockwell/Allen-Bradley — Logix forward-open flood vector
+  tech:
+  - T0814
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: develop
+  vendor: rockwell
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: enipcip
+    - f: fcode
+      eq: '0x54'
+    - f: dst_vendor
+      contains: Rockwell
+    ctx:
+    - src_not_eng
+  det: 'Rockwell/Allen-Bradley: Logix forward-open flood vector on {dstName} from {src}'
+- id: CTX-SCH-01
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Schneider/Modicon — Modicon UMAS write (M340/M580)
+  tech:
+  - T0843
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  vendor: schneider
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fcode
+      eq: '90'
+    - f: dst_vendor
+      contains: Schneider
+    ctx:
+    - src_not_eng
+  det: 'Schneider/Modicon: Modicon UMAS write (M340/M580) on {dstName} from {src}'
+- id: CTX-SCH-02
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Schneider/Modicon — Modicon register write
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: manipulate
+  vendor: schneider
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fcode
+      eq: '16'
+    - f: dst_vendor
+      contains: Schneider
+    ctx:
+    - src_not_eng
+  det: 'Schneider/Modicon: Modicon register write on {dstName} from {src}'
+- id: CTX-SCH-03
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Schneider/Modicon — Modicon diagnostic restart
+  tech:
+  - T0816
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: inhibit
+  vendor: schneider
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fcode
+      eq: 08
+    - f: dst_vendor
+      contains: Schneider
+    ctx:
+    - src_not_eng
+  det: 'Schneider/Modicon: Modicon diagnostic restart on {dstName} from {src}'
+- id: CTX-GE-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: GE — GE SRTP/EGD write (Mark VIe/RX3i)
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: manipulate
+  vendor: ge
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: srtp
+    - f: func
+      eq: write
+    - f: dst_vendor
+      contains: GE
+    ctx:
+    - src_not_eng
+  det: 'GE: GE SRTP/EGD write (Mark VIe/RX3i) on {dstName} from {src}'
+- id: CTX-GE-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: GE — GE controller stop
+  tech:
+  - T0858
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: ge
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: srtp
+    - f: func
+      eq: stop
+    - f: dst_vendor
+      contains: GE
+    ctx:
+    - src_not_eng
+  det: 'GE: GE controller stop on {dstName} from {src}'
+- id: CTX-EMR-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Emerson — DeltaV/Ovation parameter write
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: manipulate
+  vendor: emerson
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: deltav
+    - f: func
+      eq: param_write
+    - f: dst_vendor
+      contains: Emerson
+    ctx:
+    - src_not_eng
+  det: 'Emerson: DeltaV/Ovation parameter write on {dstName} from {src}'
+- id: CTX-EMR-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Emerson — DeltaV mode change
+  tech:
+  - T0858
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: emerson
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: deltav
+    - f: func
+      eq: mode_change
+    - f: dst_vendor
+      contains: Emerson
+    ctx:
+    - src_not_eng
+  det: 'Emerson: DeltaV mode change on {dstName} from {src}'
+- id: CTX-HON-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Honeywell — Experion/CDA point write
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: manipulate
+  vendor: honeywell
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: bacnet
+    - f: func
+      eq: write_property
+    - f: dst_vendor
+      contains: Honeywell
+    ctx:
+    - src_not_eng
+  det: 'Honeywell: Experion/CDA point write on {dstName} from {src}'
+- id: CTX-HON-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Honeywell — Honeywell controller reinit
+  tech:
+  - T0816
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: honeywell
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: bacnet
+    - f: func
+      eq: reinitialize_device
+    - f: dst_vendor
+      contains: Honeywell
+    ctx:
+    - src_not_eng
+  det: 'Honeywell: Honeywell controller reinit on {dstName} from {src}'
+- id: CTX-YOK-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Yokogawa — Centum VP tag write
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: manipulate
+  vendor: yokogawa
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: vnetip
+    - f: func
+      eq: write
+    - f: dst_vendor
+      contains: Yokogawa
+    ctx:
+    - src_not_eng
+  det: 'Yokogawa: Centum VP tag write on {dstName} from {src}'
+- id: CTX-YOK-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Yokogawa — Centum mode change
+  tech:
+  - T0858
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: yokogawa
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: vnetip
+    - f: func
+      eq: mode_change
+    - f: dst_vendor
+      contains: Yokogawa
+    ctx:
+    - src_not_eng
+  det: 'Yokogawa: Centum mode change on {dstName} from {src}'
+- id: CTX-ABB-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: ABB — 800xA/AC500 control write
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: abb
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: mms
+    - f: func
+      eq: set_data_values
+    - f: dst_vendor
+      contains: ABB
+    ctx:
+    - src_not_eng
+  det: 'ABB: 800xA/AC500 control write on {dstName} from {src}'
+- id: CTX-ABB-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: ABB — ABB control operate
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: abb
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: mms
+    - f: func
+      eq: control_operate
+    - f: dst_vendor
+      contains: ABB
+    ctx:
+    - src_not_eng
+  det: 'ABB: ABB control operate on {dstName} from {src}'
+- id: CTX-OMR-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Omron — Omron FINS memory write
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: omron
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: fins
+    - f: func
+      eq: memory_write
+    - f: dst_vendor
+      contains: Omron
+    ctx:
+    - src_not_eng
+  det: 'Omron: Omron FINS memory write on {dstName} from {src}'
+- id: CTX-OMR-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Omron — Omron CPU stop
+  tech:
+  - T0858
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: omron
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: fins
+    - f: func
+      eq: stop
+    - f: dst_vendor
+      contains: Omron
+    ctx:
+    - src_not_eng
+  det: 'Omron: Omron CPU stop on {dstName} from {src}'
+- id: CTX-MIT-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Mitsubishi — MELSEC device write
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: mitsubishi
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: melsec
+    - f: func
+      eq: write_device
+    - f: dst_vendor
+      contains: Mitsubishi
+    ctx:
+    - src_not_eng
+  det: 'Mitsubishi: MELSEC device write on {dstName} from {src}'
+- id: CTX-MIT-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Mitsubishi — MELSEC remote STOP
+  tech:
+  - T0858
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: mitsubishi
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: melsec
+    - f: func
+      eq: remote_stop
+    - f: dst_vendor
+      contains: Mitsubishi
+    ctx:
+    - src_not_eng
+  det: 'Mitsubishi: MELSEC remote STOP on {dstName} from {src}'
+- id: CTX-WIN-01
+  eng: Baseline
+  dom: ot
+  sev: Medium
+  name: Modbus read scan (enumeration)
+  tech:
+  - T0846
+  - T0861
+  sr:
+  - SR 5.1
+  pb: RX-G2
+  kc: discover
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fclass
+      eq: read
+    ctx:
+    - src_unknown
+  win:
+    by:
+    - src
+    count: 5
+    within: 60
+  det: Modbus read scan from {src} — {count} reads/60s
+- id: CTX-WIN-02
+  eng: Baseline
+  dom: ot
+  sev: Medium
+  name: Cross-device controller sweep
+  tech:
+  - T0846
+  sr:
+  - SR 5.1
+  pb: RX-G2
+  kc: discover
+  when:
+    src: ICS
+    all:
+    - f: fclass
+      eq: recon
+    ctx:
+    - src_unknown
+  win:
+    by:
+    - src
+    count: 5
+    within: 120
+  det: Controller sweep from {src} — {count} devices probed
+- id: CTX-WIN-03
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: CIP Forward-Open flood (DoS)
+  tech:
+  - T0814
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - enipcip
+      - cip
+    - f: func
+      eq: forward_open
+  win:
+    by:
+    - src
+    count: 20
+    within: 30
+  det: CIP forward-open flood from {src} — {count}/30s
+- id: CTX-WIN-04
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: GOOSE storm / rapid stNum churn
+  tech:
+  - T0814
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: goose
+  win:
+    by:
+    - src
+    count: 30
+    within: 10
+  det: GOOSE storm from {src} — {count}/10s
+- id: CTX-WIN-05
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: PROFINET alarm flood
+  tech:
+  - T0814
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: profinet
+    - f: func
+      eq: alarm
+  win:
+    by:
+    - src
+    count: 30
+    within: 10
+  det: PROFINET alarm flood from {src} — {count}/10s
+- id: CTX-WIN-06
+  eng: Identity
+  dom: it
+  sev: High
+  name: Authentication brute force
+  tech:
+  - T1110
+  sr:
+  - SR 1.11
+  pb: RX-G2
+  kc: develop
+  when:
+    src: AUTH
+    all:
+    - f: result
+      eq: fail
+  win:
+    by:
+    - host
+    count: 5
+    within: 300
+  det: Auth brute force on {f.host} — {count} failures/5m
+- id: CTX-WIN-07
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: OPC-UA subscription storm
+  tech:
+  - T0801
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: collect
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: opcua
+    - f: func
+      eq: create_subscription
+  win:
+    by:
+    - src
+    count: 50
+    within: 30
+  det: OPC-UA subscription storm from {src} — {count}/30s
+- id: CTX-WIN-08
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Modbus write storm to one controller
+  tech:
+  - T0806
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: impact
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fclass
+      eq: write
+  win:
+    by:
+    - dst
+    count: 20
+    within: 30
+  det: Modbus write storm to {dstName} — {count}/30s
+- id: CTX-WIN-09
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: DNP3 unsolicited-response flood
+  tech:
+  - T0814
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: func
+      eq: unsolicited_response
+  win:
+    by:
+    - src
+    count: 20
+    within: 30
+  det: DNP3 unsolicited flood from {src} — {count}/30s
+- id: CTX-WIN-10
+  eng: Boundary
+  dom: ot
+  sev: Medium
+  name: Port/host scan across OT subnet
+  tech:
+  - T0840
+  - T0846
+  sr:
+  - SR 5.1
+  pb: RX-G2
+  kc: discover
+  when:
+    src: FW
+    all:
+    - f: action
+      eq: deny
+  win:
+    by:
+    - src
+    count: 15
+    within: 60
+  det: Scan from {src} — {count} hosts/60s
+- id: CTX-SEQ-01
+  eng: Sequence
+  dom: ot
+  sev: High
+  name: Recon then control write (same source)
+  tech:
+  - T0846
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  seq:
+    stages:
+    - src: ICS
+      all:
+      - f: fclass
+        eq: recon
+    - src: ICS
+      all:
+      - f: fclass
+        in:
+        - write
+        - program
+    by:
+    - src
+    within: 86400
+  det: Recon then control write from {src}
+- id: CTX-SEQ-02
+  eng: Sequence
+  dom: ot
+  sev: Critical
+  name: Scan → write storm → controller stop
+  tech:
+  - T0846
+  - T0858
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: impact
+  seq:
+    stages:
+    - src: ICS
+      all:
+      - f: fclass
+        eq: recon
+    - src: ICS
+      all:
+      - f: fclass
+        eq: write
+    - src: ICS
+      all:
+      - f: fclass
+        eq: admin
+    by:
+    - src
+    within: 86400
+  det: Scan to write to stop from {src}
+- id: CTX-SEQ-03
+  eng: Sequence
+  dom: it
+  sev: Critical
+  name: Auth brute force then OT write
+  tech:
+  - T1110
+  - T0855
+  sr:
+  - SR 1.11
+  pb: RX-G1
+  kc: execute
+  seq:
+    stages:
+    - src: AUTH
+      all:
+      - f: result
+        eq: fail
+    - src: ICS
+      all:
+      - f: fclass
+        in:
+        - write
+        - program
+    by:
+    - src
+    within: 259200
+  det: Brute force then OT write from {src}
+- id: CTX-SEQ-04
+  eng: Sequence
+  dom: ot
+  sev: High
+  name: Firmware upload then device restart
+  tech:
+  - T0857
+  - T0816
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: impact
+  seq:
+    stages:
+    - src: ICS
+      all:
+      - f: func
+        in:
+        - firmware_update
+        - upload
+    - src: ICS
+      all:
+      - f: fclass
+        eq: admin
+    by:
+    - dst
+    within: 7200
+  det: Firmware then restart on {dstName}
+- id: CTX-SEQ-05
+  eng: Sequence
+  dom: ot
+  sev: High
+  name: Remote-access session then controller program change
+  tech:
+  - T0822
+  - T0843
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: modify
+  seq:
+    stages:
+    - src: RA
+      all:
+      - f: action
+        eq: session_start
+    - src: ICS
+      all:
+      - f: fclass
+        eq: program
+    by:
+    - target
+    within: 14400
+  det: Remote session then program change
+- id: CTX-SEQ-06
+  eng: Sequence
+  dom: ot
+  sev: Critical
+  name: SIS change then process setpoint change
+  tech:
+  - T0880
+  - T0836
+  sr:
+  - SR 3.1
+  pb: RX-O1
+  kc: impact
+  seq:
+    stages:
+    - src: ICS
+      all:
+      - f: fclass
+        eq: safety
+    - src: HIST
+      all:
+      - f: action
+        absent: true
+    by:
+    - src
+    within: 21600
+  det: SIS change then setpoint change
+- id: CTX-BASE-01
+  eng: Baseline
+  dom: ot
+  sev: Medium
+  name: First-seen source→protocol→operation flow
+  tech:
+  - T0842
+  - T0840
+  sr:
+  - SR 5.1
+  pb: RX-G2
+  kc: discover
+  when:
+    src: ICS
+    all:
+    - f: proto
+      present: true
+    - f: fclass
+      present: true
+  baseline:
+    by:
+    - src
+    - proto
+    - fclass
+    set: flows
+  det: First-seen flow {src} · {f.proto} · {f.fclass}
+- id: CTX-BASE-02
+  eng: Baseline
+  dom: ot
+  sev: High
+  name: Controller speaking a never-before-seen protocol
+  tech:
+  - T0888
+  sr:
+  - SR 5.1
+  pb: RX-G2
+  kc: discover
+  when:
+    src: ICS
+    all:
+    - f: proto
+      present: true
+  baseline:
+    by:
+    - dst
+    - proto
+    set: asset_proto
+  det: '{dstName} seen speaking new protocol {f.proto}'

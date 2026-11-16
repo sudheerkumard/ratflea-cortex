@@ -1,0 +1,265 @@
+# ==============================================================================
+#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
+#  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. CONFIDENTIAL.
+#
+#  OT protocol function-code registry. The engine enriches every ICS event with
+#  `fcode` (canonical code) and `fclass` (read|write|program|admin|diagnostic|
+#  recon|safety|config) resolved from (proto, func), so a detection can match a
+#  CLASS of operations (e.g. any write to a controller) and still name the exact
+#  code. `func` in telemetry may be a numeric code or one of the aliases below.
+#  Edit = config change; the matcher and coverage pick it up on reload.
+# ==============================================================================
+
+protocols:
+  modbus:
+    name: Modbus/TCP
+    unit: holding register
+    functions:
+      "1":  [Read Coils, read]
+      "2":  [Read Discrete Inputs, read]
+      "3":  [Read Holding Registers, read]
+      "4":  [Read Input Registers, read]
+      "5":  [Write Single Coil, write]
+      "6":  [Write Single Register, write]
+      "8":  [Diagnostics, diagnostic]
+      "15": [Write Multiple Coils, write]
+      "16": [Write Multiple Registers, write]
+      "17": [Report Server ID, recon]
+      "20": [Read File Record, read]
+      "21": [Write File Record, write]
+      "22": [Mask Write Register, write]
+      "23": [Read/Write Multiple Registers, write]
+      "43": [Read Device Identification, recon]
+      "90": [Schneider UMAS (vendor), admin]
+      "100": [Unity/Modicon reserved (vendor), admin]
+    aliases:
+      read: "3"
+      read_coils: "1"
+      write: "6"
+      write_single_coil: "5"
+      write_single_register: "6"
+      write_multiple_coils: "15"
+      write_multiple_registers: "16"
+      force_coils: "15"
+      mask_write: "22"
+      read_write_multiple: "23"
+      read_file_record: "20"
+      write_file_record: "21"
+      read_device_id: "43"
+      report_slave_id: "17"
+      restart_comm: "8"
+      diagnostic_restart: "8"
+      umas: "90"
+      exception: exception
+  dnp3:
+    name: DNP3
+    functions:
+      "0":  [Confirm, read]
+      "1":  [Read, read]
+      "2":  [Write, write]
+      "3":  [Select, write]
+      "4":  [Operate, write]
+      "5":  [Direct Operate, write]
+      "7":  [Immediate Freeze, read]
+      "9":  [Freeze and Clear, write]
+      "13": [Cold Restart, admin]
+      "14": [Warm Restart, admin]
+      "15": [Initialize Data, admin]
+      "16": [Initialize Application, admin]
+      "17": [Start Application, admin]
+      "18": [Stop Application, admin]
+      "19": [Save Configuration, config]
+      "20": [Enable Unsolicited, config]
+      "21": [Disable Unsolicited, config]
+      "23": [Delay Measurement, diagnostic]
+      "24": [Record Current Time, config]
+      "31": [Activate Configuration, config]
+    aliases:
+      read: "1"
+      write: "2"
+      select: "3"
+      operate: "4"
+      direct_operate: "5"
+      select_operate: "4"
+      cold_restart: "13"
+      warm_restart: "14"
+      stop_application: "18"
+      start_application: "17"
+      disable_unsolicited: "21"
+      enable_unsolicited: "20"
+      time_sync: "24"
+      record_current_time: "24"
+      unsolicited_response: "130"
+      comm_loss: comm_loss
+  iec104:
+    name: IEC 60870-5-104
+    functions:
+      "45": [C_SC_NA single command, write]
+      "46": [C_DC_NA double command, write]
+      "47": [C_RC_NA regulating step, write]
+      "48": [C_SE_NA setpoint normalized, write]
+      "49": [C_SE_NB setpoint scaled, write]
+      "50": [C_SE_NC setpoint float, write]
+      "100": [C_IC_NA general interrogation, recon]
+      "101": [C_CI_NA counter interrogation, recon]
+      "103": [C_CS_NA clock synchronisation, config]
+      "104": [C_TS_NA test command, diagnostic]
+      "105": [C_RP_NA reset process, admin]
+      "110": [P_ME parameter of measured value, config]
+      "111": [P_AC parameter activation, config]
+      "122": [F_SC call directory/file, read]
+    aliases:
+      single_command: "45"
+      double_command: "46"
+      c_sc: "45"
+      c_dc: "46"
+      setpoint_command: "50"
+      c_se: "50"
+      breaker_open: "46"
+      breaker_close: "46"
+      general_interrogation: "100"
+      interrogation: "100"
+      counter_interrogation: "101"
+      clock_sync: "103"
+      test_command: "104"
+      reset_process: "105"
+      param_activation: "111"
+      parameter_activation: "111"
+      load_shed: "47"
+      tap_change: "47"
+      route_command: "45"
+      crossing_command: "45"
+      axle_reset: "105"
+  s7comm:
+    name: Siemens S7comm / S7comm-plus
+    functions:
+      read_var: [Read Variable, read]
+      write_var: [Write Variable, write]
+      download: [PLC Download (block), program]
+      upload: [PLC Upload (block), program]
+      plc_stop: [PLC Stop, admin]
+      plc_start: [PLC Start, admin]
+      cpu_stop: [CPU Stop, admin]
+      cold_restart: [Cold Restart, admin]
+      firmware_update: [Firmware Update, program]
+      read_szl: [Read SZL (system status), recon]
+      password_auth: [Password Auth, admin]
+      plc_control: [PLC Control, admin]
+    aliases:
+      write: write_var
+      read: read_var
+      blob_write: write_var
+  enipcip:
+    name: EtherNet/IP + CIP
+    functions:
+      "0x01": [Get Attributes All, read]
+      "0x0E": [Get Attribute Single, read]
+      "0x10": [Set Attribute Single, write]
+      "0x02": [Set Attributes All, write]
+      "0x4C": [Read Tag, read]
+      "0x4D": [Write Tag, write]
+      "0x4E": [Forward Close, config]
+      "0x54": [Forward Open, config]
+      "0x4B": [Execute PCCC, admin]
+      "0x50": [Generic Service, admin]
+      mode_change: [Processor Mode Change, admin]
+      download: [Program Download, program]
+    aliases:
+      set_attribute_single: "0x10"
+      set_attribute_all: "0x02"
+      get_attribute_single: "0x0E"
+      write_tag: "0x4D"
+      read_tag: "0x4C"
+      forward_open: "0x54"
+      pccc_execute: "0x4B"
+      generic_service: "0x50"
+  opcua:
+    name: OPC-UA
+    functions:
+      read: [Read, read]
+      write: [Write, write]
+      method: [Call Method, write]
+      call: [Call Method, write]
+      browse: [Browse, recon]
+      create_subscription: [Create Subscription, read]
+      add_nodes: [Add Nodes, program]
+      delete_nodes: [Delete Nodes, program]
+      anonymous_session: [Anonymous Session, admin]
+      cert_mismatch: [Certificate Mismatch, admin]
+    aliases: {}
+  mms:
+    name: IEC 61850 MMS
+    functions:
+      read: [Read, read]
+      set_data_values: [SetDataValues, write]
+      control_operate: [Control Operate, write]
+      control_select: [Control Select, write]
+      report_enable: [Report Control Enable, recon]
+      file_upload: [File Upload, read]
+      file_read: [File Read, read]
+      get_name_list: [GetNameList, recon]
+    aliases: {}
+  goose:
+    name: IEC 61850 GOOSE
+    functions:
+      publish: [GOOSE Publish, write]
+      simulation: [Simulation/Test bit, write]
+    aliases: {}
+  sv:
+    name: IEC 61850 Sampled Values
+    functions:
+      sv_inject: [SV Injection, write]
+      sv_spoof: [SV Spoofing, write]
+    aliases: {}
+  bacnet:
+    name: BACnet
+    functions:
+      read_property: [ReadProperty, read]
+      write_property: [WriteProperty, write]
+      write_priority: [WriteProperty (priority), write]
+      reinitialize_device: [ReinitializeDevice, admin]
+      device_comm_control: [DeviceCommunicationControl, admin]
+      atomic_write_file: [AtomicWriteFile, write]
+      who_is: [Who-Is, recon]
+    aliases: {}
+  profinet:
+    name: PROFINET
+    functions:
+      dcp_set: [DCP Set, config]
+      dcp_reset: [DCP Reset-to-factory, admin]
+      alarm: [Alarm, diagnostic]
+      iocr_set: [IOCR Set, config]
+      read_implicit: [Read Implicit, recon]
+    aliases: {}
+  fins:
+    name: Omron FINS
+    functions:
+      memory_write: [Memory Area Write, write]
+      memory_read: [Memory Area Read, read]
+      run: [Run, admin]
+      stop: [Stop, admin]
+    aliases:
+      write: memory_write
+  melsec:
+    name: Mitsubishi MELSEC/SLMP
+    functions:
+      write_device: [Device Write, write]
+      read_device: [Device Read, read]
+      remote_run: [Remote Run, admin]
+      remote_stop: [Remote Stop, admin]
+    aliases:
+      stop: remote_stop
+  hartip:
+    name: HART-IP
+    functions:
+      write: [Write Command, write]
+      read: [Read Command, read]
+    aliases: {}
+  tristation:
+    name: Triconex TriStation (SIS)
+    functions:
+      program_change: [Safety Program Change, safety]
+      esd_bypass: [ESD Bypass, safety]
+      interlock_bypass: [Interlock Bypass, safety]
+      keyswitch: [Keyswitch Change, safety]
+    aliases: {}

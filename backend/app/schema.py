@@ -66,6 +66,27 @@ class When(BaseModel):
         return v
 
 
+class Window(BaseModel):
+    """Windowed threshold: fire when `count` events sharing `by` occur within `within` seconds."""
+    by: List[str] = Field(default_factory=lambda: ["src"])
+    count: int = Field(ge=2, default=5)
+    within: float = Field(gt=0, default=60)
+
+
+class Sequence(BaseModel):
+    """Ordered multi-stage correlation sharing `by`, within `within` seconds."""
+    stages: List[When] = Field(min_length=2)
+    by: List[str] = Field(default_factory=lambda: ["src"])
+    within: float = Field(gt=0, default=3600)
+
+
+class Baseline(BaseModel):
+    """First-seen / learned-good: fire on a `by` tuple absent from the baseline `set`."""
+    by: List[str] = Field(default_factory=lambda: ["src", "proto", "fclass"])
+    set: str = "flows"
+    mode: Literal["first_seen", "rare"] = "first_seen"
+
+
 class Rule(BaseModel):
     id: str = Field(pattern=r"^CTX-[A-Z0-9]+-\d+$")
     eng: str
@@ -77,8 +98,12 @@ class Rule(BaseModel):
     pb: str = ""
     kc: str = ""
     when: Optional[When] = None          # declarative, config-driven match (optional)
+    win: Optional[Window] = None         # windowed threshold engine (optional)
+    seq: Optional[Sequence] = None       # declarative sequence engine (optional)
+    baseline: Optional[Baseline] = None  # first-seen baseline engine (optional)
     det: str = ""                        # detail template, e.g. "PROFINET {f.func} to {dst}"
     sector: str = ""                     # optional sector tag (power, water, oilgas, …)
+    vendor: str = ""                     # optional vendor tag (siemens, rockwell, …)
 
     @field_validator("eng")
     @classmethod

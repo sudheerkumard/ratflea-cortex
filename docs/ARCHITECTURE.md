@@ -33,7 +33,7 @@ target is internet-facing, carries a known-exploited vulnerability, or sits on a
   sources  logs  │  main.py  ── routes ──┐                                              │
   ───────────────┼──▶ /api/ingest        │   engine.py                                  │
   WIN EDR AUTH   │                        ├─ parse()      line → common schema          │
-  FW RA DNS      │                        ├─ detect()     8 engines, 173 rules            │
+  FW RA DNS      │                        ├─ detect()     8 engines, 252 rules            │
   ICS HIST WIFI  │                        ├─ correlate()  union-find entity graph        │
   MQTT IOT       │                        ├─ kill_chain() ICS Cyber Kill Chain (2 stage) │
                  │                        └─ attack_path()Purdue-layered movement        │
@@ -64,11 +64,24 @@ target is internet-facing, carries a known-exploited vulnerability, or sits on a
    - **Identity** — OT identity & access misuse (service-account interactive logon, dormant-account
      reactivation, MFA bypass, impossible travel, credential reuse across zones).
 
-   The library ships **173 detections with ≥1 rule mapped to every ATT&CK-for-ICS technique**, across
+   The library ships **252 detections with ≥1 rule mapped to every ATT&CK-for-ICS technique**, across
    all major OT protocols (Modbus, DNP3, IEC-104/61850, OPC-UA, CIP, S7, PROFINET, BACnet, …) and
    sectors (power, water, oil & gas, manufacturing, building automation, rail, pharma/chemical,
-   maritime). Most are **declarative**: a rule carries a `when:` block the engine evaluates generically,
-   so adding a detection is a config change — no code release.
+   maritime). Most are **declarative** — a rule carries a `when:` block the engine evaluates generically,
+   so adding a detection is a config change, no code release.
+
+   Robustness comes from three things beyond single-event matching:
+   - **Function-code registry** (`config/engine/protocols.yaml`) — every ICS event is enriched with
+     `fcode` and a risk `fclass` (read / write / program / admin / safety / config / recon / diagnostic).
+     A detection can match a **class** of operations (any write to a controller) and still name the exact
+     code (Modbus FC-6, DNP3 Direct Operate, CIP Set-Attribute, IEC-104 C_SC …).
+   - **Vendor packs** — rules keyed to the equipment's vendor (Siemens, Rockwell/Allen-Bradley,
+     Schneider/Modicon, GE, Emerson, Honeywell, Yokogawa, ABB, Omron, Mitsubishi), so a detection fires
+     for the right controller with the right semantics.
+   - **Stateful engines, all config-driven:** a **windowed-threshold** engine (`win:` — scans, floods,
+     brute force, enumeration), a **declarative sequence** engine (`seq:` — ordered multi-stage chains
+     sharing an entity, within a window), and a **first-seen baseline** engine (`baseline:` — a flow or
+     protocol absent from the learned-good baseline).
 3. **Score** — `severity × asset-criticality + exposure boost (exposed +15, KEV +10)`.
 4. **Correlate** — alerts sharing a user/host/controller within 72 h merge into one incident; the
    incident score adds a bonus per ICS tactic advanced and for cross-domain chains.

@@ -8,7 +8,7 @@ def _result():
 
 def test_parse_no_unparsed_lines():
     events, bad = engine.parse(data.SAMPLE_LOGS)
-    assert len(events) == 41
+    assert len(events) == 54
     assert bad == []
 
 
@@ -16,7 +16,7 @@ def test_rules_fire_broadly():
     r = _result()
     fired = {a["rule"]["id"] for a in r["alerts"]}
     # production content pack: full ATT&CK-for-ICS coverage across OT sectors
-    assert len(data.RULES) >= 170
+    assert len(data.RULES) >= 250
     assert len(fired) >= 27
     assert "CTX-I-01" in fired and "CTX-I-02" in fired  # IIoT/IoT engine
     for rid in ("CTX-IT-03", "CTX-P-08", "CTX-P-09", "CTX-S-05", "CTX-S-06"):
@@ -145,7 +145,7 @@ def test_llm_update_adds_rule(tmp_path, monkeypatch):
 # ---------------------------------------------------------------- production content pack
 def test_content_pack_scale_and_engines():
     engs = {r["eng"] for r in data.RULES}
-    assert len(data.RULES) >= 170
+    assert len(data.RULES) >= 250
     # 8 detection engines incl. Intel and Identity
     assert {"Protocol", "Physics", "Baseline", "Boundary", "Sequence",
             "IIoT/IoT", "Intel", "Identity"} <= engs
@@ -177,3 +177,57 @@ def test_declarative_rules_are_config_driven():
     for r in declarative:
         w = r["when"]
         assert w.get("src") in ("ICS", "HIST", "WIN", "EDR", "FW", "AUTH", "RA", "WIFI", "MQTT", "IOT", "any")
+
+
+# ---------------------------------------------------------------- robust engines (v1.5)
+def test_function_code_registry_enrichment():
+    ev, _ = engine.parse("2026-05-01T10:00:00Z ICS proto=modbus func=6 src=10.9.9.9 dst=10.50.1.10")
+    f = ev[0]["f"]
+    assert f["fcode"] == "6" and f["fclass"] == "write" and "Register" in f["fname"]
+    # alias resolves to the same code/class
+    ev2, _ = engine.parse("2026-05-01T10:00:00Z ICS proto=dnp3 func=cold_restart src=10.9.9.9 dst=10.50.3.7")
+    assert ev2[0]["f"]["fcode"] == "13" and ev2[0]["f"]["fclass"] == "admin"
+
+
+def test_windowed_threshold_engine():
+    r = _result()
+    fired = {a["rule"]["id"] for a in r["alerts"]}
+    assert "CTX-WIN-01" in fired          # modbus read scan (count/window)
+    assert "CTX-WIN-06" in fired          # auth brute force
+    win = next(a for a in r["alerts"] if a["rule"]["id"] == "CTX-WIN-01")
+    assert "reads/60s" in win["detail"]
+
+
+def test_sequence_engine():
+    r = _result()
+    fired = {a["rule"]["id"] for a in r["alerts"]}
+    assert "CTX-SEQ-01" in fired          # recon -> write, same source
+
+
+def test_baseline_first_seen_engine():
+    r = _result()
+    fired = {a["rule"]["id"] for a in r["alerts"]}
+    assert "CTX-BASE-01" in fired         # first-seen flow not in learned baseline
+    # a flow that IS in the baseline must NOT raise first-seen
+    base = engine.analyse("2026-05-01T10:00:00Z ICS proto=modbus func=3 src=SCADA-01 dst=10.50.1.10")
+    assert not any(a["rule"]["id"] == "CTX-BASE-01" for a in base["alerts"])
+
+
+def test_vendor_pack_matches_equipment():
+    r = _result()
+    fired = {a["rule"]["id"] for a in r["alerts"]}
+    assert "CTX-SCH-01" in fired and "CTX-SIE-01" in fired   # Schneider + Siemens packs
+    # vendor rule only fires for the matching vendor's asset
+    sch = next(a for a in r["alerts"] if a["rule"]["id"] == "CTX-SCH-01")
+    assert "PLC-BLR-01" in sch["detail"]  # the Schneider M580
+
+
+def test_semantic_fclass_rules():
+    # a write-class op from a non-eng host fires the cross-protocol semantic rule
+    a = engine.analyse("2026-05-01T10:00:00Z ICS proto=fins func=memory_write src=10.9.9.9 dst=10.50.1.10")
+    assert any(x["rule"]["id"] == "CTX-FC-03" for x in a["alerts"])
+
+
+def test_protocol_registry_loaded():
+    assert len(data.PROTOCOLS) >= 12
+    assert "modbus" in data.PROTOCOLS and "s7comm" in data.PROTOCOLS

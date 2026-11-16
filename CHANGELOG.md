@@ -2,6 +2,30 @@
 
 All notable changes to this product. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
 
+## [1.5.0] — 2026-11-16
+### Added — robust engines + per-protocol/per-vendor depth (173 → 252 rules)
+- **Function-code registry** (`config/engine/protocols.yaml`): 15 OT protocols with
+  their function/service codes and a risk **class** (read/write/program/admin/safety/
+  config/recon/diagnostic). The engine enriches every ICS event with `fcode`/`fname`/
+  `fclass`, so a detection matches a class of operations and still names the exact code.
+- **Three stateful engines, config-driven** (`engine._window`/`_sequence`/`_baseline`,
+  schema `Window`/`Sequence`/`Baseline`):
+  - **windowed thresholds** (`win:`) — scans, floods, brute force, enumeration;
+  - **declarative sequences** (`seq:`) — ordered multi-stage chains sharing an entity
+    within a window (generalizes the hard-coded correlation rules);
+  - **first-seen baselines** (`baseline:`) — a flow/protocol absent from the learned-good
+    baseline (`config/engine/baselines.yaml`).
+- **Content (+79 → 252 rules):** function-class semantic rules; per-function-code precise
+  rules (Modbus/DNP3/CIP/IEC-104); **vendor packs** (Siemens, Rockwell, Schneider, GE,
+  Emerson, Honeywell, Yokogawa, ABB, Omron, Mitsubishi); windowed + sequence + baseline
+  detections. Demo telemetry exercises the new engines live (scan, brute force, UMAS write,
+  recon→write, first-seen).
+- Console: embedded protocol registry + baselines; JS ports of the windowed/sequence/
+  baseline engines and function-code enrichment, so the standalone demo mirrors the backend.
+- Tests: registry, windowed, sequence, baseline, vendor, semantic-class suites. Full suite
+  **114 passed**.
+- Version → 1.5.0.
+
 ## [1.4.0] — 2026-11-16
 ### Added — production detection content pack + config-driven matcher (62 → 173 rules)
 - **Config-driven matcher** (`engine._when_match`): a rule may now carry a declarative

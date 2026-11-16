@@ -95,7 +95,33 @@ scenarios:
 
       2026-10-25T03:24:00Z IOT host=IOT-RTU-9 alert=apn_change
 
-      2026-10-25T03:25:00Z ICS proto=dnp3 src=10.60.9.9 dst=10.50.3.7 func=disable_unsolicited'
+      2026-10-25T03:25:00Z ICS proto=dnp3 src=10.60.9.9 dst=10.50.3.7 func=disable_unsolicited
+
+      2026-10-25T03:26:00Z ICS proto=modbus src=10.9.9.9 dst=10.50.1.10 func=3
+
+      2026-10-25T03:26:04Z ICS proto=modbus src=10.9.9.9 dst=10.50.1.21 func=3
+
+      2026-10-25T03:26:08Z ICS proto=modbus src=10.9.9.9 dst=10.50.3.7 func=3
+
+      2026-10-25T03:26:12Z ICS proto=modbus src=10.9.9.9 dst=10.50.1.10 func=3
+
+      2026-10-25T03:26:16Z ICS proto=modbus src=10.9.9.9 dst=10.50.1.21 func=3
+
+      2026-10-25T03:27:00Z ICS proto=modbus src=10.9.9.9 dst=10.50.1.10 func=90
+
+      2026-10-25T03:28:00Z AUTH host=JUMP-01 result=fail user=svc.scada src_ip=10.20.4.31
+
+      2026-10-25T03:28:05Z AUTH host=JUMP-01 result=fail user=svc.scada src_ip=10.20.4.31
+
+      2026-10-25T03:28:10Z AUTH host=JUMP-01 result=fail user=svc.scada src_ip=10.20.4.31
+
+      2026-10-25T03:28:15Z AUTH host=JUMP-01 result=fail user=svc.scada src_ip=10.20.4.31
+
+      2026-10-25T03:28:20Z AUTH host=JUMP-01 result=fail user=svc.scada src_ip=10.20.4.31
+
+      2026-10-25T03:29:00Z ICS proto=modbus src=10.9.9.9 dst=10.50.1.10 func=43
+
+      2026-10-25T03:29:30Z ICS proto=modbus src=10.9.9.9 dst=10.50.1.10 func=6'
   energy-substation:
     name: Energy - IEC-104 substation breaker attack
     logs: '2026-10-25T04:00:00Z ICS proto=iec104 src=10.60.9.9 dst=10.50.3.7 func=general_interrogation

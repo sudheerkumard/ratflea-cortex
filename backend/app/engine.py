@@ -63,6 +63,7 @@ def parse(text: str):
         e["host"] = f.get("host") or (e["srcAsset"]["name"] if e["srcAsset"] else f.get("src"))
         e["user"] = f.get("user")
         e["summary"] = _summarise(src, f)
+        _enrich(e)                        # fcode/fclass + asset vendor/role (config-driven)
         events.append(e)
     events.sort(key=lambda x: x["t"])
     return events, bad
@@ -185,8 +186,7 @@ def _tmpl(det: str, e: dict) -> str:
     return out
 
 
-def _when_match(rule: dict, e: dict) -> bool:
-    w = rule.get("when")
+def _when_eval(w: dict, e: dict) -> bool:
     if not w:
         return False
     src = w.get("src", "any")
@@ -202,6 +202,145 @@ def _when_match(rule: dict, e: dict) -> bool:
         if not _ctx_ok(flag, e):
             return False
     return True
+
+
+def _when_match(rule: dict, e: dict) -> bool:
+    return _when_eval(rule.get("when"), e)
+
+
+# --------------------------------------------------------------------------- protocol function registry
+def _func_meta(proto: str, func):
+    """(code, name, class) for a (proto, func) using the config registry."""
+    p = (getattr(data, "PROTOCOLS", {}) or {}).get(proto)
+    if not p:
+        return (str(func) if func is not None else None, None, None)
+    token = str(func)
+    code = (p.get("aliases", {}) or {}).get(token, token)
+    fns = p.get("functions", {}) or {}
+    meta = fns.get(code) or fns.get(token)
+    if isinstance(meta, (list, tuple)) and len(meta) >= 2:
+        return (code, meta[0], meta[1])
+    return (code, None, None)
+
+
+def _enrich(e: dict):
+    """Derive fcode/fname/fclass from the protocol registry and asset vendor/model,
+    so detections can match a CLASS of operations and the right equipment."""
+    f = e["f"]
+    if e["source"] == "ICS" and f.get("proto") and f.get("func") is not None:
+        code, name, cls = _func_meta(f["proto"], f["func"])
+        if code is not None:
+            f.setdefault("fcode", code)
+        if name:
+            f.setdefault("fname", name)
+        if cls:
+            f.setdefault("fclass", cls)
+    if e.get("dstAsset"):
+        f.setdefault("dst_vendor", e["dstAsset"].get("vendor", "") or "")
+        f.setdefault("dst_role", e["dstAsset"].get("role", "") or "")
+    if e.get("srcAsset"):
+        f.setdefault("src_vendor", e["srcAsset"].get("vendor", "") or "")
+
+
+# --------------------------------------------------------------------------- stateful engines (config-driven)
+def _key_of(e: dict, fields: list) -> tuple:
+    out = []
+    for k in fields:
+        v = e["f"].get(k)
+        if v is None and k in ("source", "host", "t"):
+            v = e.get(k)
+        out.append(str(v) if v is not None else "")
+    return tuple(out)
+
+
+def _window(events: list) -> list:
+    """Windowed threshold engine: a rule's `win` fires when `count` events matching
+    its `when` share the `by` key within `within` seconds (scans, floods, brute force)."""
+    out = []
+    for r in data.RULES:
+        w = r.get("win")
+        if not w:
+            continue
+        cand = [e for e in events if _when_match(r, e)]
+        if not cand:
+            continue
+        by = w.get("by", ["src"])
+        cnt = int(w.get("count", 5))
+        within = float(w.get("within", 60))
+        groups = {}
+        for e in cand:
+            groups.setdefault(_key_of(e, by), []).append(e)
+        for key, evs in groups.items():
+            evs.sort(key=lambda x: x["t"])
+            i = 0
+            for j in range(len(evs)):
+                while evs[j]["t"] - evs[i]["t"] > within:
+                    i += 1
+                n = j - i + 1
+                if n >= cnt:
+                    win_evs = evs[i:j + 1]
+                    det = _tmpl(r.get("det", ""), win_evs[-1]).replace("{count}", str(n)) or f"{n} events in {int(within)}s"
+                    out.append((r["id"], win_evs[-3:], det))
+                    break
+    return out
+
+
+def _sequence(events: list) -> list:
+    """Declarative multi-stage correlation: a rule's `seq.stages` (each a `when`)
+    must occur in order, sharing `seq.by`, within `seq.within` seconds."""
+    out = []
+    ordered = sorted(events, key=lambda e: e["t"])
+    for r in data.RULES:
+        sq = r.get("seq")
+        if not sq:
+            continue
+        stages = sq.get("stages", [])
+        if len(stages) < 2:
+            continue
+        within = float(sq.get("within", 3600))
+        by = sq.get("by", ["src"])
+        starts = [e for e in ordered if _when_eval(stages[0], e)]
+        fired = False
+        for e0 in starts:
+            k0, t0, last, chain, ok = _key_of(e0, by), e0["t"], e0, [e0], True
+            for st in stages[1:]:
+                nxt = next((e for e in ordered if e["t"] >= last["t"] and e["t"] - t0 <= within
+                            and _key_of(e, by) == k0 and _when_eval(st, e)), None)
+                if not nxt:
+                    ok = False
+                    break
+                chain.append(nxt)
+                last = nxt
+            if ok:
+                out.append((r["id"], chain, _tmpl(r.get("det", ""), chain[-1]) or f"staged sequence {r['id']}"))
+                fired = True
+                break
+        if fired:
+            continue
+    return out
+
+
+def _baseline(events: list) -> list:
+    """First-seen engine: a rule's `baseline` fires when an event matching its `when`
+    presents a `by` tuple not in the learned-good baseline set (data.BASELINES)."""
+    out = []
+    known = getattr(data, "BASELINES", {}) or {}
+    seen = set()
+    for r in data.RULES:
+        b = r.get("baseline")
+        if not b:
+            continue
+        by = b.get("by", ["src", "proto", "fclass"])
+        kset = {tuple(str(x) for x in row) for row in (known.get(b.get("set", "flows"), []) or [])}
+        for e in events:
+            if not _when_match(r, e):
+                continue
+            key = _key_of(e, by)
+            if key in kset or (r["id"], key) in seen:
+                continue
+            seen.add((r["id"], key))
+            out.append((r["id"], [e], _tmpl(r.get("det", ""), e) or ("first-seen " + "/".join(key))))
+    return out
 
 
 def detect(events):
@@ -332,7 +471,9 @@ def detect(events):
     # evaluated generically here — adding a detection is a config change, no code.
     # Deduped per (rule, src, dst) so a noisy feed can't flood identical alerts.
     _seen = set()
-    _declarative = [r for r in data.RULES if r.get("when")]
+    # single-event rules only — stateful rules (win/seq/baseline) are handled below
+    _declarative = [r for r in data.RULES if r.get("when")
+                    and not (r.get("win") or r.get("seq") or r.get("baseline"))]
     for e in events:
         f = e["f"]
         for r in _declarative:
@@ -343,6 +484,15 @@ def detect(events):
                 continue
             _seen.add(key)
             fire(r["id"], [e], _tmpl(r.get("det", ""), e))
+
+    # stateful, config-driven engines: windowed thresholds, declarative sequences,
+    # first-seen baselines — the capabilities a single-event matcher cannot provide.
+    for rid, evs, detail in _window(events):
+        fire(rid, evs, detail)
+    for rid, evs, detail in _sequence(events):
+        fire(rid, evs, detail)
+    for rid, evs, detail in _baseline(events):
+        fire(rid, evs, detail)
 
     # physics / process-aware engine (config-driven models): rate-of-change,
     # interlock mismatch, safety-trip tampering, loss-of-view flatline.

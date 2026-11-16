@@ -35,7 +35,7 @@ invariants**, **physics-residual detection**, and **simulate-before-act** OT-saf
 ## Capabilities at a glance
 | Area | Highlights |
 |---|---|
-| **Detection** | 8 engines, 173 rules, full MITRE ATT&CK for ICS, physics/process-aware |
+| **Detection** | 8 engines, 252 rules, full MITRE ATT&CK for ICS, per-function-code & per-vendor, physics/process-aware |
 | **Correlation** | entity graph, ICS kill chain, Purdue attack path, exposure-weighted scoring |
 | **Agentic AI** | autonomous investigation, predictive next-move, natural-language query, explainable MLOps |
 | **OT-safe SOAR** | safety tiers, digital-twin simulation, controller-write ban, human-in-the-loop |

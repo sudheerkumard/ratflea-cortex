@@ -71,6 +71,8 @@ INGESTION: dict = {}          # streaming ingestion source (off | synthetic | sy
 PHYSICS: dict = {}            # process-aware physics models (optional include)
 INTEL: dict = {}              # threat-intel indicators + actor TTP map (optional include)
 SEGMENTATION: dict = {}       # segmentation assurance policy (optional include)
+PROTOCOLS: dict = {}          # OT protocol function-code registry (optional include)
+BASELINES: dict = {}          # learned-good baselines for first-seen detection (optional)
 _PATHS: dict = {}             # resolved absolute paths of include files
 
 
@@ -82,7 +84,8 @@ def load() -> None:
     """(Re)load the whole config tree from disk into module state."""
     global ROOT, RULES, PLAYBOOKS, TIER_RULE, CONNECTORS, SCENARIOS, SAMPLE_LOGS
     global COMPLIANCE, CONTROLS, BRANDING, PRODUCT, ENGINE, SAFETY, FEATURE_FLAGS
-    global LLM_UPDATE, SECURITY, STORAGE, INGESTION, PHYSICS, INTEL, SEGMENTATION, _PATHS
+    global LLM_UPDATE, SECURITY, STORAGE, INGESTION, PHYSICS, INTEL, SEGMENTATION
+    global PROTOCOLS, BASELINES, _PATHS
     with _LOCK:
         cdir = config_dir()
         root_path = os.path.join(cdir, "nerve.config.yaml")
@@ -135,6 +138,8 @@ def load() -> None:
         PHYSICS = _opt("physics", "physics")
         INTEL = _opt("intel", "intel")
         SEGMENTATION = _opt("segmentation", "segmentation")
+        PROTOCOLS = _opt("protocols", "protocols")
+        BASELINES = _opt("baselines", "baselines")
 
 
 def ENGINE_default() -> str:
