@@ -1,0 +1,40 @@
+# ==============================================================================
+#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
+#  Threat intelligence — indicators of compromise (IoCs) and actor TTP mappings.
+#  Proprietary and unpublished work; patent application in preparation. CONFIDENTIAL.
+#
+#  NERVE auto-enriches every event and alert against this set and against any
+#  feed loaded at runtime (STIX/TAXII, CISA KEV, MISP, Dragos WorldView). The
+#  actor map ties ATT&CK-for-ICS techniques to tracked industrial adversaries so
+#  a detection is immediately attributed and threat-informed-defense coverage is
+#  measurable. This shipped set is a seed; production feeds refresh it on a timer.
+# ==============================================================================
+
+intel:
+  feeds:                       # feeds the intel scheduler refreshes (illustrative)
+    - { name: "CISA KEV",        type: kev,        url: "https://www.cisa.gov/kev",            refresh_min: 720 }
+    - { name: "MITRE ATT&CK ICS", type: attack,     url: "https://attack.mitre.org/matrices/ics/", refresh_min: 10080 }
+    - { name: "MISP (customer)",  type: misp,       url: "env:MISP_URL",                        refresh_min: 60 }
+    - { name: "Dragos WorldView", type: worldview,  url: "env:DRAGOS_WORLDVIEW_URL",            refresh_min: 240 }
+
+  indicators:                  # seed IoCs; matched against event fields (ip/host/domain/hash/cve)
+    - { type: ip,     value: "185.220.101.9",  context: "Known C2 / Tor exit used in OT beaconing", actor: BAUXITE,   confidence: high }
+    - { type: ip,     value: "45.134.0.9",     context: "IoT botnet loader infrastructure",         actor: Mirai-class, confidence: high }
+    - { type: ip,     value: "203.0.113.44",   context: "Abused vendor remote-access jump source",  actor: KAMACITE,  confidence: medium }
+    - { type: ip,     value: "198.51.100.23",  context: "Credential-stuffing source",               actor: "",        confidence: medium }
+    - { type: ip,     value: "10.60.9.9",      context: "Rogue IEC-104 master seen in substation",  actor: ELECTRUM,  confidence: medium }
+    - { type: domain, value: "update-ot-firmware.co", context: "Fake firmware update distribution", actor: "",        confidence: medium }
+    - { type: cve,    value: "CVE-2023-3595",  context: "Rockwell 1756-EN2* RCE (KEV)",             actor: "",        confidence: high }
+    - { type: cve,    value: "CVE-2022-1161",  context: "Rockwell Logix firmware tamper",           actor: "",        confidence: high }
+    - { type: hash,   value: "e3b0c44298fc1c14", context: "TRITON-related implant (truncated sha256)", actor: XENOTIME, confidence: high }
+
+  # Tracked ICS adversaries -> the ATT&CK-for-ICS techniques they are known for.
+  # A detection carrying one of these techniques is attributed and counts toward
+  # threat-informed-defense coverage for the active sector.
+  actors:
+    BAUXITE:   { aka: ["CyberAv3ngers-adjacent"], sectors: [water, oilgas],       techniques: [T0883, T0812, T0855, T0886] }
+    VOLTZITE:  { aka: ["Volt Typhoon-adjacent"],  sectors: [energy],              techniques: [T0846, T0840, T0822, T0859] }
+    ELECTRUM:  { aka: [],                          sectors: [energy],              techniques: [T0855, T0831, T0856, T0803] }
+    KAMACITE:  { aka: ["Sandworm-adjacent"],      sectors: [energy, oilgas, rail], techniques: [T0822, T0886, T0843] }
+    XENOTIME:  { aka: ["TRITON actor"],           sectors: [oilgas],              techniques: [T0880, T0836, T0821] }
+    SANDWORM:  { aka: [],                          sectors: [energy],              techniques: [T0831, T0813, T0828] }

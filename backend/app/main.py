@@ -19,7 +19,8 @@ from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import data, engine, reports, agent, nerve_config, security, store, ingest
+from typing import Any
+from . import data, engine, reports, agent, nerve_config, security, store, ingest, adapters
 
 app = FastAPI(
     title=f"{nerve_config.PRODUCT.get('name', 'NERVE Cortex')} API",
@@ -202,6 +203,32 @@ def stream_push(body: PushBody):
 def stream_status():
     return {"stats": ingest.HUB.stats, "window": len(LIVE_RAW),
             "live": STATE.get("scenario") == "live"}
+
+
+class AdapterBody(BaseModel):
+    vendor: str                      # nozomi | claroty | dragos | cef | generic
+    payload: Any                     # dict, list of dicts, or raw string (CEF/syslog)
+
+
+@app.get("/api/ingest/adapters")
+def ingest_adapters():
+    """Third-party sensor adapters available for normalization/ingest."""
+    return {"supported": adapters.SUPPORTED,
+            "note": "POST a vendor payload to /api/ingest/adapter to normalize and stream it."}
+
+
+@app.post("/api/ingest/adapter", dependencies=[Depends(security.require_role("responder"))])
+def ingest_adapter(body: AdapterBody):
+    """Normalize a third-party sensor alert (Nozomi/Claroty/Dragos/CEF/generic) and
+    stream it through the NERVE engine — sensor-agnostic ingestion."""
+    try:
+        lines = adapters.normalize(body.vendor, body.payload)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    new_alerts = sum(_ingest_line(ln, body.vendor.lower()) for ln in lines)
+    STORE.append_audit("api", f"ingest.adapter:{body.vendor.lower()}", f"{len(lines)} line(s)")
+    return {"vendor": body.vendor.lower(), "normalized": len(lines),
+            "lines": lines, "new_alerts": new_alerts, "stats": ingest.HUB.stats}
 
 
 @app.get("/api/overview")

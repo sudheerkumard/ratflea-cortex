@@ -68,6 +68,8 @@ LLM_UPDATE: dict = {}
 SECURITY: dict = {}           # auth, RBAC, CORS, data-security policy
 STORAGE: dict = {}            # persistence backend selection (memory | sql | opensearch)
 INGESTION: dict = {}          # streaming ingestion source (off | synthetic | syslog | mqtt | kafka)
+PHYSICS: dict = {}            # process-aware physics models (optional include)
+INTEL: dict = {}              # threat-intel indicators + actor TTP map (optional include)
 _PATHS: dict = {}             # resolved absolute paths of include files
 
 
@@ -79,7 +81,7 @@ def load() -> None:
     """(Re)load the whole config tree from disk into module state."""
     global ROOT, RULES, PLAYBOOKS, TIER_RULE, CONNECTORS, SCENARIOS, SAMPLE_LOGS
     global COMPLIANCE, CONTROLS, BRANDING, PRODUCT, ENGINE, SAFETY, FEATURE_FLAGS
-    global LLM_UPDATE, SECURITY, STORAGE, INGESTION, _PATHS
+    global LLM_UPDATE, SECURITY, STORAGE, INGESTION, PHYSICS, INTEL, _PATHS
     with _LOCK:
         cdir = config_dir()
         root_path = os.path.join(cdir, "nerve.config.yaml")
@@ -122,6 +124,15 @@ def load() -> None:
         SECURITY = ROOT.get("security", {})
         STORAGE = ROOT.get("storage", {})
         INGESTION = ROOT.get("ingestion", {})
+
+        # optional includes (physics models, threat intel) — tolerate absence
+        def _opt(name, key):
+            p = _PATHS.get(name)
+            if p and os.path.exists(p):
+                return _read(p).get(key, {}) or {}
+            return {}
+        PHYSICS = _opt("physics", "physics")
+        INTEL = _opt("intel", "intel")
 
 
 def ENGINE_default() -> str:

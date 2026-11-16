@@ -323,9 +323,16 @@ SCENARIOS = {
 from . import nerve_config as _ncfg  # noqa: E402
 
 
+PHYSICS = {}      # process-aware physics models (from config/engine/physics.yaml)
+INTEL = {}        # threat-intel indicators + actor map (from config/intel/indicators.yaml)
+
+
 def apply_config():
     """Re-point engine data at the loaded config. Called at import and on reload."""
     global RULES, PLAYBOOKS, TIER_RULE, COMPLIANCE, CONTROLS, SCENARIOS, SAMPLE_LOGS
+    global PHYSICS, INTEL
+    PHYSICS = getattr(_ncfg, "PHYSICS", {}) or {}
+    INTEL = getattr(_ncfg, "INTEL", {}) or {}
     if _ncfg.RULES:
         RULES = _ncfg.RULES
     if _ncfg.PLAYBOOKS:

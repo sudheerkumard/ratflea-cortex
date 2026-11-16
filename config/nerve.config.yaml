@@ -39,6 +39,8 @@ includes:
   connectors:  connectors/plugins.yaml
   scenarios:   scenarios/scenarios.yaml
   compliance:  compliance/frameworks.yaml
+  physics:     engine/physics.yaml
+  intel:       intel/indicators.yaml
 
 engine:
   correlation_window_hours: 72

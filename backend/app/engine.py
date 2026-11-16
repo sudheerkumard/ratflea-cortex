@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, timezone
 from . import data
+from . import physics
 
 H = 3600  # seconds
 
@@ -231,6 +232,12 @@ def detect(events):
         ot = next((a for a in alerts if a["rule"]["dom"] == "ot" and a["rule"]["kc"] in ("execute", "modify", "impact") and abs(a["t"] - rw["t"]) < 72 * H), None)
         if ot:
             fire("CTX-S-06", [rw["events"][0], ot["events"][0]], "Ransomware precursor on an OT host alongside active controller manipulation")
+
+    # physics / process-aware engine (config-driven models): rate-of-change,
+    # interlock mismatch, safety-trip tampering, loss-of-view flatline.
+    for rid, evs, detail in physics.evaluate(events):
+        fire(rid, evs, detail)
+
     for i, a in enumerate(alerts):
         a["id"] = f"A{i+1}"
         a["ents"] = _entities(a)

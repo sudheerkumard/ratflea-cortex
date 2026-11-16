@@ -1,0 +1,61 @@
+# ==============================================================================
+#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
+#  Physics / process-aware models. Proprietary and unpublished work; patent
+#  application in preparation. CONFIDENTIAL.
+#
+#  These models make the Physics engine process-aware: beyond protocol and
+#  signature rules, NERVE evaluates whether a protocol-valid command is
+#  physically plausible for the monitored process. Each model is commissioned
+#  per plant to the real process envelope. Adding a model is a config change -
+#  no code release - and is schema-validated and safety-governed like any other.
+#
+#  Detections produced from these models (bind to Physics-engine rules):
+#    CTX-F-02  interlock / cross-tag physics mismatch
+#    CTX-F-03  setpoint step exceeds allowed rate of change
+#    CTX-F-06  sensor flatline / frozen value (loss of view)
+#    CTX-F-08  safety-trip threshold modified toward unsafe
+# ==============================================================================
+
+physics:
+  # Per process-variable (tag) models. 'asset' ties the tag to a monitored asset.
+  models:
+    BOILER1.PRESSURE_SP:
+      asset: PLC-BLR-01
+      unit: kPa
+      envelope: [800, 1300]        # safe operating band (also enforced by CTX-F-01)
+      max_rate_per_min: 150        # kPa/min; a faster step is physically implausible -> CTX-F-03
+    COMP1.PRESSURE_SP:
+      asset: PLC-BLR-01
+      unit: kPa
+      envelope: [400, 900]
+      max_rate_per_min: 120
+    CL2.DOSE_SP:
+      asset: PLC-BLR-01
+      unit: mg/L
+      regulatory_limit: 4          # enforced by CTX-F-05
+      max_rate_per_min: 1.0        # chlorine dose cannot physically ramp faster -> CTX-F-03
+
+  # Cross-tag interlocks: if `when` holds, `require` MUST hold, else physics mismatch.
+  interlocks:
+    - name: pump-discharge-valve
+      when:    { tag: PUMP1.RUN,   equals: "1" }
+      require: { tag: VALVE1.OPEN, equals: "1" }
+      detail: "Pump commanded to run while its discharge valve is closed (deadhead risk)"
+    - name: boiler-feedwater
+      when:    { tag: BOILER1.FIRING, equals: "1" }
+      require: { tag: FEEDWATER.FLOW, min: 1 }
+      detail: "Boiler firing with no feedwater flow (low-water / dry-fire risk)"
+
+  # Safety-trip set-points that must not be moved toward an unsafe value.
+  safety_trips:
+    - tag: BOILER1.PRESSURE_TRIP
+      min: 1400                    # a trip set BELOW this is unsafe -> CTX-F-08
+      unit: kPa
+    - tag: COMP1.VIBRATION_TRIP
+      max: 12                      # a trip set ABOVE this is unsafe -> CTX-F-08
+      unit: mm/s
+
+  # Flatline / frozen-value detection (loss of view): same reading repeated.
+  flatline:
+    repeats: 4                     # N identical consecutive readings of a live tag -> CTX-F-06
+    ignore_setpoints: true         # set-points legitimately hold steady; only live process tags
