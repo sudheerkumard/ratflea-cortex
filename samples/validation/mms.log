@@ -1,0 +1,2 @@
+2026-11-16T10:00:00Z ICS protocol="IEC 61850 MMS" client=10.40.2.30 server=10.50.3.7 service=Read object=XCBR1.Pos.stVal
+2026-11-16T10:01:00Z ICS protocol="IEC 61850 MMS" service=set_data_values client=10.9.9.9 server=10.50.3.7 object=XCBR1.Pos.Oper

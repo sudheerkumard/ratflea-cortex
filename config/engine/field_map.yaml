@@ -1,0 +1,82 @@
+# ==============================================================================
+#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
+#  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. CONFIDENTIAL.
+#
+#  Field normalization: maps the field names REAL OT decoders and syslog emit onto
+#  NERVE's canonical schema (docs/TELEMETRY_SCHEMA.md). Wiring a parser = adding its
+#  field names here — a config change, no code release.
+#
+#  Derived from representative decoded samples across Siemens, Schneider, Rockwell,
+#  ABB, Honeywell, Emerson, Yokogawa, Mitsubishi, GE (see samples/validation/).
+# ==============================================================================
+
+field_map:
+  # canonical_field: [decoder/syslog field names that mean it]  (first present wins)
+  aliases:
+    proto:    [protocol]
+    func:     [function_code, service, function, command]
+    register: [start_address, address, reference]
+    count:    [register_count, points, quantity, point_count, length]
+    unit:     [unit_id, unit_identifier]
+    txid:     [transaction_id, trans_id]
+    src:      [source, source_ip, client]
+    dst:      [destination, destination_ip, server]
+    object:   [tag_name, node_id, point, obj]
+    user:     [username, account]
+    severity: [sev, priority_text]
+    rack:     [rack_no]
+    slot:     [slot_no]
+    cip_class: [class]
+    cip_instance: [instance]
+    encap:    [encapsulation]
+
+  # protocol string -> canonical protocol key (matched case-insensitively)
+  proto_values:
+    modbus:   ["modbus tcp", modbustcp, modbus, "modbus/tcp"]
+    s7comm:   [s7comm, s7, simatic, "simatic s7"]
+    enipcip:  ["ethernet/ip", "ethernetip", enip, cip]
+    mms:      ["iec 61850 mms", "iec61850 mms", mms, "iec 61850"]
+    iec104:   ["iec 60870-5-104", "iec60870-5-104", iec104, "iec-104", iec_104]
+    melsec:   ["melsec mc", melsec, slmp, "melsec/mc"]
+    bacnet:   ["bacnet/ip", "bacnet ip", bacnet]
+    dnp3:     [dnp3, "dnp 3"]
+    opcua:    ["opc ua", opcua, "opc-ua"]
+    fins:     [fins, "omron fins"]
+    profinet: [profinet, "profinet io"]
+    goose:    ["iec 61850 goose", goose]
+
+  # MELSEC decoders put the addressed register in `device` (e.g. Device: D100);
+  # for that protocol only, map device -> object. (In vendor syslog `device=` is a
+  # device NAME, handled by device_is_name below, so it is NOT remapped.)
+  device_is_object_for: [melsec, fins]
+  # syslog `device=<name>` lines where device is a device name, not an address
+  device_is_name: true
+
+  # vendor event syslogs (no protocol/function_code) -> source + a function token
+  event_func:
+    PLC_PROGRAM_CHANGED: download
+    PROGRAM_CHANGE: download
+    LOGIC_DOWNLOAD: download
+    CONFIG_CHANGED: mode_change
+    CONFIGURATION_CHANGED: mode_change
+    FIRMWARE_UPDATE: firmware_update
+    CONTROLLER_COMMUNICATION_LOST: comm_loss
+    COMMUNICATION_LOST: comm_loss
+    COMMUNICATION_FAILURE: comm_loss
+    UNAUTHORIZED_REGISTER_WRITE: write_single_register
+    CPU_STOP: cpu_stop
+
+  # map a line to a canonical SOURCE token
+  source_rules:
+    - has_field: function_code
+      source: ICS
+    - has_field: protocol
+      source: ICS
+    - event_contains: LOGIN
+      source: AUTH
+    - event_contains: LOGON
+      source: AUTH
+    - event_contains: ENGINEERING_LOGIN
+      source: AUTH
+    - has_field: event
+      source: ICS

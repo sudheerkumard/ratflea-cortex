@@ -377,17 +377,19 @@ INTEL = {}        # threat-intel indicators + actor map (from config/intel/indic
 SEGMENTATION = {} # segmentation assurance policy (from config/segmentation/policy.yaml)
 PROTOCOLS = {}    # OT protocol function-code registry (from config/engine/protocols.yaml)
 BASELINES = {}    # learned-good baselines for first-seen (from config/engine/baselines.yaml)
+FIELD_MAP = {}    # real decoder/syslog field normalization (from config/engine/field_map.yaml)
 
 
 def apply_config():
     """Re-point engine data at the loaded config. Called at import and on reload."""
     global RULES, PLAYBOOKS, TIER_RULE, COMPLIANCE, CONTROLS, SCENARIOS, SAMPLE_LOGS
-    global PHYSICS, INTEL, SEGMENTATION, PROTOCOLS, BASELINES
+    global PHYSICS, INTEL, SEGMENTATION, PROTOCOLS, BASELINES, FIELD_MAP
     PHYSICS = getattr(_ncfg, "PHYSICS", {}) or {}
     INTEL = getattr(_ncfg, "INTEL", {}) or {}
     SEGMENTATION = getattr(_ncfg, "SEGMENTATION", {}) or {}
     PROTOCOLS = getattr(_ncfg, "PROTOCOLS", {}) or {}
     BASELINES = getattr(_ncfg, "BASELINES", {}) or {}
+    FIELD_MAP = getattr(_ncfg, "FIELD_MAP", {}) or {}
     if _ncfg.RULES:
         RULES = _ncfg.RULES
     if _ncfg.PLAYBOOKS:

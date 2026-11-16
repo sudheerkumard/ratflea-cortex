@@ -15,6 +15,10 @@ H = 3600  # seconds
 
 _KV = re.compile(r'(\w+)=("([^"]*)"|\S+)')
 _LINE = re.compile(r'^(\d{4}-\d\d-\d\dT[\d:]+Z)\s+(\w+)\s+(.*)$')
+# BSD syslog: <pri>Mon DD HH:MM:SS HOST key=value...  (real OT device/relay syslog)
+_SYSLOG = re.compile(r'^<\d+>(\w{3})\s+(\d+)\s+([\d:]+)\s+(\S+)\s+(.*)$')
+_MONTHS = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6,
+           "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12}
 _IP = re.compile(r'^\d+\.\d+\.\d+\.\d+$')
 
 
@@ -38,22 +42,90 @@ def _kv(rest: str) -> dict:
     return out
 
 
+# --------------------------------------------------------------------------- field normalization
+def _apply_field_map(f: dict) -> dict:
+    """Map real decoder/syslog field names + values onto the canonical schema
+    (config/engine/field_map.yaml). Wiring a parser is adding its names there."""
+    fm = getattr(data, "FIELD_MAP", {}) or {}
+    if not fm:
+        return f
+    for canon, aliases in (fm.get("aliases", {}) or {}).items():
+        if canon in f:
+            continue
+        for a in aliases:
+            if a in f:
+                f[canon] = f[a]
+                break
+    # protocol string -> canonical key
+    pv = fm.get("proto_values", {}) or {}
+    if f.get("proto") is not None:
+        pl = str(f["proto"]).strip().lower()
+        for canon, names in pv.items():
+            if pl == canon or pl in [str(n).lower() for n in names]:
+                f["proto"] = canon
+                break
+    # MELSEC/FINS put the register in `device`
+    if f.get("proto") in (fm.get("device_is_object_for", []) or []) and "device" in f and "object" not in f:
+        f["object"] = f.pop("device")
+    # function value -> canonical token (lower, spaces/hyphens -> underscore, strip leading zeros)
+    if f.get("func") is not None:
+        fv = re.sub(r"[\s-]+", "_", str(f["func"]).strip().lower())
+        if fv.isdigit():
+            fv = str(int(fv))
+        f["func"] = fv
+    # vendor event syslogs: derive a function token from the event keyword
+    ef = fm.get("event_func", {}) or {}
+    if "func" not in f and str(f.get("event", "")) in ef:
+        f["func"] = ef[str(f["event"])]
+    return f
+
+
+def _derive_source(f: dict) -> str:
+    fm = getattr(data, "FIELD_MAP", {}) or {}
+    for rule in (fm.get("source_rules", []) or []):
+        if "has_field" in rule and rule["has_field"] in f:
+            return rule["source"]
+        if "event_contains" in rule and rule["event_contains"] in str(f.get("event", "")):
+            return rule["source"]
+    return "ICS"
+
+
+def _extract(raw: str):
+    """Return (ts_iso, source, fields) for a line in either NERVE's native format
+    (`<iso> SOURCE k=v`) or real BSD syslog (`<pri>Mon DD HH:MM:SS HOST k=v`)."""
+    m = _LINE.match(raw)
+    if m:
+        f = _apply_field_map(_kv(m.group(3)))
+        return m.group(1), m.group(2), f
+    sm = _SYSLOG.match(raw)
+    if sm:
+        mon, day, clock, host, rest = sm.groups()
+        try:
+            dt = datetime(2026, _MONTHS.get(mon, 1), int(day),
+                          *[int(x) for x in clock.split(":")], tzinfo=timezone.utc)
+        except (ValueError, KeyError):
+            return None
+        f = _apply_field_map(_kv(rest))
+        f.setdefault("host", host)
+        return dt.strftime("%Y-%m-%dT%H:%M:%SZ"), _derive_source(f), f
+    return None
+
+
 def parse(text: str):
     events, bad = [], []
     for i, raw in enumerate(l.strip() for l in text.splitlines()):
         if not raw:
             continue
-        m = _LINE.match(raw)
-        if not m:
+        ext = _extract(raw)
+        if not ext:
             bad.append(raw)
             continue
-        ts, src, rest = m.group(1), m.group(2), m.group(3)
+        ts, src, f = ext
         try:
             t = datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
         except ValueError:
             bad.append(raw)
             continue
-        f = _kv(rest)
         e = {
             "id": f"E{i+1}", "ts": ts, "t": t, "source": src, "raw": raw, "f": f,
             "domain": "ot" if src in ("ICS", "HIST", "WIFI", "MQTT", "IOT") else "it",

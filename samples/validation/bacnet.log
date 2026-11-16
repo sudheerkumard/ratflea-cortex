@@ -1,0 +1,2 @@
+2026-11-16T10:00:00Z ICS protocol=BACnet/IP service=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-11-16T10:01:00Z ICS protocol=BACnet/IP service=reinitialize_device src=10.9.9.9 dst=10.40.6.11

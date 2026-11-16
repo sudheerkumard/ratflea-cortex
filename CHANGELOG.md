@@ -2,6 +2,28 @@
 
 All notable changes to this product. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
 
+## [1.7.0] — 2026-11-16
+### Added — real decoder/syslog field ingestion + parser-validation suite
+- **Field-normalization layer** (`config/engine/field_map.yaml` + `engine` normalization):
+  NERVE now ingests the field names **real OT decoders and syslog actually emit** —
+  `function_code`, `start_address`, `register_count`, `transaction_id`, `rosctr`,
+  `service`/`class`/`instance`, `object`, `command`/`device`/`points` — and resolves
+  them (and protocol/function values) to the canonical schema. Wiring a parser is a
+  config change, no code release.
+- **BSD syslog parsing**: the engine accepts real `<pri>Mon DD HH:MM:SS HOST k=v` lines
+  (e.g. `<132>…protocol=ModbusTCP function_code=06…event=UNAUTHORIZED_REGISTER_WRITE`)
+  in addition to NERVE's native format; vendor event syslogs map to a function via
+  `event_func`.
+- **Parser-validation suite** (`samples/validation/`): per-protocol regression set in
+  real decoder/syslog formats across Modbus, S7comm, EtherNet/IP CIP, IEC-61850 MMS,
+  IEC-104, DNP3, MELSEC, OPC-UA, BACnet, PROFINET, FINS, with `expected.yaml` recording
+  the expected normalization + detections. Enforced by `tests/test_field_mapping.py`.
+- Registry: MELSEC/Omron decoder-name aliases (`batch_read`→`read_device`, …).
+- `docs/TELEMETRY_SCHEMA.md` documents the alias table, syslog support, and where to get
+  real PCAP corpora (Wireshark, ITI ICS-Security-Tools, NETRESEC 4SICS, conduitscope).
+- Tests: `test_field_mapping.py` (4). Full suite **124 passed**.
+- Version → 1.7.0.
+
 ## [1.6.0] — 2026-11-16
 ### Added — learned baselines + threshold calibration (trustworthy numbers)
 - **Telemetry corpus** (`samples/`): a deterministic generator producing a ~15-min

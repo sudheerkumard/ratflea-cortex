@@ -1,0 +1,2 @@
+2026-11-16T10:00:00Z ICS protocol=DNP3 function_code=1 src=10.40.2.30 dst=10.50.3.7
+2026-11-16T10:01:00Z ICS protocol=DNP3 function_code=13 src=10.60.9.9 dst=10.50.3.7

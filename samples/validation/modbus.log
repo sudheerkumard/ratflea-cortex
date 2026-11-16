@@ -1,0 +1,3 @@
+2026-11-16T10:00:00Z ICS protocol=ModbusTCP transaction_id=1001 unit_id=1 function_code=03 start_address=40001 register_count=10 src=10.40.2.30 dst=10.50.1.10
+<132>Nov 16 10:22:10 PLC02 protocol=ModbusTCP function_code=06 src=10.9.9.9 dst=10.50.1.10 event=UNAUTHORIZED_REGISTER_WRITE severity=HIGH
+2026-11-16T10:01:00Z ICS protocol=ModbusTCP function_code=90 src=10.9.9.9 dst=10.50.1.10 object=UMAS

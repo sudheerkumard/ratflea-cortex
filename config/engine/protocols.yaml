@@ -249,6 +249,10 @@ protocols:
       remote_stop: [Remote Stop, admin]
     aliases:
       stop: remote_stop
+      batch_read: read_device
+      batch_write: write_device
+      random_read: read_device
+      random_write: write_device
   hartip:
     name: HART-IP
     functions:

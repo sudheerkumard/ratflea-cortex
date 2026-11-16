@@ -1,0 +1,2 @@
+2026-11-16T10:00:00Z ICS protocol="OPC UA" service=read src=10.30.0.20 dst=10.40.2.30 node_id=Pump1.Flow
+2026-11-16T10:01:00Z ICS protocol="OPC UA" service=method src=10.9.9.9 dst=10.40.2.30 node_id=Pump1.Start

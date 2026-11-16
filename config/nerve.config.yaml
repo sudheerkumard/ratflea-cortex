@@ -21,7 +21,7 @@ product:
   proprietary: true
   license: proprietary
   patent_status: patent application in preparation
-  version: 1.6.0
+  version: 1.7.0
   tagline: One platform for OT, IIoT and IoT - detection, exposure and response
 
 branding:
@@ -44,6 +44,7 @@ includes:
   segmentation: segmentation/policy.yaml
   protocols:   engine/protocols.yaml
   baselines:   engine/baselines.yaml
+  field_map:   engine/field_map.yaml
 
 engine:
   correlation_window_hours: 72

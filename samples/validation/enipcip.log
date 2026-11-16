@@ -1,0 +1,2 @@
+2026-11-16T10:00:00Z ICS protocol=EtherNet/IP command=SendRRData service="Get Attribute Single" class=0x01 instance=0x01 src=10.40.2.30 dst=10.50.1.21
+2026-11-16T10:01:00Z ICS protocol=EtherNet/IP service="Set Attribute Single" class=0x04 instance=0x01 src=10.9.9.9 dst=10.50.1.21

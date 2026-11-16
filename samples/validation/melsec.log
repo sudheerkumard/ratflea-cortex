@@ -1,0 +1,2 @@
+2026-11-16T10:00:00Z ICS protocol="MELSEC MC" command="Batch Read" device=D100 points=10 src=10.40.2.30 dst=10.50.1.10
+2026-11-16T10:01:00Z ICS protocol="MELSEC MC" command="Batch Write" device=D200 points=4 src=10.9.9.9 dst=10.50.1.10
