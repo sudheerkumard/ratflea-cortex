@@ -781,6 +781,8 @@ let SCHEDULES=[
  {id:"SCH-02",type:"Compliance attestation",freq:"Monthly",fmt:"PDF + CSV",rcpt:"auditor@assurance.example",chan:"Email + SharePoint",next:"2026-11-01 06:00",status:"Active"},
 ];
 let STATE={},AUDIT=[],TICKETS=[],view="overview",openInc=null,assetFilter="all",searchQ="",nlqNote="",ticketSeed=4800,openAsset=null,cmpFw="all",reportType="Executive summary",reportPeriod="Weekly",sector="water",modalOpen=false,schedSeed=3,builderOpen=false,wfSeed=9,draft={name:"",trigger:"",steps:[],bind:""},agentPeriod="7d",feedSrc="All",feedNonce=0,chat=[];
+/* live-backend sync state (declared early so view functions can read it at first render) */
+let LIVE={on:false,engine:false,coverage:null,intel:null,hunt:null,huntQ:""};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hhmm=t=>new Date(t).toISOString().slice(11,16),ymd=t=>new Date(t).toISOString().slice(0,16).replace("T"," ");
 function log(actor,what){AUDIT.unshift({t:new Date().toISOString().slice(0,19).replace("T"," "),actor,what});}
@@ -1413,7 +1415,7 @@ function vAlerts(){
  const incHosts=new Set(STATE.incidents.flatMap(i=>i.assets));
  const tile=(k,cls,lvl)=>`<div class="kpi ${cls}" style="cursor:pointer;${alertSev===k?"outline:2px solid var(--accent);outline-offset:-2px":""}" data-sevfilter="${k}"><div class="n">${k==="all"?all.length:sev[k]}</div><div class="l">${k==="all"?"All alerts (24h)":k+" severity"}</div><div class="d">${lvl}</div></div>`;
  const now=new Date().toLocaleTimeString("en-GB");
- return `<section class="hero"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="muted sm">Live alerts · 24/7 monitoring</div><h2 style="margin:2px 0">Every detection, the moment it fires</h2><div class="muted sm">The raw alert stream from all six engines across IT, OT and IIoT — the firehose a SOC watches round the clock. Filter by severity; correlated alerts roll up into Incidents so analysts chase cases, not noise.</div></div><div style="text-align:right"><div class="row" style="gap:6px;justify-content:flex-end"><span class="pill ok">● Live</span></div><div class="riskbig" style="color:var(--high)">${all.length}</div><div class="muted sm">alerts · last 24h</div></div></div></section>
+ return `<section class="hero"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="muted sm">Live alerts · 24/7 monitoring</div><h2 style="margin:2px 0">Every detection, the moment it fires</h2><div class="muted sm">The raw alert stream from all six engines across IT, OT and IIoT — the firehose a SOC watches round the clock. Filter by severity; correlated alerts roll up into Incidents so analysts chase cases, not noise.</div></div><div style="text-align:right"><div class="row" style="gap:6px;justify-content:flex-end"><span class="pill ok">● Live</span>${LIVE.engine?'<span class="pill ok">backend-synced</span>':""}</div><div class="riskbig" style="color:var(--high)">${all.length}</div><div class="muted sm">alerts · last 24h</div></div></div></section>
   <div class="kpis">${tile("all","accent","updated "+now)}${tile("Critical","crit","rule level 15+")}${tile("High","high","level 12–14")}${tile("Medium","accent","level 7–11")}${tile("Low","ok","level 0–6")}</div>
   <section class="panel stack"><div class="grid g2" style="align-items:center">
     <div class="row" style="gap:18px;align-items:center;flex-wrap:wrap">${sevDonut.length?svgDonut(sevDonut):'<div class="muted sm">No alerts.</div>'}<div class="dlegend">${sevLegend}</div></div>
@@ -1441,7 +1443,7 @@ function vOverview(){
   const sevLegend=_sm.map(([k,c])=>`<div class="dleg" style="cursor:pointer" data-sevgo="${k}"><i style="background:${c}"></i>${k}<b>${sev24[k]||0}</b></div>`).join("");
   const otr=alertTrend24(alerts);
   const sensOn=(typeof SENSORS!=="undefined"?SENSORS.filter(s=>s[3]==="Online").length:0),sensTot=(typeof SENSORS!=="undefined"?SENSORS.length:0);
-  return `<section class="hero"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="muted sm">OT / IIoT / IoT security operations</div><h2>${critN?("⚠ "+critN+" critical incident"+(critN>1?"s need":" needs")+" a look"):"Quiet right now — nothing critical open"}</h2><div class="muted sm">${ASSETS.length} assets · ${alerts.length} detections · ${incidents.length} open incidents · ${ASSETS.filter(a=>a.exposed).length} internet-exposed</div></div><div style="text-align:right"><div class="muted sm">Site posture</div><div class="riskbig" style="color:var(--high)">B+</div></div><div class="row" style="margin-top:12px;gap:8px;align-items:center"><span class="muted sm" style="font-weight:600">Demo scenario</span><select data-scenario style="flex:1;min-width:0;max-width:460px">${SCENARIOS.map(sx=>`<option value="${sx.key}" ${sx.key===scenarioKey?"selected":""}>${esc(sx.name)}</option>`).join("")}</select></div></section>
+  return `<section class="hero"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="muted sm">OT / IIoT / IoT security operations</div><h2>${critN?("⚠ "+critN+" critical incident"+(critN>1?"s need":" needs")+" a look"):"Quiet right now — nothing critical open"}</h2><div class="muted sm">${ASSETS.length} assets · ${alerts.length} detections · ${incidents.length} open incidents · ${ASSETS.filter(a=>a.exposed).length} internet-exposed</div></div><div style="text-align:right"><div class="muted sm">Site posture</div><div class="riskbig" style="color:var(--high)">B+</div></div><div class="row" style="margin-top:12px;gap:8px;align-items:center"><span class="muted sm" style="font-weight:600">${LIVE.engine?"Live telemetry":"Demo scenario"}</span>${LIVE.engine?'<span class="pill ok">● synced to NERVE engine</span>':""}<select data-scenario style="flex:1;min-width:0;max-width:460px">${SCENARIOS.map(sx=>`<option value="${sx.key}" ${sx.key===scenarioKey?"selected":""}>${esc(sx.name)}</option>`).join("")}</select></div>${LIVE.engine?'<div class="note">Command center, alerts and incidents below are computed from the backend engine\'s current telemetry (refreshes every 15s). Switching scenario above runs a local what-if.</div>':""}</section>
   <section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Last 24 hours — alerts by severity</h2><div class="row" style="gap:8px"><span class="pill ok">● Live · 24/7</span><button class="btn sm ghost" data-gov="alerts">Open alert monitor →</button></div></div>
    <div class="grid g2" style="align-items:center;margin-top:2px">
     <div class="row" style="gap:18px;align-items:center;flex-wrap:wrap">${sevDonut.length?svgDonut(sevDonut):'<div class="muted sm">No alerts in the last 24h.</div>'}<div class="dlegend">${sevLegend}</div></div>
@@ -2186,7 +2188,6 @@ run(SAMPLE);
    Hunt views pull real data from the engine (coverage score, indicators, actor
    attribution, natural-language hunt). Standalone (file://, or no API), every
    call simply no-ops and the views fall back to the built-in demo set. */
-const LIVE={on:false,coverage:null,intel:null,hunt:null,huntQ:""};
 function apiGet(p){return fetch(p,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);}
 function liveHuntResults(d){
   if(!d)return "";
@@ -2197,7 +2198,32 @@ function liveHuntResults(d){
    <div class="scroll"><table><thead><tr><th>Rule</th><th>Severity</th><th>Engine</th><th>Finding</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 function runLiveHunt(q){LIVE.huntQ=q;apiGet("/api/hunt?q="+encodeURIComponent(q)).then(d=>{LIVE.hunt=d;render();});}
-(function loadLive(){apiGet("/api/intel").then(d=>{if(d&&d.coverage){LIVE.on=true;LIVE.intel=d;LIVE.coverage=d.coverage;render();}});})();
+/* Drive the ENTIRE console (Command center · Live alerts · Incidents · everything)
+   from the backend's real telemetry. /api/events returns the engine's raw log lines;
+   we re-run the console's own (identical) engine over them so overview, alerts and
+   incidents reflect exactly what the backend ingested — including live syslog/MQTT
+   feeds — while keeping the full interactive workflow. Guarded so a live refresh
+   never wipes an analyst mid-interaction. */
+let liveTimer=null, liveSig="";
+function syncFromBackend(initial){
+  apiGet("/api/events?limit=2000").then(evs=>{
+    if(!Array.isArray(evs)||!evs.length)return;
+    const raw=evs.map(e=>e.raw).filter(Boolean).join("\n");
+    if(!raw)return;
+    const sig=evs.length+"|"+((evs[evs.length-1]||{}).ts||"");
+    const busy=(openInc!==null)||builderOpen||modalOpen||openAsset!==null;
+    if(initial||(sig!==liveSig&&!busy)){liveSig=sig;LIVE.engine=true;run(raw);}
+  });
+}
+(function loadLive(){
+  apiGet("/api/version").then(v=>{
+    if(!v)return;                       // standalone (file:// or no backend) -> embedded demo
+    LIVE.on=true;
+    syncFromBackend(true);              // whole console now reflects backend telemetry
+    apiGet("/api/intel").then(d=>{if(d&&d.coverage){LIVE.intel=d;LIVE.coverage=d.coverage;}render();});
+    if(!liveTimer)liveTimer=setInterval(()=>syncFromBackend(false),15000);
+  });
+})();
 /* Config-driven frontend: when served by the NERVE backend, brand + accent come
    from the proprietary /api/config (single source of truth). Standalone, the
    fetch simply no-ops and the built-in branding is used. */
