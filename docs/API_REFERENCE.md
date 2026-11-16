@@ -110,19 +110,26 @@ Common keys: `src dst src_ip host user proto func register count tag old new uni
 ## Segmentation Assurance (v1.3)
 
 Intent × Permitted × Observed reconciliation. Parses firewall/router/switch configs
-(Palo Alto, Cisco ASA, Cisco IOS, FortiGate, Juniper SRX, generic) and reconciles
-against the approved design and live traffic.
+from 8 vendors (Palo Alto, Cisco ASA, Cisco IOS, FortiGate, Juniper SRX,
+Check Point, Cisco Firepower, generic) and reconciles against the approved design
+and live traffic.
 
 | Method | Path | Purpose |
 |---|---|---|
 | GET  | `/api/segmentation/policy` | zones, intended conduits, isolated zones, supported vendors |
-| GET  | `/api/segmentation/report` | full three-plane reconciliation + score + findings + remediations |
+| GET  | `/api/segmentation/report` | full three-plane reconciliation + score + findings + remediations + cleanup + timeline |
 | GET  | `/api/segmentation/path?src=&dst=` | trace a src→dst permitted path to the exact rule, file and line |
 | GET  | `/api/segmentation/remediations` | OT-safe tiered fixes (boundary only; never a controller write) |
+| GET  | `/api/segmentation/cleanup` | safe tier-0 rule-hygiene removals (shadowed names its covering rule; dead rules) |
+| GET  | `/api/segmentation/timeline` | active violations as ATT&CK-for-ICS incident-timeline events (T0886) |
 | GET  | `/api/segmentation/drift` | posture drift since the baseline |
 | GET  | `/api/segmentation/collector` | scheduled-collection status |
 | POST | `/api/segmentation/assess` | assess uploaded configs (analyst) |
-| POST | `/api/segmentation/collect` | force a collection cycle (admin) |
+| POST | `/api/segmentation/collect` | force a collection cycle + refresh live timeline (admin) |
 | POST | `/api/segmentation/baseline` | set the drift baseline (analyst) |
+
+Active segmentation violations are also **published onto the live SSE event
+stream** (`/api/stream`, `type:"segmentation"`) at startup and on each collection,
+so they appear on the incident timeline alongside engine detections.
 
 See `docs/SEGMENTATION.md` for the concept and finding categories.

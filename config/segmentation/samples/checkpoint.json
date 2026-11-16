@@ -1,0 +1,17 @@
+{
+  "_comment": "Check Point R81 Management-API export (sample). Address objects + ordered access rulebase, exactly as pulled from the mgmt server via 'show access-rulebase'/'show objects'. NERVE Cortex Segmentation Assurance parses this into the Permitted plane.",
+  "objects": [
+    {"name": "ENT-net",  "subnet4": "10.20.0.0", "mask-length4": 16},
+    {"name": "DMZ-net",  "subnet4": "10.30.0.0", "mask-length4": 16},
+    {"name": "CTRL-net", "subnet4": "10.40.2.0", "mask-length4": 24},
+    {"name": "IIOT-net", "subnet4": "10.40.7.0", "mask-length4": 24},
+    {"name": "PROC-net", "subnet4": "10.50.1.0", "mask-length4": 24},
+    {"name": "SIS-net",  "subnet4": "10.50.4.0", "mask-length4": 24}
+  ],
+  "rulebase": [
+    {"name": "DMZ-to-Control-mqtt", "source": ["DMZ-net"], "destination": ["CTRL-net"], "service": ["mqtt"], "action": "Accept"},
+    {"name": "IIoT-to-DMZ", "source": ["IIOT-net"], "destination": ["DMZ-net"], "service": ["https"], "action": "Accept"},
+    {"name": "Enterprise-to-SIS-mgmt", "source": ["ENT-net"], "destination": ["SIS-net"], "service": ["Any"], "action": "Accept"},
+    {"name": "Cleanup-permit-any", "source": ["Any"], "destination": ["Any"], "service": ["Any"], "action": "Accept"}
+  ]
+}

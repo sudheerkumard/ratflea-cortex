@@ -187,3 +187,99 @@ def test_generic_rules_and_endpoint():
              "dst": "10.50.4.0/24", "service": "any"}]}}]})
     assert up.status_code == 200
     assert any(f["category"] == "inbound_to_isolated" for f in up.json()["findings"])
+
+
+# ---------------------------------------------------------------- Phase 4: Check Point / Firepower
+_SAMP = __file__.rsplit("/", 3)[0] + "/config/segmentation/samples/"
+
+
+def test_checkpoint_parser_json_export():
+    rules = segmentation.parse("checkpoint", open(_SAMP + "checkpoint.json").read())
+    names = {r["name"] for r in rules}
+    assert "Enterprise-to-SIS-mgmt" in names and "Cleanup-permit-any" in names
+    # object names resolve to CIDRs
+    ent = next(r for r in rules if r["name"] == "Enterprise-to-SIS-mgmt")
+    assert "10.20.0.0/16" in ent["src"] and "10.50.4.0/24" in ent["dst"] and ent["action"] == "allow"
+    # any/any cleanup rule normalises both ends to 'any'
+    cu = next(r for r in rules if r["name"] == "Cleanup-permit-any")
+    assert cu["src"] == "any" and cu["dst"] == "any"
+
+
+def test_checkpoint_accepts_parsed_dict():
+    import json
+    obj = json.loads(open(_SAMP + "checkpoint.json").read())
+    assert segmentation.parse_checkpoint(obj)          # dict, not just str
+
+
+def test_firepower_parser_show_access_control():
+    rules = segmentation.parse("firepower", open(_SAMP + "firepower.txt").read())
+    names = {r["name"] for r in rules}
+    assert "Enterprise-to-Process-DIRECT" in names and "Block-Process-to-Enterprise" in names
+    direct = next(r for r in rules if r["name"] == "Enterprise-to-Process-DIRECT")
+    assert "10.20.0.0/16" in direct["src"] and "10.50.1.0/24" in direct["dst"] and direct["action"] == "allow"
+    blk = next(r for r in rules if r["name"] == "Block-Process-to-Enterprise")
+    assert blk["action"] == "deny"                     # Action: Block -> deny
+    # rule names carry no bracket/dash noise, and each has a traceable line
+    assert all("]" not in r["name"] and r.get("line") for r in rules)
+
+
+def test_new_vendors_registered():
+    for v in ("checkpoint", "check-point", "firepower", "ftd", "fmc"):
+        assert v in segmentation._PARSERS
+    assert "checkpoint" in segmentation.SUPPORTED and "firepower" in segmentation.SUPPORTED
+
+
+def test_checkpoint_enterprise_to_sis_flags_isolated():
+    cfg = [{"vendor": "checkpoint", "name": "cp", "text": open(_SAMP + "checkpoint.json").read()}]
+    rep = segmentation.assess(_r(), cfg)
+    assert any(f["category"] == "inbound_to_isolated" and f["to"] == "Safety (SIS)"
+               for f in rep["findings"])
+
+
+# ---------------------------------------------------------------- Phase 4: shadow auto-cleanup
+def test_shadow_cleanup_names_covering_rule():
+    rep = segmentation.assess(_r(), segmentation.sample_configs())
+    assert rep["cleanup"], "expected safe cleanup suggestions"
+    shadows = [c for c in rep["cleanup"] if c["category"] == "shadowed_rule"]
+    assert shadows, "expected at least one shadowed-rule cleanup"
+    s = shadows[0]
+    assert s["covered_by"]["name"] and s["covered_by"]["line"]      # names the covering rule
+    assert "covered by" in s["action"] and s["tier"] == 0           # tier-0 safe removal
+    # every cleanup item is a safe, non-process-touching removal
+    assert all(c["touches_process"] is False for c in rep["cleanup"])
+
+
+def test_shadow_is_same_device_only():
+    # a broad rule on device A must NOT shadow a rule on device B
+    rep = segmentation.assess(_r(), segmentation.sample_configs())
+    for f in rep["findings"]:
+        if f["category"] == "shadowed_rule":
+            files = {r["file"] for r in f["rules"]}
+            assert len(files) == 1                      # shadow + cover share one device file
+
+
+# ---------------------------------------------------------------- Phase 4: incident timeline
+def test_timeline_events_are_active_only():
+    cfg = [{"vendor": "checkpoint", "name": "cp", "text": open(_SAMP + "checkpoint.json").read()}]
+    rep = segmentation.assess(_r(), cfg)
+    tl = rep["timeline"]
+    assert tl, "expected timeline events"
+    active = {"observed_not_intended", "observed_not_permitted", "inbound_to_isolated"}
+    assert all(e["category"] in active for e in tl)
+    e = tl[0]
+    assert e["engine"] == "Segmentation Assurance" and e["id"].startswith("SEG-")
+    assert e["technique"] == "T0886" and e["severity"] in ("critical", "high", "medium", "low")
+    assert e["feeds"] == "incident-timeline"
+
+
+def test_phase4_endpoints():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    c = TestClient(app)
+    cl = c.get("/api/segmentation/cleanup").json()
+    assert "cleanup" in cl and cl["count"] == len(cl["cleanup"])
+    tl = c.get("/api/segmentation/timeline").json()
+    assert "events" in tl and tl["count"] == len(tl["events"])
+    # collect publishes the timeline onto the live stream
+    col = c.post("/api/segmentation/collect").json()
+    assert "timeline_published" in col

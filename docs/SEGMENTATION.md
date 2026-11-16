@@ -33,12 +33,14 @@ The signature output a config-only tool cannot produce: *the firewall permitted
 the exact `Enterprise → Process` path the attacker observably used, and it was
 never in the design.*
 
-## Supported inputs (Phase 1–2)
+## Supported inputs (Phase 1–4)
 
-- **Parsers:** Palo Alto (PAN-OS `set`), Cisco ASA (`access-list`), Cisco IOS
-  (`ip access-list` with wildcard masks), FortiGate (`config firewall policy`),
-  Juniper SRX (`set security policies`), and a generic JSON ruleset. Each parsed
-  rule carries `file` + `line` for traceability.
+- **Parsers (8 vendors):** Palo Alto (PAN-OS `set`), Cisco ASA (`access-list`),
+  Cisco IOS (`ip access-list` with wildcard masks), FortiGate
+  (`config firewall policy`), Juniper SRX (`set security policies`),
+  **Check Point** (R80+ Management-API JSON export — address objects + rulebase),
+  **Cisco Firepower / FTD** (`show access-control-config`), and a generic JSON
+  ruleset. Each parsed rule carries `file` + `line` for traceability.
 - **Path analysis:** for any `src → dst` (IP, asset or zone), trace the permitted
   path back to the exact rule(s), file and line — inside the three-plane model,
   so the result also states whether the path is *approved* and *in use*.
@@ -46,7 +48,7 @@ never in the design.*
   by default (stage files into a drop directory, or plug a per-device SSH/API
   fetcher). Collection re-assesses automatically.
 - **Rule hygiene:** shadowed / redundant rules (fully covered by an earlier
-  broader allow) are flagged.
+  broader allow **on the same device**) are flagged.
 
 ## Phase 3 — active and continuous (NERVE's edge)
 
@@ -61,6 +63,21 @@ A config-only validator produces a report. NERVE closes the loop:
   collection/assessment: a *new permitted path*, a *new violation*, or a
   *resolved* one is surfaced continuously — not once a year in an audit.
 
+## Phase 4 — hygiene & the live SOC (completes the epic)
+
+- **Shadowed-rule auto-cleanup.** Rule-hygiene findings become safe, tier-0
+  removal suggestions. A shadow suggestion **names the exact covering rule**
+  (file:line) so a network owner can see *why* the rule is redundant and retire
+  it in one change. These are the only fixes NERVE marks fully autonomous —
+  anything that could affect a live path stays human-gated. `GET .../cleanup`.
+- **Live incident timeline.** Active violations (observed-not-intended, drift,
+  isolated-zone exposure) are emitted as ATT&CK-for-ICS events (`T0886`,
+  Lateral Movement) and **published onto the same live event stream** as every
+  other NERVE detection — carrying their evidence and permitting rule with them,
+  so an analyst opens one and sees the full three-plane context in the incident
+  flow, not a separate report. `GET .../timeline`; published at startup and on
+  each collection.
+
 ## Interfaces
 
 - `GET  /api/segmentation/policy` — zones, intended conduits, isolated zones, vendors
@@ -68,12 +85,15 @@ A config-only validator produces a report. NERVE closes the loop:
 - `GET  /api/segmentation/path?src=&dst=` — rule→file→line path analysis
 - `GET  /api/segmentation/collector` — scheduled-collection status
 - `GET  /api/segmentation/remediations` — OT-safe tiered fixes for current findings
+- `GET  /api/segmentation/cleanup` — safe tier-0 rule-hygiene removals (shadowed/dead)
+- `GET  /api/segmentation/timeline` — active violations as incident-timeline events
 - `GET  /api/segmentation/drift` — posture drift since baseline
 - `POST /api/segmentation/assess` — assess uploaded configs (analyst)
-- `POST /api/segmentation/collect` — force a collection cycle (admin)
+- `POST /api/segmentation/collect` — force a collection cycle + refresh timeline (admin)
 - `POST /api/segmentation/baseline` — set the drift baseline (analyst)
 - CLI: `nervectl segmentation`
-- Console: **Segmentation assurance** view
+- Console: **Segmentation assurance** view (findings, reconciliation matrix,
+  recommended fixes, safe auto-cleanup, live incident timeline, path trace)
 
 ## Configuration
 
@@ -83,8 +103,10 @@ weights. It loads like any other NERVE config (schema-validated, hot-reloaded).
 
 ## Honest limitations
 
-- Phase 1–2 parses Palo Alto, Cisco ASA, FortiGate, Juniper SRX and generic;
-  broader vendor coverage and shadowed/duplicate-rule detection are follow-ups.
+- Eight vendor parsers ship (Palo Alto, Cisco ASA, Cisco IOS, FortiGate,
+  Juniper SRX, Check Point, Cisco Firepower, generic); further vendors are
+  additive. Check Point is parsed from its Management-API JSON export (the
+  realistic integration path), not CLI text.
 - The **Observed** plane depends on sensor/traffic coverage; an un-sensored
   segment degrades to a two-plane assessment (still richer than config-only).
 - Output is **evidence**, not a certified attestation.

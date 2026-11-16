@@ -139,6 +139,13 @@ def cmd_segmentation(_):
     for f in rep["findings"][:8]:
         arrow = f"{f['from']} -> {f['to']}" if f.get("from") else "(rule)"
         print(f"  [{f['severity']:<8}] {f['category']:<22} {arrow}: {f['detail']}")
+    if rep.get("cleanup"):
+        print(f"  safe auto-cleanup ({len(rep['cleanup'])}): shadowed/dead rules, each with file:line")
+        for c in rep["cleanup"][:3]:
+            print(f"    - {c['action']}")
+    if rep.get("timeline"):
+        print(f"  live incident timeline: {len(rep['timeline'])} active violation(s) streamed to the SOC")
+    print(f"  parsers: {', '.join(segmentation.SUPPORTED)}")
 
 
 def cmd_intel(_):

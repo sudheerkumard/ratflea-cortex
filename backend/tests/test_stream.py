@@ -41,6 +41,7 @@ def test_sse_hub_publishes_to_subscriber():
 
     async def go():
         ingest.HUB.attach_loop(asyncio.get_running_loop())
+        ingest.HUB.recent.clear()                  # isolate: ignore any replay buffered by other tests
         gen = ingest.HUB.sse()
         await gen.__anext__()                      # 'retry:' preamble (registers subscriber)
         ingest.HUB.publish({"type": "event", "summary": "unit-probe"})

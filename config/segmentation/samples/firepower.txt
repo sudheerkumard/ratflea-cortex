@@ -1,0 +1,29 @@
+===============[ Cisco Firepower Threat Defense — show access-control-config ]===============
+Policy: OT-Perimeter-ACP
+  Default Action: Block
+
+-----------[ Rule: Control-to-Process-modbus ]-----------
+  Action: Allow
+  Source Networks: 10.40.2.0/24
+  Destination Networks: 10.50.1.0/24
+  Destination Ports: TCP/502
+  Applications: Modbus
+
+-----------[ Rule: DMZ-to-Control-opcua ]-----------
+  Action: Allow
+  Source Networks: 10.30.0.0/16
+  Destination Networks: 10.40.2.0/24
+  Destination Ports: TCP/4840
+
+-----------[ Rule: Enterprise-to-Process-DIRECT ]-----------
+  Action: Allow
+  Source Networks: 10.20.0.0/16
+  Destination Networks: 10.50.1.0/24
+  Destination Ports: TCP/502
+  Applications: Modbus
+
+-----------[ Rule: Block-Process-to-Enterprise ]-----------
+  Action: Block
+  Source Networks: 10.50.1.0/24
+  Destination Networks: 10.20.0.0/16
+  Destination Ports: any

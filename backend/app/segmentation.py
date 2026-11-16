@@ -28,6 +28,7 @@ or *in use*. NERVE can, because it already owns the observed plane.
 from __future__ import annotations
 
 import ipaddress
+import json
 import re
 from datetime import datetime, timezone
 
@@ -265,13 +266,127 @@ def parse_cisco_ios(text: str, fname: str = "cisco-ios") -> list:
     return rules
 
 
+def parse_checkpoint(payload, fname: str = "checkpoint") -> list:
+    """Check Point (R80+) Management-API export: a JSON document with named
+    address `objects` and an ordered `rulebase`. This is the realistic
+    integration path — Check Point policy is not CLI text, it is pulled from the
+    management server as structured objects. Accepts a JSON string or a parsed
+    dict/list so it round-trips through the generic ingestion path too."""
+    if isinstance(payload, str):
+        try:
+            payload = json.loads(payload)
+        except (ValueError, TypeError):
+            return []
+    objs = {}
+    for o in (payload.get("objects", []) if isinstance(payload, dict) else []):
+        name = o.get("name")
+        sub = o.get("subnet4") or o.get("subnet") or o.get("ipv4-address")
+        ml, mask = o.get("mask-length4"), o.get("subnet-mask")
+        if not (name and sub):
+            continue
+        if ml is not None:
+            objs[name] = f"{sub}/{ml}"
+        elif mask:
+            objs[name] = _mask_to_cidr(sub, mask) or sub
+        else:
+            objs[name] = f"{sub}/32"
+
+    def to_cidr(v):
+        if v is None or str(v).lower() in ("any", "all", "*"):
+            return "any"
+        return objs.get(v, v)                 # object name -> CIDR, else assume literal
+
+    rb = payload.get("rulebase", payload.get("rules", [])) if isinstance(payload, dict) else payload
+    rules = []
+    for idx, r in enumerate(rb or []):
+        if not isinstance(r, dict):
+            continue
+        act = str(r.get("action", "Accept")).lower()
+        action = "allow" if act in ("accept", "allow", "permit", "apply layer") else "deny"
+        svc = r.get("service", r.get("services", ["Any"]))
+        svc = ",".join(map(str, svc)) if isinstance(svc, list) else str(svc)
+        srcs = r.get("source", r.get("sources", ["Any"]))
+        dsts = r.get("destination", r.get("destinations", ["Any"]))
+        srcs = srcs if isinstance(srcs, list) else [srcs]
+        dsts = dsts if isinstance(dsts, list) else [dsts]
+        for sa in srcs:
+            for da in dsts:
+                rules.append({"name": r.get("name", f"rule-{idx+1}"), "action": action,
+                              "src": to_cidr(sa), "dst": to_cidr(da),
+                              "service": "any" if svc.lower() in ("any", "") else svc,
+                              "vendor": "checkpoint", "file": fname,
+                              "line": r.get("line", idx + 1), "raw": f"cp rule {r.get('name','')}"})
+    return rules
+
+
+def _first_cidr(s: str) -> str:
+    s = (s or "").strip()
+    m = re.search(r'(\d+\.\d+\.\d+\.\d+/\d+)', s)             # CIDR
+    if m:
+        return m.group(1)
+    m = re.search(r'(\d+\.\d+\.\d+\.\d+)\s+(\d+\.\d+\.\d+\.\d+)', s)   # ip mask
+    if m:
+        return _mask_to_cidr(m.group(1), m.group(2)) or "any"
+    m = re.search(r'(\d+\.\d+\.\d+\.\d+)', s)                 # bare host
+    if m:
+        return f"{m.group(1)}/32"
+    if s.lower() in ("any", "any-ipv4", "", "none"):
+        return "any"
+    return s                                                 # object name fallthrough
+
+
+def parse_firepower(text: str, fname: str = "firepower") -> list:
+    """Cisco Firepower / FTD `show access-control-config`: access rules printed as
+    blocks headed by `Rule: NAME`, with `Action:`, `Source Networks:` and
+    `Destination Networks:` lines. Block / Allow / Trust map to allow|deny."""
+    rules, cur = [], None
+
+    def flush():
+        if cur and cur.get("name"):
+            act = cur.get("action", "allow").lower()
+            rules.append({"name": cur["name"],
+                          "action": "allow" if act in ("allow", "trust", "permit", "fastpath") else "deny",
+                          "src": cur.get("src", "any"), "dst": cur.get("dst", "any"),
+                          "service": cur.get("svc", "any"), "vendor": "firepower",
+                          "file": fname, "line": cur.get("line", 0), "raw": f"rule {cur['name']}"})
+
+    for i, ln in enumerate(text.splitlines()):
+        s = ln.strip()
+        m = re.search(r'\bRule:\s*(.+?)\s*\]?[-=\s]*$', s)
+        if m and not s.lower().startswith(("total", "number")):
+            flush()
+            cur = {"name": m.group(1).strip().strip("[]=- "), "line": i + 1}
+            continue
+        if cur is None:
+            continue
+        am = re.match(r'Action\s*:\s*(\w+)', s, re.I)
+        if am:
+            cur["action"] = am.group(1)
+        sm = re.match(r'Source Networks\s*:\s*(.+)', s, re.I)
+        if sm:
+            cur["src"] = _first_cidr(sm.group(1))
+        dm = re.match(r'Destination Networks\s*:\s*(.+)', s, re.I)
+        if dm:
+            cur["dst"] = _first_cidr(dm.group(1))
+        vm = re.match(r'(?:Destination Ports|Service|Applications?)\s*:\s*(.+)', s, re.I)
+        if vm and cur.get("svc", "any") == "any":
+            v = vm.group(1).strip()
+            if v and v.lower() not in ("any", "any/any"):
+                cur["svc"] = v
+    flush()
+    return rules
+
+
 _PARSERS = {"paloalto": parse_paloalto, "pan-os": parse_paloalto,
             "cisco-asa": parse_cisco_asa, "asa": parse_cisco_asa, "cisco": parse_cisco_asa,
             "cisco-ios": parse_cisco_ios, "ios": parse_cisco_ios,
             "fortinet": parse_fortinet, "fortigate": parse_fortinet,
             "juniper": parse_juniper, "srx": parse_juniper, "junos": parse_juniper,
+            "checkpoint": parse_checkpoint, "check-point": parse_checkpoint, "gaia": parse_checkpoint,
+            "firepower": parse_firepower, "ftd": parse_firepower, "fmc": parse_firepower,
             "generic": parse_generic}
-SUPPORTED = ["paloalto", "cisco-asa", "cisco-ios", "fortinet", "juniper", "generic"]
+SUPPORTED = ["paloalto", "cisco-asa", "cisco-ios", "fortinet", "juniper",
+             "checkpoint", "firepower", "generic"]
 
 
 def parse(vendor: str, payload, fname: str = "") -> list:
@@ -381,15 +496,37 @@ def remediate(report: dict) -> list:
     out = []
     for f in report.get("findings", []):
         tmpl, tier = _REMEDY.get(f["category"], ("Review and remediate", 1))
-        rule = (f.get("rules") or [{}])[0]
-        out.append({"category": f["category"], "severity": f["severity"],
-                    "from": f.get("from"), "to": f.get("to"),
-                    "action": tmpl.format(a=f.get("from") or "", b=f.get("to") or ""),
-                    "tier": tier, "approval": _APPROVAL.get(tier, "Review"),
-                    "auto": tier <= max_auto, "touches_process": False,
-                    "rule": rule.get("name"), "file": rule.get("file"), "line": rule.get("line"),
-                    "note": "Boundary action at the IT/OT conduit — no controller write; honours the controller-write ban."})
+        rules = f.get("rules") or [{}]
+        rule = rules[0]
+        action = tmpl.format(a=f.get("from") or "", b=f.get("to") or "")
+        item = {"category": f["category"], "severity": f["severity"],
+                "from": f.get("from"), "to": f.get("to"),
+                "action": action, "tier": tier, "approval": _APPROVAL.get(tier, "Review"),
+                "auto": tier <= max_auto, "touches_process": False,
+                "rule": rule.get("name"), "file": rule.get("file"), "line": rule.get("line"),
+                "note": "Boundary action at the IT/OT conduit — no controller write; honours the controller-write ban."}
+        # Shadowed-rule auto-cleanup: name the exact covering rule, make it a
+        # one-click safe removal (no traffic depends on a fully-shadowed rule).
+        if f["category"] == "shadowed_rule" and len(rules) >= 2 and rules[1].get("name"):
+            cov = rules[1]
+            item["action"] = (f"Remove shadowed rule '{rule.get('name')}' "
+                              f"({rule.get('file')}:{rule.get('line')}) — fully covered by "
+                              f"'{cov.get('name')}' ({cov.get('file')}:{cov.get('line')}); "
+                              f"no traffic depends on it")
+            item["covered_by"] = {"name": cov.get("name"), "file": cov.get("file"), "line": cov.get("line")}
+            item["cleanup"] = True
+        elif f["category"] == "permitted_unused":
+            item["cleanup"] = True        # dead rule — safe to retire
+        out.append(item)
     return out
+
+
+def cleanup_suggestions(report: dict) -> list:
+    """The subset of remediations that are safe, tier-0 config *removals*
+    (shadowed/redundant and dead rules) — auto-cleanup a network owner can
+    apply as a single hygiene change. Each names the rule and (for shadows)
+    the covering rule, with file:line traceability."""
+    return [r for r in report.get("remediations", []) if r.get("cleanup")]
 
 
 # --------------------------------------------------------------------------- drift
@@ -491,12 +628,16 @@ def assess(result: dict, configs: list) -> dict:
         findings.append(_fin("broad_rule", sev, None, None,
                              f"overly broad rule '{r['name']}' ({r['src']} → {r['dst']} / {r['service']})", [r]))
 
-    # rule hygiene: a rule whose zones are fully covered by an earlier broader allow
+    # rule hygiene: a rule shadowed by an EARLIER broader allow ON THE SAME DEVICE
+    # (shadowing is an ordered, per-policy property — a rule on another box can't
+    # shadow this one).
     for idx, r in enumerate(allow):
         rs, rd = zones_for(r["src"], subnets), zones_for(r["dst"], subnets)
         if not rs or not rd:
             continue
         for pr in allow[:idx]:
+            if pr["file"] != r["file"]:
+                continue
             ps, pd = zones_for(pr["src"], subnets), zones_for(pr["dst"], subnets)
             svc_cov = pr["service"] in ("any", None, "", "ip") or pr["service"] == r["service"]
             if rs <= ps and rd <= pd and svc_cov and pr is not r:
@@ -527,7 +668,46 @@ def assess(result: dict, configs: list) -> dict:
         "matrix": _matrix(subnets, intended, permitted, observed, pol),
     }
     rep["remediations"] = remediate(rep)       # OT-safe, tiered fixes (loop closer)
+    rep["cleanup"] = cleanup_suggestions(rep)   # safe one-click rule-hygiene removals
+    rep["timeline"] = timeline_events(rep)      # active violations as incident-timeline events
     return rep
+
+
+# --------------------------------------------------------------------------- incident timeline
+_TL_TITLE = {
+    "observed_not_intended": "Segmentation breach — traffic {a} → {b} crossed a boundary the design forbids",
+    "observed_not_permitted": "Segmentation drift — unexplained traffic {a} → {b} (no permitting rule)",
+    "inbound_to_isolated": "Isolated-zone exposure — {b} accepts an inbound conduit from {a}",
+}
+# only *active* categories reach the live incident timeline — the ones a SOC
+# must triage now, not latent config-hygiene items.
+_TL_ACTIVE = ("observed_not_intended", "observed_not_permitted", "inbound_to_isolated")
+_SEV = {"Critical": "critical", "High": "high", "Medium": "medium", "Low": "low"}
+
+
+def timeline_events(report: dict) -> list:
+    """Turn active segmentation violations into incident-timeline event dicts so
+    segmentation findings flow into the same live SOC timeline as every other
+    NERVE detection — not a separate silo. Shape matches the console alert/event
+    schema (id, at, engine, severity, technique, summary)."""
+    now = datetime.now(timezone.utc).isoformat()
+    evs = []
+    for f in report.get("findings", []):
+        if f["category"] not in _TL_ACTIVE:
+            continue
+        a, b = f.get("from") or "?", f.get("to") or "?"
+        title = _TL_TITLE[f["category"]].format(a=a, b=b)
+        evs.append({
+            "id": f"SEG-{abs(hash((a, b, f['category']))) % 100000:05d}",
+            "at": now, "ts": now, "engine": "Segmentation Assurance", "source": "SEG",
+            "severity": _SEV.get(f["severity"], "medium"),
+            "from": a, "to": b, "zone_from": a, "zone_to": b,
+            "title": title, "summary": title, "detail": f.get("detail", ""),
+            "category": f["category"], "technique": "T0886", "tactic": "Lateral Movement",
+            "kill_chain": "Pivot / lateral movement", "standards": f.get("standards", []),
+            "evidence": f.get("evidence"), "rules": f.get("rules"), "feeds": "incident-timeline",
+        })
+    return evs
 
 
 def _matrix(subnets, intended, permitted, observed, pol):
@@ -685,7 +865,8 @@ def sample_configs() -> list:
     if d:
         for vendor, fn in (("paloalto", "paloalto.conf"), ("cisco-asa", "cisco-asa.conf"),
                            ("cisco-ios", "cisco-ios.conf"), ("fortinet", "fortinet.conf"),
-                           ("juniper", "juniper.conf")):
+                           ("juniper", "juniper.conf"), ("checkpoint", "checkpoint.json"),
+                           ("firepower", "firepower.txt")):
             p = os.path.join(d, fn)
             if os.path.exists(p):
                 out.append({"vendor": vendor, "name": fn, "text": open(p, encoding="utf-8").read()})

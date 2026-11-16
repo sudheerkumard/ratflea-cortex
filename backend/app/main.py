@@ -210,6 +210,7 @@ async def _start_streaming():
         seg_int = float(os.environ.get("NERVE_SEG_COLLECT_SEC",
                         (data.SEGMENTATION.get("collection", {}) or {}).get("interval_sec", 3600)))
         segmentation.start_collection(seg_int)
+        _publish_segmentation_timeline()      # push current violations onto the live timeline
     except Exception:
         pass
     cfg = dict(nerve_config.INGESTION or {})
@@ -463,9 +464,11 @@ def segmentation_collector():
 
 
 @app.post("/api/segmentation/collect", dependencies=[Depends(security.require_role("admin"))])
-def segmentation_collect():
-    """Force one config-collection cycle."""
-    return segmentation.collect_once()
+def segmentation_collect_and_publish():
+    """Force one config-collection cycle and refresh the live incident timeline."""
+    out = segmentation.collect_once()
+    out["timeline_published"] = _publish_segmentation_timeline()
+    return out
 
 
 @app.get("/api/segmentation/remediations")
@@ -474,6 +477,40 @@ def segmentation_remediations():
     IT/OT conduit, never a controller write (honours the safety invariants)."""
     rep = segmentation.assess(STATE["result"], segmentation.current_configs())
     return {"score": rep["score"], "grade": rep["grade"], "remediations": rep["remediations"]}
+
+
+def _publish_segmentation_timeline():
+    """Publish active segmentation violations onto the live event stream so they land
+    on the incident timeline alongside engine detections. Thread-safe, best-effort."""
+    try:
+        rep = segmentation.assess(STATE.get("result") or {}, segmentation.current_configs())
+    except Exception:
+        return 0
+    n = 0
+    for ev in rep.get("timeline", []):
+        ingest.HUB.publish({"type": "segmentation", "kind": "violation", **ev})
+        n += 1
+    if n:
+        STORE.append_audit("segmentation", "timeline.publish", f"{n} violation(s) to live timeline")
+    return n
+
+
+@app.get("/api/segmentation/cleanup")
+def segmentation_cleanup():
+    """Safe, tier-0 rule-hygiene removals (shadowed/redundant and dead rules). Each
+    names the rule — and, for a shadow, the exact covering rule — with file:line."""
+    rep = segmentation.assess(STATE["result"], segmentation.current_configs())
+    return {"score": rep["score"], "grade": rep["grade"], "count": len(rep["cleanup"]),
+            "cleanup": rep["cleanup"]}
+
+
+@app.get("/api/segmentation/timeline")
+def segmentation_timeline():
+    """Active segmentation violations as incident-timeline events — the same live SOC
+    timeline every NERVE detection flows into (not a separate silo)."""
+    rep = segmentation.assess(STATE["result"], segmentation.current_configs())
+    return {"score": rep["score"], "grade": rep["grade"], "count": len(rep["timeline"]),
+            "events": rep["timeline"]}
 
 
 @app.get("/api/segmentation/drift")

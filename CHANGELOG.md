@@ -2,6 +2,28 @@
 
 All notable changes to this product. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
 
+## [1.3.1] — 2026-11-16
+### Added — Segmentation Assurance Phase 4 (completes the epic)
+- **Two more config parsers:** **Check Point** (R80+ Management-API JSON export —
+  address objects + ordered rulebase) and **Cisco Firepower / FTD**
+  (`show access-control-config` text). Eight vendor parsers now:
+  Palo Alto · Cisco ASA · Cisco IOS · FortiGate · Juniper SRX · Check Point ·
+  Cisco Firepower · generic JSON.
+- **Shadowed-rule auto-cleanup:** rule-hygiene findings become safe, tier-0
+  removal suggestions that **name the exact covering rule** (file:line) for a
+  shadow, or flag a dead rule — the only fixes NERVE marks fully autonomous.
+  Shadow detection is now correctly scoped to a single device's ordered policy.
+  `GET /api/segmentation/cleanup`.
+- **Live incident-timeline wiring:** active violations (observed-not-intended,
+  drift, isolated-zone exposure) are emitted as ATT&CK-for-ICS timeline events
+  (`T0886`) and **published onto the same live SSE event stream** as every other
+  NERVE detection — carrying evidence and the permitting rule with them.
+  `GET /api/segmentation/timeline`; published at startup and on each collection.
+- Console **Segmentation assurance** view gains an *On the live incident timeline*
+  panel and a *Safe auto-cleanup* panel; `nervectl segmentation` prints both.
+- Tests: `test_segmentation.py` now 28 (9 new for Phase 4). Full suite 103 passed.
+- Version → 1.3.1.
+
 ## [1.3.0] — 2026-11-16
 ### Added — Segmentation Assurance (NERVE's own concept, not config-only)
 - **Three-plane reconciliation** (`backend/app/segmentation.py`,
