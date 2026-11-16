@@ -13,6 +13,11 @@ Usage:
   nervectl add-rule FILE.json     Add/replace a rule from a JSON file (validated)
   nervectl add-plugin FILE.json   Add/replace a connector plugin (validated)
   nervectl reload                 Reload config from disk
+  nervectl check                  Connectivity / readiness preflight
+  nervectl onboard                Run guided pilot onboarding and print the report
+  nervectl intel                  Show threat-intel coverage and indicator/actor counts
+  nervectl export-compliance [--framework F] [--fmt md|csv|html|json] [-o FILE]
+                                  Export a mapped compliance evidence bundle
 """
 import argparse
 import json
@@ -91,6 +96,66 @@ def cmd_reload(_):
     print(f"reloaded - {len(data.RULES)} rules, {len(nerve_config.CONNECTORS)} connectors")
 
 
+def cmd_check(_):
+    from app import store, security, engine
+    st = store.make_store()
+    info = st.info()
+    print("NERVE Cortex preflight")
+    print(f"  rules loaded   : {len(data.RULES)}")
+    print(f"  store backend  : {info.get('backend')} (ready={info.get('ready')})")
+    print(f"  auth enabled   : {security.auth_enabled()}")
+    r = engine.analyse(data.SAMPLE_LOGS)
+    print(f"  self-test      : {len(r['alerts'])} detections on sample telemetry")
+    ok = len(data.RULES) > 0 and info.get("ready", False) and len(r["alerts"]) > 0
+    print("  result         :", "READY" if ok else "CHECK WARNINGS ABOVE")
+    sys.exit(0 if ok else 1)
+
+
+def cmd_onboard(_):
+    from app import store, engine, onboarding
+    st = store.make_store()
+    r = engine.analyse(data.SAMPLE_LOGS)
+    if not onboarding.sensors():
+        onboarding.register("NERVE-PS-DEMO", "nerve-ps", "Control", "passive")
+    rep = onboarding.run(st, r, None)
+    print(f"Onboarding — {rep['overall'].upper()} ({rep['readiness_pct']}% ready)")
+    for s in rep["steps"]:
+        mark = {"ok": "[ok]  ", "warn": "[warn]", "fail": "[fail]"}[s["status"]]
+        print(f"  {mark} {s['step']}")
+    cov = rep["steps"][-1]["detail"]["coverage"]["attack_ics"]
+    print(f"  baseline ATT&CK-ICS coverage: {cov['pct']}% ({cov['covered']}/{cov['total']})")
+
+
+def cmd_intel(_):
+    from app import intel
+    cov = intel.coverage()
+    print("NERVE Cortex threat intel")
+    print(f"  indicators     : {len(intel.indicators())}")
+    print(f"  tracked actors : {len(intel.actors())}")
+    print(f"  feeds          : {len(intel.feeds())}")
+    a = cov["attack_ics"]
+    print(f"  ATT&CK ICS     : {a['pct']}% ({a['covered']}/{a['total']})")
+    ti = cov["threat_informed"]
+    print(f"  threat-informed: {ti['pct']}% for sector '{ti['sector']}' "
+          f"({ti['techniques_covered']}/{ti['techniques_total']})")
+
+
+def cmd_export_compliance(args):
+    from app import store, engine, compliance_export
+    st = store.make_store()
+    r = engine.analyse(data.SAMPLE_LOGS)
+    bundle = compliance_export.build(r, st, args.framework)
+    body, _media = compliance_export.render(bundle, args.fmt)
+    text = body if isinstance(body, str) else json.dumps(body, indent=2, default=str)
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"wrote {args.out} ({bundle['framework']}, {args.fmt}, "
+              f"sha256={bundle['evidence_manifest']['sha256'][:12]}…)")
+    else:
+        print(text)
+
+
 def main():
     ap = argparse.ArgumentParser(prog="nervectl", description="NERVE Cortex engine control")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -100,6 +165,14 @@ def main():
     pa = sub.add_parser("add-rule"); pa.add_argument("file"); pa.set_defaults(fn=cmd_add_rule)
     pp = sub.add_parser("add-plugin"); pp.add_argument("file"); pp.set_defaults(fn=cmd_add_plugin)
     sub.add_parser("reload").set_defaults(fn=cmd_reload)
+    sub.add_parser("check").set_defaults(fn=cmd_check)
+    sub.add_parser("onboard").set_defaults(fn=cmd_onboard)
+    sub.add_parser("intel").set_defaults(fn=cmd_intel)
+    pe = sub.add_parser("export-compliance")
+    pe.add_argument("--framework", default=None)
+    pe.add_argument("--fmt", default="md", choices=["md", "markdown", "csv", "html", "json"])
+    pe.add_argument("-o", "--out", default=None)
+    pe.set_defaults(fn=cmd_export_compliance)
     args = ap.parse_args()
     args.fn(args)
 

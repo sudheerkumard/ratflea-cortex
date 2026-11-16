@@ -20,7 +20,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from typing import Any
-from . import data, engine, reports, agent, nerve_config, security, store, ingest, adapters, intel, hunt
+from . import (data, engine, reports, agent, nerve_config, security, store, ingest,
+               adapters, intel, hunt, onboarding, compliance_export)
 
 app = FastAPI(
     title=f"{nerve_config.PRODUCT.get('name', 'NERVE Cortex')} API",
@@ -343,6 +344,48 @@ def search(q: str):
 def compliance():
     return {"frameworks": data.COMPLIANCE, "controls": data.CONTROLS,
             "gaps": [c for c in data.CONTROLS if c["status"] != "Met"]}
+
+
+@app.get("/api/compliance/export")
+def compliance_export_endpoint(framework: str = "", fmt: str = "json"):
+    """Export a mapped, hashed compliance evidence bundle (json|csv|html|md)."""
+    bundle = compliance_export.build(STATE["result"], STORE, framework or None)
+    body, media = compliance_export.render(bundle, fmt)
+    STORE.append_audit("api", "compliance.export", f"{framework or 'ALL'}:{fmt}")
+    if media == "application/json":
+        return body
+    return PlainTextResponse(body if isinstance(body, str) else str(body), media_type=media)
+
+
+# ----------------------------------------------------------------- onboarding
+class RegisterSensorBody(BaseModel):
+    name: str
+    type: str = "nerve-ps"
+    zone: str = ""
+    feed: str = "passive"
+    tags: list = []
+
+
+@app.get("/api/onboarding/plan")
+def onboarding_plan():
+    return {"plan": onboarding.plan(), "sensors": onboarding.sensors()}
+
+
+@app.get("/api/onboarding/status")
+def onboarding_status():
+    return onboarding.run(STORE, STATE["result"], _ingest_line)
+
+
+@app.get("/api/onboarding/report")
+def onboarding_report():
+    return onboarding.run(STORE, STATE["result"], _ingest_line)
+
+
+@app.post("/api/onboarding/register", dependencies=[Depends(security.require_role("responder"))])
+def onboarding_register(body: RegisterSensorBody):
+    item = onboarding.register(body.name, body.type, body.zone, body.feed, body.tags)
+    STORE.append_audit("api", "onboarding.register", body.name)
+    return item
 
 
 # ----------------------------------------------------------------- reports
