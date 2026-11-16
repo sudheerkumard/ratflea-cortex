@@ -1,6 +1,6 @@
 # NERVE Cortex™ — Proprietary Configuration
 
-> © 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL.
+> Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. CONFIDENTIAL.
 
 This directory is the **single source of truth** for the NERVE engine. The backend
 loads it at startup; the console renders branding, feature flags and the plugin

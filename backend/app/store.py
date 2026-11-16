@@ -1,4 +1,4 @@
-"""NERVE Cortex(TM) - PROPRIETARY. (c) 2026 Sudheer Kumar. All rights reserved.
+"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
 
 Persistence layer — the production data tier.
 

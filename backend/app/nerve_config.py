@@ -1,4 +1,4 @@
-"""NERVE Cortex(TM) - PROPRIETARY. (c) 2026 Sudheer Kumar. All rights reserved.
+"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
 
 Config loader = the single source of truth for the NERVE engine.
 
@@ -20,7 +20,7 @@ _LOCK = threading.RLock()
 HEADER = (
     "# ==============================================================================\n"
     "#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION\n"
-    "#  (c) 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL.\n"
+    "#  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. CONFIDENTIAL.\n"
     "#  Managed section - edited by nervectl / /api/engine/update. Re-validate after\n"
     "#  hand edits with: nervectl validate\n"
     "# ==============================================================================\n\n"

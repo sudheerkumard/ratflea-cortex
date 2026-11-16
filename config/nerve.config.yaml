@@ -1,6 +1,6 @@
 # ==============================================================================
 #  NERVE Cortex(TM) - PROPRIETARY PLATFORM CONFIGURATION  (root)
-#  (c) 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL.
+#  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. CONFIDENTIAL.
 #
 #  This is the master config for the NERVE Cortex platform. It is the single
 #  source of truth: the backend engine loads it at boot and the console renders
@@ -20,8 +20,8 @@ product:
   vendor: Sudheer Kumar
   proprietary: true
   license: proprietary
-  patent_status: patent-pending
-  version: 1.1.0
+  patent_status: patent application in preparation
+  version: 1.2.0
   tagline: One platform for OT, IIoT and IoT - detection, exposure and response
 
 branding:
@@ -112,6 +112,9 @@ security:
       admin:     [read, ask, hunt, ingest, scenario, engine_update, engine_reload]
   cors:
     allow_origins: []              # e.g. ["https://soc.customer.example"] - empty = none when auth on
+  rate_limit:
+    enabled: false                 # set true in prod (or NERVE_RATE_LIMIT_PER_MIN=N)
+    per_min: 600                   # max API requests per client IP per minute (in-app backstop)
   data:
     deployment_model: self-hosted  # self-hosted | air-gapped | customer-cloud | hybrid
     residency: customer-controlled # all data stays in the customer's environment/region

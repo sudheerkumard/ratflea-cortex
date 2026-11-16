@@ -1,4 +1,4 @@
-"""NERVE Cortex(TM) - PROPRIETARY. (c) 2026 Sudheer Kumar. All rights reserved.
+"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
 
 Production security layer: API-key / bearer authentication, role-based access
 control (RBAC), configurable CORS, security headers and request IDs.
@@ -23,18 +23,49 @@ SSO); this layer is the in-app backstop and the source of role for RBAC.
 from __future__ import annotations
 import logging
 import os
+import time
 import uuid
+from collections import defaultdict
 
 from fastapi import Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from . import nerve_config
+from . import ops
 
 log = logging.getLogger("nerve.security")
 
+# fixed-window per-client rate limiter (in-process; front with a gateway at scale)
+_RL_HITS: dict = defaultdict(list)
+
+
+def rate_limit_per_min() -> int:
+    env = os.environ.get("NERVE_RATE_LIMIT_PER_MIN")
+    if env is not None:
+        try:
+            return int(env)
+        except ValueError:
+            return 0
+    rl = (_cfg().get("rate_limit", {}) or {})
+    return int(rl.get("per_min", 0)) if rl.get("enabled") else 0
+
+
+def _rate_ok(client: str) -> bool:
+    limit = rate_limit_per_min()
+    if limit <= 0:
+        return True
+    now = time.time()
+    window = _RL_HITS[client]
+    window[:] = [t for t in window if now - t < 60]
+    if len(window) >= limit:
+        return False
+    window.append(now)
+    return True
+
 ROLE_RANK = {"viewer": 1, "analyst": 2, "responder": 3, "admin": 4}
 # endpoints reachable without a key even when auth is on (branding + liveness + docs)
-_OPEN = {"/api/health", "/api/ready", "/api/docs", "/api/openapi.json", "/api/redoc", "/api/config"}
+_OPEN = {"/api/health", "/api/ready", "/api/version", "/metrics",
+         "/api/docs", "/api/openapi.json", "/api/redoc", "/api/config"}
 
 
 def _cfg() -> dict:
@@ -127,15 +158,25 @@ def install(app) -> None:
     async def _mw(request: Request, call_next):  # noqa: ANN001
         rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
         path = request.url.path
+        # rate limiting (per client IP) on API paths
+        if path.startswith("/api") and not _is_open(path):
+            client = (request.client.host if request.client else "unknown")
+            if not _rate_ok(client):
+                ops.record_request(429)
+                return JSONResponse({"detail": "rate limit exceeded", "request_id": rid},
+                                    status_code=429, headers=_sec_headers(rid))
         if auth_enabled() and not _is_open(path):
             p = principal(request.headers.get("authorization"), request.headers.get("x-api-key"))
             if not p:
+                ops.record_request(401)
                 return JSONResponse({"detail": "missing or invalid API key", "request_id": rid},
                                     status_code=401, headers=_sec_headers(rid))
             request.state.principal = p
         resp = await call_next(request)
         for k, v in _sec_headers(rid).items():
             resp.headers.setdefault(k, v)
+        ops.record_request(resp.status_code)
         return resp
 
-    log.info("NERVE security installed (auth_enabled=%s)", auth_enabled())
+    log.info("NERVE security installed (auth_enabled=%s, rate_limit/min=%s)",
+             auth_enabled(), rate_limit_per_min())

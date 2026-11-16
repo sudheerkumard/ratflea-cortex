@@ -21,7 +21,9 @@ from pydantic import BaseModel
 
 from typing import Any
 from . import (data, engine, reports, agent, nerve_config, security, store, ingest,
-               adapters, intel, hunt, onboarding, compliance_export)
+               adapters, intel, hunt, onboarding, compliance_export, ops)
+
+ops.configure_logging()
 
 app = FastAPI(
     title=f"{nerve_config.PRODUCT.get('name', 'NERVE Cortex')} API",
@@ -136,6 +138,34 @@ def ready():
             "auth_enabled": security.auth_enabled(), "store": STORE.info()}
 
 
+@app.get("/api/version")
+def version():
+    """Build/version info for ops and support."""
+    return {"product": nerve_config.PRODUCT.get("name", "NERVE Cortex"),
+            "version": app.version, "edition": nerve_config.PRODUCT.get("edition"),
+            "production": ops.is_production(),
+            "rules": len(data.RULES), "engines": nerve_config.ENGINE.get("detection_engines", []),
+            "store": STORE.info().get("backend"), "auth_enabled": security.auth_enabled()}
+
+
+@app.get("/metrics")
+def metrics():
+    """Prometheus metrics exposition (dependency-free)."""
+    r = STATE["result"]
+    cov = intel.coverage().get("attack_ics", {})
+    snap = {
+        "rules": len(data.RULES), "events": len(r["events"]), "alerts": len(r["alerts"]),
+        "incidents": len(r["incidents"]),
+        "critical": sum(1 for i in r["incidents"] if i["sev"] == "Critical"),
+        "coverage_pct": cov.get("pct", 0),
+        "auth_enabled": security.auth_enabled(), "store_ready": STORE.info().get("ready", False),
+        "ingest_received": ingest.HUB.stats.get("received", 0),
+        "ingest_alerts": ingest.HUB.stats.get("alerts", 0),
+        "intel_cycles": intel.STATS.get("cycles", 0),
+    }
+    return PlainTextResponse(ops.prometheus(snap), media_type="text/plain; version=0.0.4")
+
+
 # ----------------------------------------------------------------- persistence tier
 @app.get("/api/store/health")
 def store_health():
@@ -182,6 +212,11 @@ async def _start_streaming():
     mode = ingest.start(cfg, _ingest_line)
     if mode != "off":
         STATE["scenario"] = "live"
+    # production-readiness preflight (warns in demo; raises only under NERVE_STRICT)
+    try:
+        ops.preflight(nerve_config, security, STORE)
+    except RuntimeError:
+        raise
 
 
 @app.on_event("shutdown")

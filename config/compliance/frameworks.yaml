@@ -1,6 +1,6 @@
 # ==============================================================================
 #  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
-#  (c) 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL.
+#  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. CONFIDENTIAL.
 #
 #  This file is part of the single source of truth for the NERVE engine.
 #  The backend loads it at startup and the console renders from it, so any

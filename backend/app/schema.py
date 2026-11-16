@@ -1,4 +1,4 @@
-"""NERVE Cortex(TM) - PROPRIETARY. (c) 2026 Sudheer Kumar. All rights reserved.
+"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
 
 Schema validation for the config single-source-of-truth. Every change that
 reaches the engine - from a person, `nervectl`, or an LLM via /api/engine/update
