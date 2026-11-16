@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NERVE Cortex — Product & Architecture Guide</title>
+<meta name="description" content="Interactive end-to-end guide to NERVE Cortex — the proprietary AI SIEM+SOAR for OT, IIoT and IoT. Click any layer of the architecture to drill in.">
+<style>
+:root{
+  --bg:#0b1016; --bg2:#0f1620; --panel:#131d28; --panel2:#182434; --line:#243448;
+  --ink:#eaf1f9; --sub:#aab9cc; --muted:#7a8ba1;
+  --sky:#38a3f0; --skyd:#1178c4; --skydd:#0b4e85;
+  --red:#ef6a60; --redbg:#2a1715; --ok:#49c784; --okbg:#122a1f; --amber:#eac04a;
+  --radius:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+:root[data-theme="light"]{
+  --bg:#f3f7fb; --bg2:#ffffff; --panel:#ffffff; --panel2:#f1f6fc; --line:#d9e4f0;
+  --ink:#0f1620; --sub:#3f4a5c; --muted:#6b7891;
+  --sky:#1178c4; --skyd:#0e5f9e; --skydd:#0b4e85; --red:#d6453b; --redbg:#fdecea;
+  --ok:#2e7d55; --okbg:#e7f3ec; --amber:#b5850c; --shadow:0 10px 30px rgba(15,40,70,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+a{color:var(--sky);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;margin:0}
+.mono{font-family:var(--mono)}
+.sm{font-size:13px}
+.muted{color:var(--muted)}
+.sub{color:var(--sub)}
+
+/* ---- top bar ---- */
+header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;max-width:1500px;margin:0 auto;padding:12px 22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px}
+.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(145deg,var(--sky),var(--skydd));
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;box-shadow:var(--shadow)}
+.ver{font-family:var(--mono);font-size:11px;color:var(--sky);border:1px solid var(--line);
+  padding:2px 8px;border-radius:20px}
+.grow{flex:1}
+#search{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;
+  padding:9px 14px;width:min(340px,40vw);font-family:var(--sans);font-size:14px;outline:none}
+#search:focus{border-color:var(--sky)}
+.iconbtn{background:var(--panel);border:1px solid var(--line);color:var(--sub);border-radius:10px;
+  padding:8px 11px;cursor:pointer;font-size:14px}
+.iconbtn:hover{color:var(--ink);border-color:var(--sky)}
+
+/* ---- layout ---- */
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;max-width:1500px;margin:0 auto;padding:26px 22px 80px}
+nav.side{position:sticky;top:74px;align-self:start;height:max-content;display:flex;flex-direction:column;gap:2px}
+nav.side a{color:var(--sub);padding:7px 12px;border-radius:9px;font-size:14px;border-left:2px solid transparent}
+nav.side a:hover{background:var(--panel);text-decoration:none;color:var(--ink)}
+nav.side a.on{color:var(--ink);background:var(--panel);border-left-color:var(--sky)}
+nav.side .grp{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:var(--muted);margin:14px 12px 4px}
+main{min-width:0}
+
+/* ---- hero ---- */
+.hero{background:radial-gradient(1100px 380px at 12% -10%,color-mix(in srgb,var(--sky) 20%,transparent),transparent),
+  linear-gradient(160deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:34px 30px;margin-bottom:10px}
+.hero h1{font-size:30px;letter-spacing:-.4px}
+.hero p{color:var(--sub);max-width:70ch;margin:12px 0 0}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:5px 12px;font-size:12.5px;color:var(--sub)}
+.chip b{color:var(--ink)}
+
+section.doc{scroll-margin-top:84px;margin-top:40px}
+section.doc > h2{font-size:22px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+section.doc > h2 .ked{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:500}
+section.doc > .lead{color:var(--sub);max-width:78ch;margin:4px 0 18px}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.card h3{font-size:15.5px;margin-bottom:6px}
+.card h3 .d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.card p{margin:0;color:var(--sub);font-size:13.5px}
+
+/* ---- interactive architecture ---- */
+.archwrap{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:12px;align-items:stretch}
+.spine{border-radius:var(--radius);padding:16px 12px;color:#fff;cursor:pointer;border:1px solid transparent;
+  transition:transform .12s,box-shadow .12s;display:flex;flex-direction:column;gap:6px}
+.spine:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.spine.cfg{background:linear-gradient(170deg,#1b2838,#0f1620)}
+.spine.sec{background:linear-gradient(170deg,var(--skyd),var(--skydd))}
+.spine h4{font-size:14px;letter-spacing:.4px}
+.spine ul{margin:4px 0 0;padding-left:15px;font-size:11.5px;color:#cfe0f2;line-height:1.5}
+.spine .tap{margin-top:auto;font-size:11px;color:#9fc4e6}
+.stack{display:flex;flex-direction:column;gap:10px}
+.layer{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px;cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s;overflow:hidden}
+.layer:hover{transform:translateX(3px);border-color:var(--sky);box-shadow:var(--shadow)}
+.layer.inv{border-color:var(--red)}
+.layer.inv:hover{border-color:var(--red)}
+.layer .lhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.layer .step{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.layer h3{font-size:16px}
+.layer.inv h3{color:var(--red)}
+.layer .lsub{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.layer .invb{margin-left:auto;font-size:10.5px;font-weight:600;color:var(--red);border:1px solid var(--red);
+  background:var(--redbg);border-radius:20px;padding:2px 9px;letter-spacing:.3px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.pill{font-size:11.5px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:3px 9px}
+.layer .note{color:var(--sub);font-size:12.5px;margin-top:9px}
+.layer .more{position:absolute;right:14px;bottom:11px;font-size:11px;color:var(--sky);opacity:.0;transition:opacity .12s}
+.layer:hover .more{opacity:1}
+.flowdot{text-align:center;color:var(--muted);font-size:13px;line-height:.4}
+.archlegend{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 16px;font-size:12.5px;color:var(--muted)}
+.archlegend span b{color:var(--red)}
+
+/* ---- drawer ---- */
+.scrim{position:fixed;inset:0;background:rgba(3,8,14,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(520px,94vw);background:var(--bg2);
+  border-left:1px solid var(--line);transform:translateX(100%);transition:transform .24s;z-index:70;
+  display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.4)}
+.drawer.open{transform:none}
+.dhead{padding:20px 22px 14px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px}
+.dhead h3{font-size:19px}
+.dhead .close{margin-left:auto;background:none;border:1px solid var(--line);color:var(--sub);border-radius:8px;
+  width:32px;height:32px;cursor:pointer;font-size:16px;flex:0 0 auto}
+.dhead .close:hover{color:var(--ink);border-color:var(--sky)}
+.dbody{padding:18px 22px 40px;overflow:auto}
+.dbody h4{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:20px 0 8px}
+.dbody h4:first-child{margin-top:0}
+.dbody p{color:var(--sub);font-size:14px;margin:0 0 10px}
+.dbody ul{margin:0;padding-left:18px;color:var(--sub);font-size:13.5px;line-height:1.6}
+.dbody code{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);
+  padding:1px 6px;border-radius:6px;color:var(--ink)}
+.invcard{background:var(--redbg);border:1px solid var(--red);border-radius:12px;padding:12px 14px;margin:14px 0}
+.invcard .t{color:var(--red);font-weight:700;font-size:12px;letter-spacing:.3px;text-transform:uppercase;margin-bottom:4px}
+.invcard p{color:var(--sub);margin:0;font-size:13.5px}
+
+/* ---- tables ---- */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px}
+td.mono{font-family:var(--mono);font-size:12px}
+.sevC{color:var(--red);font-weight:600}.sevH{color:var(--amber);font-weight:600}
+.tier{display:inline-block;min-width:22px;text-align:center;border-radius:6px;font-family:var(--mono);
+  font-size:11px;padding:1px 6px;border:1px solid var(--line)}
+.t0{color:var(--ok);border-color:var(--ok)}.t1{color:var(--sky);border-color:var(--sky)}
+.t2{color:var(--amber);border-color:var(--amber)}.t3{color:var(--red);border-color:var(--red)}
+
+/* ---- planes ---- */
+.planes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.plane{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}
+.plane .nm{font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px}
+.plane .dot{width:9px;height:9px;border-radius:50%}
+.plane p{font-size:12.5px;color:var(--sub);margin:7px 0 0}
+.recon{text-align:center;color:var(--sub);font-size:13px;margin:12px 0;padding:10px;border:1px dashed var(--line);border-radius:10px}
+.recon b{color:var(--ink)}
+
+.steps{counter-reset:s;display:grid;gap:10px}
+.steps .st{display:flex;gap:12px;align-items:flex-start}
+.steps .st .n{counter-increment:s;flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--panel2);
+  border:1px solid var(--line);display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:var(--sky)}
+.steps .st .n::before{content:counter(s)}
+.steps .st .b{font-size:13.5px;color:var(--sub)}
+.steps .st .b b{color:var(--ink)}
+
+footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-align:center;color:var(--muted);font-size:12.5px}
+.badge{display:inline-block;font-size:11px;color:var(--ok);border:1px solid var(--ok);border-radius:20px;padding:2px 9px}
+.hide{display:none!important}
+.nohit{color:var(--muted);padding:20px;text-align:center;font-size:14px}
+
+@media(max-width:1000px){
+  .wrap{grid-template-columns:1fr}
+  nav.side{position:static;flex-direction:row;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  nav.side .grp{display:none}
+  .archwrap{grid-template-columns:1fr}
+  .spine{flex-direction:row;align-items:center}
+  .spine ul{display:none}
+  .planes{grid-template-columns:1fr}
+  .g2,.g3{grid-template-columns:1fr}
+  #search{width:40vw}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><div class="logo">N</div> NERVE Cortex <span class="ver" id="verChip">v1.3.1</span></div>
+    <div class="grow"></div>
+    <input id="search" placeholder="Search the guide…  (press /)" autocomplete="off">
+    <button class="iconbtn" id="theme" title="Toggle theme">◐</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="side" id="toc">
+    <div class="grp">Start</div>
+    <a href="#overview" class="on">Overview</a>
+    <a href="#architecture">End-to-end architecture</a>
+    <div class="grp">The platform</div>
+    <a href="#engines">Detection engines</a>
+    <a href="#segmentation">Segmentation Assurance</a>
+    <a href="#ai">Agentic AI &amp; hunting</a>
+    <a href="#response">OT-safe response</a>
+    <div class="grp">Run it</div>
+    <a href="#security">Security &amp; data</a>
+    <a href="#deploy">Deployment</a>
+    <a href="#api">API surface</a>
+    <a href="#roadmap">Roadmap</a>
+  </nav>
+
+  <main id="main">
+    <!-- OVERVIEW -->
+    <section class="doc" id="overview" data-k="overview introduction what is nerve cortex ot iiot iot siem soar proprietary">
+      <div class="hero">
+        <h1>One platform, collection → decision → OT-safe response</h1>
+        <p>NERVE Cortex is a proprietary AI SIEM+SOAR purpose-built for operational technology, IIoT and IoT.
+           It collects directly from the wire and the control network — <b>not dependent on any third-party sensor</b> —
+           detects with a physics-aware, config-driven engine, investigates autonomously in-tenant, and acts only where
+           it is provably safe to act next to a live process.</p>
+        <div class="tagrow">
+          <span class="chip"><b>6</b> detection engines</span>
+          <span class="chip"><b>8</b> segmentation parsers</span>
+          <span class="chip"><b>30</b> console views</span>
+          <span class="chip"><b>103</b> tests passing</span>
+          <span class="chip">Config-driven · <b>LLM-updatable</b></span>
+          <span class="chip"><b>Safety invariants</b> no update can weaken</span>
+        </div>
+      </div>
+      <div class="grid g3" style="margin-top:16px">
+        <div class="card"><h3><span class="d" style="background:var(--sky)"></span>What it does</h3>
+          <p>Continuous OT/IIoT/IoT detection, correlation into real incidents scored by process criticality,
+             and response safe enough to run beside a live plant — in a single platform, on your own infrastructure.</p></div>
+        <div class="card"><h3><span class="d" style="background:var(--red)"></span>Why it's different</h3>
+          <p>A config-driven engine an LLM can safely update, physics-aware detection, simulate-before-act response,
+             update-proof safety invariants, and Segmentation Assurance — a category only NERVE occupies.</p></div>
+        <div class="card"><h3><span class="d" style="background:var(--ok)"></span>How to read this guide</h3>
+          <p>Start with the architecture below and <b>click any layer</b> to drill into what it does, its components,
+             and (for the two inventions) why nothing else has it. Everything else expands from there.</p></div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE -->
+    <section class="doc" id="architecture" data-k="architecture end to end diagram layers stack collection ingestion engine agentic ai response experience api config security spine interactive">
+      <h2>End-to-end architecture <span class="ked">click a layer to drill in</span></h2>
+      <p class="lead">The whole product on one page. Data flows top to bottom — from the devices on the plant floor to the
+         console an analyst uses. The dark spine on the left is the one proprietary config that drives every layer; the blue
+         spine on the right is the data security that wraps every layer. <b>Click anything</b> to open its detail.</p>
+      <div class="archlegend">
+        <span>▸ Flows top → bottom</span>
+        <span><b>Red</b> = the invention others don't have</span>
+        <span>◧ Click any block for detail</span>
+      </div>
+      <div class="archwrap">
+        <div class="spine cfg" data-spine="cfg">
+          <h4>PROPRIETARY CONFIG</h4>
+          <ul><li>Single source of truth</li><li>Schema-validated</li><li>LLM-updatable</li><li>Protected invariants</li><li>Hot-reload</li></ul>
+          <div class="tap">drives every layer ▸</div>
+        </div>
+        <div class="stack" id="stack"><!-- layers injected --></div>
+        <div class="spine sec" data-spine="sec">
+          <h4>DATA SECURITY</h4>
+          <ul><li>TLS 1.2+ · AES-256</li><li>RBAC · 4 roles</li><li>In-tenant AI</li><li>Data residency</li><li>Tamper-evident audit</li></ul>
+          <div class="tap">◂ wraps every layer</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENGINES -->
+    <section class="doc" id="engines" data-k="detection engines rules physics behaviour correlation kill chain attack ics coverage exposure asm signature anomaly protocol">
+      <h2>Detection engines <span class="ked">6 engines, one config</span></h2>
+      <p class="lead">Six engines run over every normalized event. Each is tuned by the same proprietary config, so adding or
+         changing a detection is a config change an LLM can propose — never a code release.</p>
+      <div class="grid g3">
+        <div class="card"><h3>Rule &amp; signature</h3><p>Curated OT/ICS detections mapped to MITRE ATT&amp;CK-for-ICS and IEC 62443, with severity scored by asset criticality.</p></div>
+        <div class="card"><h3>Physics / process-aware</h3><p>Rate-of-change, cross-tag interlock, safety-trip tamper and flatline/loss-of-view — detections that read process variables, not just packets.</p></div>
+        <div class="card"><h3>Behavioural &amp; anomaly</h3><p>Baselines per asset and conversation; flags new flows, rare function codes and off-hours control actions.</p></div>
+        <div class="card"><h3>Correlation &amp; kill-chain</h3><p>Stitches events into incidents along the ICS kill chain and maps the attack path across Purdue levels.</p></div>
+        <div class="card"><h3>Exposure / OT-ASM</h3><p>Continuous attack-surface view — reachable services, risky conduits and crown-jewel exposure.</p></div>
+        <div class="card"><h3>Segmentation Assurance</h3><p>Intent × Permitted × Observed reconciliation (its own section below) — a sixth engine no config-only tool has.</p></div>
+      </div>
+    </section>
+
+    <!-- SEGMENTATION -->
+    <section class="doc" id="segmentation" data-k="segmentation assurance three planes intent permitted observed firewall config parser palo alto cisco asa ios fortinet juniper check point firepower shadow cleanup drift path analysis dragos iec 62443 nerc cip timeline">
+      <h2>Segmentation Assurance <span class="ked">intent × permitted × observed</span></h2>
+      <p class="lead">A configuration-only validator answers one question — <i>what do my firewall rules permit?</i> NERVE
+         triangulates <b>three planes of truth</b> and reconciles them. The gap a config-only tool can never see: the
+         firewall <b>permitted</b> the exact path an attacker observably <b>used</b>, and it was <b>never in the design</b>.</p>
+      <div class="planes">
+        <div class="plane"><div class="nm"><span class="dot" style="background:var(--sky)"></span>Intent</div>
+          <p>The approved design — which zone-to-zone conduits are sanctioned (<code>policy.yaml</code>). What <i>should</i> be allowed.</p></div>
+        <div class="plane"><div class="nm"><span class="dot" style="background:var(--amber)"></span>Permitted</div>
+          <p>Parsed firewall/router/switch configs across 8 vendors. What the rules <i>actually</i> allow — to the file and line.</p></div>
+        <div class="plane"><div class="nm"><span class="dot" style="background:var(--red)"></span>Observed</div>
+          <p>The live NERVE engine — traffic that has really crossed. What is <i>in use</i>. NERVE already owns this plane.</p></div>
+      </div>
+      <div class="recon">Every gap between two planes is a severity-ranked finding mapped to <b>IEC 62443</b> and
+        <b>NERC CIP-005</b>, traced to the responsible rule, file and line.</div>
+
+      <h3 style="margin:22px 0 8px;font-size:15px">Built in four phases — all shipped</h3>
+      <div class="steps">
+        <div class="st"><div class="n"></div><div class="b"><b>Phase 1 — Reconciliation.</b> Three-plane model, Palo Alto / Cisco ASA parsers, attack-path findings.</div></div>
+        <div class="st"><div class="n"></div><div class="b"><b>Phase 2 — Provenance &amp; scale.</b> Rule→file→line path analysis, FortiGate + Juniper parsers, scheduled air-gapped collection.</div></div>
+        <div class="st"><div class="n"></div><div class="b"><b>Phase 3 — Active &amp; continuous.</b> OT-safe tiered remediation (never a controller write), posture drift vs baseline, Cisco IOS parser.</div></div>
+        <div class="st"><div class="n"></div><div class="b"><b>Phase 4 — Hygiene &amp; the live SOC.</b> Check Point + Cisco Firepower parsers, shadowed-rule auto-cleanup that names the covering rule, and violations wired onto the live incident timeline.</div></div>
+      </div>
+
+      <h3 style="margin:22px 0 8px;font-size:15px">The eight parsers</h3>
+      <div class="card"><div class="pills">
+        <span class="pill">Palo Alto (PAN-OS)</span><span class="pill">Cisco ASA</span><span class="pill">Cisco IOS</span>
+        <span class="pill">FortiGate</span><span class="pill">Juniper SRX</span><span class="pill">Check Point (API JSON)</span>
+        <span class="pill">Cisco Firepower / FTD</span><span class="pill">generic JSON</span>
+      </div><p style="margin-top:10px">Every parsed rule carries <code>file</code> + <code>line</code>. Shadow detection is scoped to a
+        single device's ordered policy; the only fixes marked fully autonomous are tier-0 removals of shadowed or dead rules.</p></div>
+
+      <h3 style="margin:22px 0 8px;font-size:15px">How we beat a config-only validator</h3>
+      <table>
+        <thead><tr><th>Question</th><th>Config-only tool</th><th>NERVE Cortex</th></tr></thead>
+        <tbody>
+          <tr><td>Is this path allowed?</td><td>Yes</td><td>Yes — to the rule, file &amp; line</td></tr>
+          <tr><td>Was it ever approved?</td><td>—</td><td>Yes (Intent plane)</td></tr>
+          <tr><td>Is it actually in use?</td><td>—</td><td>Yes (Observed plane)</td></tr>
+          <tr><td>Fix it safely?</td><td>PDF report</td><td>OT-safe tiered action, no controller write</td></tr>
+          <tr><td>See it in the SOC?</td><td>—</td><td>On the live incident timeline (T0886)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- AI -->
+    <section class="doc" id="ai" data-k="agentic ai autonomous investigation predictive next move time to impact natural language hunt nlq threat intel attribution actor threat informed defence in tenant">
+      <h2>Agentic AI &amp; hunting <span class="ked">in-tenant, no data leaves</span></h2>
+      <p class="lead">The AI investigates on its own and hands a person a decision, not a pile of alerts. It runs in-tenant —
+         your telemetry never leaves your boundary.</p>
+      <div class="grid g2">
+        <div class="card"><h3>Autonomous investigation</h3><p>Pulls the related events, assets and intel for an incident, builds the narrative, and proposes the next action with its reasoning.</p></div>
+        <div class="card"><h3>Predictive next-move + time-to-impact</h3><p>Projects the likely next step along the kill chain and an estimated time-to-impact on the process, so triage is ranked by consequence.</p></div>
+        <div class="card"><h3>Natural-language hunting (NLQ)</h3><p>Ask in plain language — <i>“critical OT writes this week”</i> — and NERVE translates it into a structured hunt over live analysis.</p></div>
+        <div class="card"><h3>Threat-intel automation &amp; attribution</h3><p>IoC matching, auto-enrichment, actor attribution by ATT&amp;CK-for-ICS technique, and a threat-informed coverage score.</p></div>
+      </div>
+    </section>
+
+    <!-- RESPONSE -->
+    <section class="doc" id="response" data-k="ot safe response soar safety tiers simulate before act digital twin controller write ban human in the loop playbook automation invariants">
+      <h2>OT-safe response <span class="ked">simulate before act</span></h2>
+      <p class="lead">Automation that respects the plant. Every response is classified into a safety tier; anything that could
+         touch the process is simulated first and gated by a human — and the controller-write ban is an invariant no update,
+         human or AI, can weaken.</p>
+      <table>
+        <thead><tr><th>Tier</th><th>What it covers</th><th>Autonomy</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tier t0">0</span></td><td>Enrichment, notify, ticket, evidence capture</td><td>Autonomous</td></tr>
+          <tr><td><span class="tier t1">1</span></td><td>IT-side containment away from the process (e.g. isolate an enterprise host)</td><td>Autonomous + analyst visibility</td></tr>
+          <tr><td><span class="tier t2">2</span></td><td>Boundary actions at the IT/OT conduit (block a path, scope a rule)</td><td>Human-gated</td></tr>
+          <tr><td><span class="tier t3">3</span></td><td>Anything near the process</td><td>Recommend-only</td></tr>
+        </tbody>
+      </table>
+      <div class="invcard"><div class="t">Invention · simulate-before-act + protected invariants</div>
+        <p>Before any tier-2 action, NERVE simulates it against a digital-twin of the segment and checks it against safety
+           invariants held in protected config. <code>controller_write: forbidden</code> and the max-autonomous-tier cannot be
+           relaxed by a config update — the guardrail survives even a compromised or mistaken LLM edit.</p></div>
+    </section>
+
+    <!-- SECURITY -->
+    <section class="doc" id="security" data-k="security data residency tls aes rbac roles audit tamper retention in tenant ai privacy encryption">
+      <h2>Security &amp; data <span class="ked">your data, your boundary</span></h2>
+      <p class="lead">NERVE is built to run on your infrastructure and keep your telemetry inside it.</p>
+      <div class="grid g3">
+        <div class="card"><h3>In transit &amp; at rest</h3><p>TLS 1.2+ everywhere, AES-256 at rest. Security headers, request IDs, per-IP rate limiting and a fail-fast production preflight.</p></div>
+        <div class="card"><h3>Access</h3><p>API-key / bearer auth with four RBAC roles (viewer, analyst, responder, admin). CORS is config-driven, not open.</p></div>
+        <div class="card"><h3>In-tenant AI</h3><p>The agentic AI runs inside your boundary. No telemetry leaves for inference; data residency and retention are yours to set.</p></div>
+        <div class="card"><h3>Tamper-evident audit</h3><p>Append-only audit trail of every action and config change, with SHA-256-manifested compliance evidence bundles.</p></div>
+        <div class="card"><h3>Durable storage</h3><p>Pluggable memory / PostgreSQL / OpenSearch backends with analysis snapshots and graceful fallback.</p></div>
+        <div class="card"><h3>Protected config</h3><p>Schema-validated, hot-reloaded, with safety invariants that no update path can weaken.</p></div>
+      </div>
+    </section>
+
+    <!-- DEPLOY -->
+    <section class="doc" id="deploy" data-k="deployment docker compose kubernetes air gapped onboarding install setup collector sensor caddy postgres tls production preflight metrics prometheus">
+      <h2>Deployment <span class="ked">cloud, on-prem or air-gapped</span></h2>
+      <p class="lead">Ship it where the plant is. A hardened compose stack for a single site, Kubernetes for scale, and an
+         air-gapped build path for networks with no egress.</p>
+      <div class="grid g2">
+        <div class="card"><h3>Guided onboarding</h3><p>A five-step, checkable pilot sequence with a readiness score and a sensor registry — <code>nervectl onboard</code> / <code>check</code>.</p></div>
+        <div class="card"><h3>Production hardening</h3><p>TLS via Caddy + PostgreSQL in <code>docker-compose.prod.yml</code>, Kubernetes manifests, Prometheus <code>/metrics</code>, and a preflight that refuses to start misconfigured under <code>NERVE_STRICT</code>.</p></div>
+        <div class="card"><h3>Collection</h3><p>Own the wire: NERVE-PS passive sensor, SPAN/TAP/ERSPAN, MQTT/OPC-UA broker taps, direct syslog/Kafka/HTTP push. Third-party sensors are an optional adapter, never a dependency.</p></div>
+        <div class="card"><h3>Compliance evidence</h3><p>Mapped, manifested evidence bundles (json/csv/html/md) linking controls to the detections that evidence them — <code>nervectl export-compliance</code>.</p></div>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section class="doc" id="api" data-k="api rest endpoints stream sse ingest adapter segmentation intel hunt onboarding compliance metrics version reference">
+      <h2>API surface <span class="ked">REST + SSE</span></h2>
+      <p class="lead">A two-way REST API with a live Server-Sent-Events stream. A selection — see <code>docs/API_REFERENCE.md</code> for the full list.</p>
+      <table>
+        <thead><tr><th>Area</th><th>Endpoints</th></tr></thead>
+        <tbody>
+          <tr><td>Live</td><td class="mono">/api/stream · /api/stream/push · /api/version · /metrics</td></tr>
+          <tr><td>Ingestion</td><td class="mono">/api/ingest/adapter (nozomi·claroty·dragos·cef·generic)</td></tr>
+          <tr><td>Segmentation</td><td class="mono">/api/segmentation/{report,path,remediations,cleanup,timeline,drift,assess,collect}</td></tr>
+          <tr><td>Threat intel</td><td class="mono">/api/intel/* · /api/hunt/*</td></tr>
+          <tr><td>Onboarding</td><td class="mono">/api/onboarding/* · /api/compliance/export</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ROADMAP -->
+    <section class="doc" id="roadmap" data-k="roadmap now next later shipped planned sso oidc scim opensearch tiering passive sensor ga marketplace multi tenant mssp patent">
+      <h2>Roadmap <span class="ked">honest: intentions, not commitments</span></h2>
+      <p class="lead">What's proven today and what's planned next. Forward items are intentions, not commitments.</p>
+      <div class="grid g3">
+        <div class="card"><h3><span class="badge">NOW · shipped v1.3.1</span></h3>
+          <p style="margin-top:10px">Config-driven engine with code-enforced safety invariants · 6 engines incl. physics · agentic AI · OT-safe SOAR ·
+             threat-intel automation &amp; NLQ hunting · guided onboarding &amp; compliance export · streaming + durable PostgreSQL ·
+             <b>Segmentation Assurance (all 4 phases)</b>.</p></div>
+        <div class="card"><h3 style="color:var(--sky)">NEXT · in development</h3>
+          <p style="margin-top:10px">Live STIX/TAXII &amp; MISP feed loaders · NERVE-PS passive sensor GA · SSO/OIDC + SCIM · OpenSearch hot + object-store cold tiering.</p></div>
+        <div class="card"><h3 class="muted">LATER · planned</h3>
+          <p style="margin-top:10px">Formal third-party safety &amp; security evaluation · multi-site / MSSP multi-tenancy · community detection marketplace · patent prosecution of the safety-governance method.</p></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  NERVE Cortex™ · Platform v1.3.1 · © 2026 Sudheer Kumar · Proprietary and unpublished work; patent application in preparation ·
+  <a href="https://www.nervesecu.co.in" target="_blank" rel="noopener">www.nervesecu.co.in</a>
+</footer>
+
+<!-- drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dhead"><h3 id="dTitle">—</h3><button class="close" id="dClose">✕</button></div>
+  <div class="dbody" id="dBody"></div>
+</aside>
+
+<script>
+// ---------------- architecture model (drives the clickable diagram + drawers)
+const LAYERS=[
+ {id:"sources",t:"SOURCES",step:1,items:["PLC · RTU","HMI · SCADA","SIS (safety)","OT sensors","IIoT / IoT","IT · identity · cloud"],
+  note:"Every domain — enterprise IT down to the process floor.",
+  detail:{what:"NERVE ingests from every domain of an industrial environment, from enterprise IT and identity down to the controllers and safety systems on the process floor.",
+   comps:["Controllers: PLC, RTU, DCS","Supervisory: HMI, SCADA, historians","Safety: SIS / safety controllers (read-only)","Field: OT sensors, IIoT & IoT endpoints","IT: identity, cloud, endpoint, network"],
+   why:"Because detection is only as good as its coverage, NERVE is designed to see the whole Purdue model — not just the IT edge."}},
+ {id:"collection",t:"COLLECTION",step:2,items:["NERVE-PS passive sensor","SPAN · TAP · ERSPAN","MQTT / OPC-UA tap","Direct syslog · Kafka · HTTP","3rd-party adapters (optional)"],
+  note:"Own the wire — passive, read-only, direct from OT protocols. No third-party probe required.",
+  detail:{what:"NERVE collects directly from the wire and the control network. It is not dependent on any third-party sensor — those are an optional adapter, never a requirement.",
+   comps:["NERVE-PS passive sensor (read-only)","SPAN / TAP / ERSPAN port mirroring","MQTT / OPC-UA broker taps","Direct syslog, Kafka, HTTP push (HEC-style)","Optional adapters: Nozomi, Claroty, Dragos, CEF — normalized for native re-detection"],
+   why:"If a customer removes Nozomi/Claroty/Dragos entirely, NERVE still collects directly from their OT devices. The third-party tools are additive, never a dependency."}},
+ {id:"ingestion",t:"INGESTION",sub:"+ normalization",step:3,items:["Protocol DPI · 14 parsers","One-schema normalizer","Enrichment · asset · exposure · intel"],
+  note:"Decodes OT protocols to process variables; one schema tagged with asset & exposure.",
+  detail:{what:"Raw telemetry is deep-inspected, decoded from OT protocols into process variables, and normalized into one schema (OCSF/ECS-aligned) tagged with asset, exposure and intel context.",
+   comps:["Protocol DPI across 14 parsers (Modbus, DNP3, OPC-UA, MQTT, S7, EtherNet/IP…)","One-schema normalizer — OCSF/ECS-aligned","Enrichment: asset identity, exposure, threat-intel","Consistent keys so every engine reads the same event"],
+   why:"Decoding to the process variable (not just the packet) is what lets the physics engine reason about rate-of-change and interlocks downstream."}},
+ {id:"engine",t:"NERVE ENGINE",sub:"config-driven",step:4,inv:true,items:["6 engines · physics-aware","Correlation · kill chain · path","Exposure · OT-ASM","ATT&CK-ICS coverage"],
+  note:"Detect · correlate into incidents · score by criticality · map the attack path.",
+  detail:{what:"Six engines run over every normalized event, correlate findings into incidents along the ICS kill chain, score them by process criticality, and map the attack path across Purdue levels.",
+   comps:["Rule & signature (ATT&CK-ICS / IEC 62443)","Physics / process-aware","Behavioural & anomaly","Correlation & kill-chain","Exposure / OT-ASM","Segmentation Assurance"],
+   inv:"Physics-aware detection, driven by an updatable config — not hard-coded. An LLM can propose a new detection or tune a model as a schema-validated config change, with no code release.",
+   why:"Config-as-truth means the engine, console and docs all move together from one edit — and the same config carries the protected safety invariants."}},
+ {id:"ai",t:"AGENTIC AI",step:5,items:["Autonomous investigation","Predictive next-move + TTI","Natural-language hunt (NLQ)","Threat-intel automation · attribution"],
+  note:"Investigates on its own, in-tenant; hands a person a decision, not a pile of alerts.",
+  detail:{what:"The agentic layer investigates incidents autonomously inside your tenant — gathering context, building the narrative, projecting the next move, and proposing an action with its reasoning.",
+   comps:["Autonomous investigation & narrative","Predictive next-move + time-to-impact","Natural-language hunting (NLQ)","Threat-intel automation & actor attribution","Threat-informed defense scoring"],
+   why:"It runs in-tenant: your telemetry never leaves your boundary for inference. The output is a decision for a human, not more alerts."}},
+ {id:"response",t:"OT-SAFE RESPONSE",sub:"SOAR",step:6,inv:true,items:["Safety tiers 0–3","Pre-action simulation · digital-twin","Controller-write ban","Human-in-the-loop ≥ Tier 2"],
+  note:"Acts automatically only where it is safe; anything near the process needs a human.",
+  detail:{what:"Automation classified by safety tier. Low-risk actions run autonomously; anything that could touch the process is simulated against a digital-twin and gated by a human.",
+   comps:["Safety tiers 0–3 (enrich → IT containment → boundary → recommend-only)","Pre-action simulation against a digital-twin","Human-in-the-loop for tier ≥ 2","Playbooks as config"],
+   inv:"Simulate-before-act plus safety invariants no update can weaken. controller_write:forbidden and the max-autonomous-tier are held in protected config — a compromised or mistaken LLM edit cannot relax them.",
+   why:"This is what makes closed-loop response acceptable next to a live plant: the guardrail is structural, not a setting."}},
+ {id:"experience",t:"EXPERIENCE & API",step:7,items:["Console · 30 views","Segmentation assurance","Guided onboarding","Compliance evidence export","Prometheus /metrics · audit","REST API · ITSM / GRC"],
+  note:"See, onboard, report, prove compliance and integrate — two-way, with production observability.",
+  detail:{what:"Everything a team touches: a 30-view console, guided onboarding, compliance evidence export, production observability, and a two-way REST + SSE API into ITSM/GRC.",
+   comps:["Console — 30 views incl. Segmentation assurance","Guided onboarding & readiness scoring","Compliance evidence bundles (mapped, manifested)","Prometheus /metrics · tamper-evident audit","REST API + live SSE stream · ITSM / GRC integration"],
+   why:"The console is fully backend-driven when live and runs as a standalone demo offline — the same single file both ways."}},
+];
+const SPINES={
+ cfg:{t:"Proprietary config",detail:{what:"One schema-validated configuration is the single source of truth for the whole platform. It drives the engine, the console and the docs — one edit updates all three.",
+   comps:["Single source of truth for rules, playbooks, physics models, intel, segmentation","Schema-validated on every load","Hot-reloaded — no restart","LLM-updatable: changes arrive as config, not code","Protected safety invariants that no update can weaken"],
+   inv:"An LLM can safely operate the platform by editing config, because the dangerous knobs (controller-write, max-autonomous-tier) are invariants enforced in code, outside the LLM's reach.",
+   why:"This is the mechanism behind both inventions — physics-aware detection you can update, and response you can automate safely."}},
+ sec:{t:"Data security",detail:{what:"Security wraps every layer. NERVE is built to run on your infrastructure and keep your telemetry inside your boundary.",
+   comps:["TLS 1.2+ in transit · AES-256 at rest","RBAC — 4 roles (viewer, analyst, responder, admin)","Per-IP rate limiting · request IDs · security headers","In-tenant AI — no data leaves for inference","Data residency & retention you control","Tamper-evident, append-only audit"],
+   why:"OT data is sensitive and often regulated; in-tenant AI and data residency are first-class, not add-ons."}},
+};
+const SEV_DOT={sources:"var(--muted)",collection:"var(--muted)",ingestion:"var(--muted)"};
+
+// render layers
+const stack=document.getElementById('stack');
+stack.innerHTML=LAYERS.map((L,i)=>`
+ <div class="layer${L.inv?' inv':''}" data-layer="${L.id}" tabindex="0" role="button" aria-label="${L.t} — open detail">
+   <div class="lhead"><span class="step">step ${L.step}</span><h3>${L.t}</h3>${L.sub?`<span class="lsub">${L.sub}</span>`:""}${L.inv?'<span class="invb">INVENTION</span>':""}</div>
+   <div class="pills">${L.items.map(x=>`<span class="pill">${x}</span>`).join("")}</div>
+   <div class="note">${L.note}</div><div class="more">click to drill in →</div>
+ </div>${i<LAYERS.length-1?'<div class="flowdot">▼</div>':""}`).join("");
+
+// drawer
+const scrim=document.getElementById('scrim'),drawer=document.getElementById('drawer'),
+ dTitle=document.getElementById('dTitle'),dBody=document.getElementById('dBody'),dClose=document.getElementById('dClose');
+function openDrawer(title,html){dTitle.textContent=title;dBody.innerHTML=html;
+  scrim.classList.add('open');drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');}
+function closeDrawer(){scrim.classList.remove('open');drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');}
+dClose.onclick=closeDrawer;scrim.onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+function detailHTML(d){
+  let h=`<h4>What it does</h4><p>${d.what}</p><h4>Key components</h4><ul>${d.comps.map(c=>`<li>${c}</li>`).join("")}</ul>`;
+  if(d.inv)h+=`<div class="invcard"><div class="t">Invention — not in config-only tools</div><p>${d.inv}</p></div>`;
+  if(d.why)h+=`<h4>Why it matters</h4><p>${d.why}</p>`;
+  return h;
+}
+stack.querySelectorAll('.layer').forEach(el=>{
+  const L=LAYERS.find(x=>x.id===el.dataset.layer);
+  const go=()=>openDrawer((L.inv?"★ ":"")+L.t,detailHTML(L.detail));
+  el.addEventListener('click',go);
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+});
+document.querySelectorAll('.spine').forEach(el=>{
+  const S=SPINES[el.dataset.spine];
+  el.addEventListener('click',()=>openDrawer(S.t,detailHTML(S.detail)));
+});
+
+// theme toggle (persisted best-effort)
+const root=document.documentElement,tbtn=document.getElementById('theme');
+try{const sv=localStorage.getItem('nerve-guide-theme');if(sv)root.dataset.theme=sv;}catch(e){}
+tbtn.onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';
+  try{localStorage.setItem('nerve-guide-theme',root.dataset.theme);}catch(e){}};
+
+// scroll-spy
+const links=[...document.querySelectorAll('nav.side a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){
+  const id='#'+en.target.id;links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')===id));}});},
+  {rootMargin:'-20% 0px -70% 0px'});
+secs.forEach(s=>s&&spy.observe(s));
+
+// search — filters sections + cards
+const search=document.getElementById('search');
+const sections=[...document.querySelectorAll('section.doc')];
+function runSearch(q){
+  q=q.trim().toLowerCase();
+  if(!q){sections.forEach(s=>{s.classList.remove('hide');s.querySelectorAll('.card,.plane,.st,tr').forEach(c=>c.classList.remove('hide'));});
+    document.getElementById('nohit')?.remove();return;}
+  let anyHit=false;
+  sections.forEach(s=>{
+    const k=(s.dataset.k||"")+" "+s.textContent.toLowerCase();
+    const hit=k.includes(q);
+    s.classList.toggle('hide',!hit);
+    if(hit)anyHit=true;
+  });
+  let nh=document.getElementById('nohit');
+  if(!anyHit){if(!nh){nh=document.createElement('div');nh.id='nohit';nh.className='nohit';
+    nh.textContent='No section matches “'+q+'”.';document.getElementById('main').appendChild(nh);}nh.textContent='No section matches “'+q+'”.';}
+  else nh&&nh.remove();
+}
+search.addEventListener('input',e=>runSearch(e.target.value));
+document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==search){e.preventDefault();search.focus();}});
+</script>
+</body>
+</html>
