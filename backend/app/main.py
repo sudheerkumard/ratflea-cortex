@@ -21,7 +21,7 @@ from pydantic import BaseModel
 
 from typing import Any
 from . import (data, engine, reports, agent, nerve_config, security, store, ingest,
-               adapters, intel, hunt, onboarding, compliance_export, ops)
+               adapters, intel, hunt, onboarding, compliance_export, ops, segmentation)
 
 ops.configure_logging()
 
@@ -421,6 +421,39 @@ def onboarding_register(body: RegisterSensorBody):
     item = onboarding.register(body.name, body.type, body.zone, body.feed, body.tags)
     STORE.append_audit("api", "onboarding.register", body.name)
     return item
+
+
+# ----------------------------------------------------------------- segmentation assurance
+@app.get("/api/segmentation/policy")
+def segmentation_policy():
+    """The segmentation design: zones, subnets, intended conduits, isolated zones."""
+    p = data.SEGMENTATION or {}
+    return {"zones": [s["zone"] for s in p.get("subnets", [])],
+            "intended_conduits": p.get("intended_conduits", []),
+            "isolated_zones": p.get("isolated_zones", []),
+            "supported_vendors": segmentation.SUPPORTED}
+
+
+@app.get("/api/segmentation/report")
+def segmentation_report():
+    """Assess the shipped sample firewall configs against the design and live traffic
+    (Intent × Permitted × Observed reconciliation)."""
+    return segmentation.assess(STATE["result"], segmentation.sample_configs())
+
+
+class SegAssessBody(BaseModel):
+    configs: list                    # [{vendor, name, text} | {vendor, name, payload}]
+
+
+@app.post("/api/segmentation/assess", dependencies=[Depends(security.require_role("analyst"))])
+def segmentation_assess(body: SegAssessBody):
+    """Assess uploaded firewall/router/switch configs against the design and live traffic."""
+    try:
+        rep = segmentation.assess(STATE["result"], body.configs)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    STORE.append_audit("api", "segmentation.assess", f"{len(body.configs)} config(s), score={rep['score']}")
+    return rep
 
 
 # ----------------------------------------------------------------- reports

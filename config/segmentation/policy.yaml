@@ -1,0 +1,58 @@
+# ==============================================================================
+#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
+#  Segmentation Assurance policy. Proprietary and unpublished work; patent
+#  application in preparation. CONFIDENTIAL.
+#
+#  NERVE's segmentation concept is not config-analysis alone. It triangulates
+#  THREE planes and reconciles them:
+#    INTENT    - the zone-to-zone flows the design actually approves (below)
+#    PERMITTED - what the device configs (firewall/router/switch) really allow
+#    OBSERVED  - what traffic has actually crossed, from the live engine
+#  A gap between any two planes is a finding. That three-way truth model is the
+#  thing a config-only validator cannot produce.
+# ==============================================================================
+
+segmentation:
+  # Purdue level per zone (lower = closer to the process; crossing high->low matters)
+  purdue_levels:
+    Enterprise: 4
+    "IT/OT DMZ": 3.5
+    Control: 2
+    "IIoT edge": 2.5
+    Building: 2
+    Process: 1
+    "Safety (SIS)": 1
+
+  # IP space -> zone. A rule's source/destination resolves to a zone through this.
+  subnets:
+    - { cidr: "10.20.0.0/16", zone: Enterprise }
+    - { cidr: "10.30.0.0/16", zone: "IT/OT DMZ" }
+    - { cidr: "10.40.2.0/24", zone: Control }
+    - { cidr: "10.40.6.0/24", zone: Building }
+    - { cidr: "10.40.7.0/24", zone: "IIoT edge" }
+    - { cidr: "10.40.8.0/24", zone: "IIoT edge" }
+    - { cidr: "10.40.9.0/24", zone: Control }
+    - { cidr: "10.50.1.0/24", zone: Process }
+    - { cidr: "10.50.3.0/24", zone: Process }
+    - { cidr: "10.50.4.0/24", zone: "Safety (SIS)" }
+
+  # INTENT: the ONLY zone-to-zone flows the design approves (directional).
+  # Anything the config permits beyond this set is latent exposure.
+  intended_conduits:
+    - { from: Enterprise,   to: "IT/OT DMZ", proto: "HTTPS/443" }
+    - { from: "IT/OT DMZ",  to: Control,     proto: "broker-only" }
+    - { from: Control,      to: Process,     proto: "Modbus/502 · S7/102" }
+    - { from: "IIoT edge",  to: "IT/OT DMZ", proto: "MQTT/8883" }
+
+  # Zones that must never accept an inbound conduit (diode / air-gap).
+  isolated_zones: ["Safety (SIS)"]
+
+  # scoring weights per finding category
+  weights:
+    observed_not_intended: 25      # traffic crossing a line the design forbids (active)
+    observed_not_permitted: 18     # traffic with no rule that allows it (drift / shadow path)
+    permitted_not_intended: 15     # config allows a path the design never approved (latent)
+    inbound_to_isolated: 30        # any permit into an isolated/safety zone
+    broad_rule: 12                 # any/any or any-service allow
+    intended_not_permitted: 6      # design wants it, config blocks it (operational gap)
+    permitted_unused: 3            # permitted but never used (dead rule / attack surface)

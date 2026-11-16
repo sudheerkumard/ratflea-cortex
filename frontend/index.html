@@ -312,6 +312,7 @@ svg [data-tip]{cursor:pointer}
    <button role="tab" data-v="topology">Network map</button>
    <button role="tab" data-v="vuln">Vulnerabilities</button>
    <button role="tab" data-v="zones">Zones &amp; segmentation</button>
+   <button role="tab" data-v="segment">Segmentation assurance</button>
    <button role="tab" data-v="sra">Secure access</button>
    <div class="navsec">Hunt &amp; detect</div>
    <button role="tab" data-v="rules">Detections</button>
@@ -782,7 +783,7 @@ let SCHEDULES=[
 ];
 let STATE={},AUDIT=[],TICKETS=[],view="overview",openInc=null,assetFilter="all",searchQ="",nlqNote="",ticketSeed=4800,openAsset=null,cmpFw="all",reportType="Executive summary",reportPeriod="Weekly",sector="water",modalOpen=false,schedSeed=3,builderOpen=false,wfSeed=9,draft={name:"",trigger:"",steps:[],bind:""},agentPeriod="7d",feedSrc="All",feedNonce=0,chat=[];
 /* live-backend sync state (declared early so view functions can read it at first render) */
-let LIVE={on:false,engine:false,coverage:null,intel:null,hunt:null,huntQ:""};
+let LIVE={on:false,engine:false,coverage:null,intel:null,hunt:null,huntQ:"",seg:null};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hhmm=t=>new Date(t).toISOString().slice(11,16),ymd=t=>new Date(t).toISOString().slice(0,16).replace("T"," ");
 function log(actor,what){AUDIT.unshift({t:new Date().toISOString().slice(0,19).replace("T"," "),actor,what});}
@@ -1052,6 +1053,40 @@ function vZones(){
   <div class="grid g2"><section class="panel stack"><h2>Zones</h2><div class="scroll"><table><thead><tr><th>Zone</th><th class="num">Assets</th><th>Trust</th><th>Policy</th><th>Status</th></tr></thead><tbody>${ZONES.map(z=>`<tr><td class="sm"><b>${esc(z.z)}</b></td><td class="num">${z.assets}</td><td><span class="pill ${z.trust==="Critical"?"bad":z.trust==="High"?"warn":"neu"}">${z.trust}</span></td><td class="sm muted">${esc(z.policy)}</td><td><span class="pill ${z.status==="Enforced"?"ok":z.status==="Partial"?"warn":"neu"}">${z.status}</span></td></tr>`).join("")}</tbody></table></div></section>
    <section class="panel stack"><h2>Approved conduits</h2><div class="muted sm">The only paths traffic is allowed to take between zones.</div>${CONDUITS.map(c=>`<div class="rrow"><span class="mono sm" style="flex:0 0 120px">${esc(c.from)}</span><span class="pipearr">→</span><span class="mono sm" style="flex:0 0 120px">${esc(c.to)}</span><span class="sm muted" style="flex:1;min-width:0">${esc(c.proto)}</span><span class="pill ok">allowed</span></div>`).join("")}</section></div>
   <section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Segmentation violations</h2><span class="pill bad">${SEG_VIOLATIONS.length} to resolve</span></div><div class="muted sm">Traffic seen crossing a boundary it shouldn't — each one is a hole an attacker can walk through.</div><div class="scroll"><table><thead><tr><th>From</th><th>To</th><th>Protocol</th><th>Why it matters</th><th>Severity</th></tr></thead><tbody>${SEG_VIOLATIONS.map(v=>`<tr><td class="mono sm">${esc(v.src)}</td><td class="mono sm">${esc(v.dst)}</td><td class="mono sm">${esc(v.proto)}</td><td class="sm">${esc(v.note)}</td><td><span class="sev ${v.sev}">${v.sev}</span></td></tr>`).join("")}</tbody></table></div></section>`;}
+
+/* ============ SEGMENTATION ASSURANCE (Intent × Permitted × Observed) ============ */
+/* NERVE's own concept: triangulate three planes of truth, not config alone.
+   Live data comes from /api/segmentation/report; this embedded sample keeps the
+   standalone demo representative of the real engine output. */
+const SEG_DEMO={grade:"F",score:0,planes:{intended:4,permitted:6,observed:5,rules_parsed:10},
+ counts:{inbound_to_isolated:1,observed_not_intended:4,permitted_not_intended:1,broad_rule:1,permitted_unused:3},
+ matrix:[
+  {from:"Enterprise",to:"IT/OT DMZ",intended:true,permitted:true,observed:false},
+  {from:"IT/OT DMZ",to:"Control",intended:true,permitted:true,observed:false},
+  {from:"Control",to:"Process",intended:true,permitted:true,observed:true},
+  {from:"IIoT edge",to:"IT/OT DMZ",intended:true,permitted:true,observed:false},
+  {from:"Enterprise",to:"Process",intended:false,permitted:true,observed:true},
+  {from:"Enterprise",to:"Control",intended:false,permitted:false,observed:true},
+  {from:"Process",to:"Control",intended:false,permitted:false,observed:true},
+  {from:"Control",to:"Safety (SIS)",intended:false,permitted:false,observed:true},
+  {from:"Enterprise",to:"Safety (SIS)",intended:false,permitted:true,observed:false}],
+ findings:[
+  {severity:"Critical",category:"inbound_to_isolated",from:"Enterprise",to:"Safety (SIS)",detail:"config permits Enterprise → Safety (SIS), an isolated/safety zone that must take no inbound conduit",standards:["IEC 62443 SR 5.2"],rules:[{name:"ENT-to-SIS",file:"cisco-asa.conf"}]},
+  {severity:"Critical",category:"observed_not_intended",from:"Enterprise",to:"Process",detail:"traffic observed Enterprise → Process, which the design forbids — and the firewall config permits it (the exact path let through)",standards:["IEC 62443 SR 5.1","NERC CIP-005 R1"]},
+  {severity:"Critical",category:"observed_not_intended",from:"Control",to:"Safety (SIS)",detail:"traffic observed Control → Safety (SIS), which the design forbids",standards:["IEC 62443 SR 5.1"]},
+  {severity:"High",category:"permitted_not_intended",from:"Enterprise",to:"Process",detail:"config permits Enterprise → Process, a path the segmentation design never approved",standards:["IEC 62443 SR 5.1"],rules:[{name:"Enterprise-to-Process-DIRECT",file:"paloalto.conf"}]},
+  {severity:"High",category:"broad_rule",from:null,to:null,detail:"overly broad rule 'TEMP-allow-any' (any → any / any)",standards:["IEC 62443 SR 5.2"],rules:[{name:"TEMP-allow-any",file:"paloalto.conf"}]},
+  {severity:"Low",category:"permitted_unused",from:"Enterprise",to:"IT/OT DMZ",detail:"permitted and approved but never observed — candidate dead rule / unnecessary attack surface",standards:["IEC 62443 SR 5.2"]}]};
+const SEG_CATLABEL={inbound_to_isolated:"Permit into isolated/safety zone",observed_not_intended:"Active violation (traffic vs design)",observed_not_permitted:"Config drift / shadow path",permitted_not_intended:"Latent exposure (config vs design)",broad_rule:"Rule hygiene (overly broad)",intended_not_permitted:"Operational gap (design vs config)",permitted_unused:"Dead rule / unnecessary surface"};
+function segPlaneBadge(on,label,col){return `<span class="tag" style="${on?`border-color:var(--${col});color:var(--${col})`:"opacity:.35"}">${on?"●":"○"} ${label}</span>`;}
+function vSegment(){
+ const R=LIVE.seg||SEG_DEMO,live=!!LIVE.seg;
+ const gcol=R.score>=75?"var(--ok)":R.score>=40?"var(--high)":"var(--crit)";
+ return `<section class="hero"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="muted sm">Segmentation assurance${live?' · <span style="color:var(--ok)">live</span>':""}</div><h2 style="margin:2px 0">Intent × Permitted × Observed — three planes of truth, reconciled</h2><div class="muted sm">A config-only validator answers one question: what do my firewall rules permit? NERVE triangulates three planes — what the design <b>intends</b>, what the device configs <b>permit</b>, and what traffic has actually <b>crossed</b> — and every gap between them is a specific, actionable finding.</div></div><div style="text-align:center;flex:0 0 auto"><div class="riskbig" style="color:${gcol}">${R.grade}</div><div class="muted sm">assurance · ${R.score}/100</div></div></div></section>
+  <div class="kpis"><div class="kpi"><div class="n">${R.planes.intended}</div><div class="l">Intended conduits</div><div class="d">the approved design</div></div><div class="kpi"><div class="n">${R.planes.permitted}</div><div class="l">Permitted paths</div><div class="d">from ${R.planes.rules_parsed} parsed rules</div></div><div class="kpi"><div class="n">${R.planes.observed}</div><div class="l">Observed crossings</div><div class="d">from live traffic</div></div><div class="kpi crit"><div class="n">${(R.findings||[]).length}</div><div class="l">Findings</div><div class="d">${(R.counts.observed_not_intended||0)} active violations</div></div></div>
+  <section class="panel stack boardnote"><div class="row"><span class="cava">C</span><h2 style="margin:0">Why three planes beat one</h2></div><div class="muted sm">Config-only tools can tell you a path is <i>allowed</i> — not whether it is <i>approved</i> or <i>in use</i>. The headline finding below says it all: the firewall <b>permitted</b> the exact Enterprise→Process path the attacker actually <b>used</b>, and it was <b>never in the design</b>. One plane can't see that; three can.</div></section>
+  <section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Zone-to-zone reconciliation</h2><span class="legend" style="gap:14px"><span class="tag" style="border-color:var(--accent);color:var(--accent)">● intended</span><span class="tag" style="border-color:var(--high);color:var(--high)">● permitted</span><span class="tag" style="border-color:var(--crit);color:var(--crit)">● observed</span></span></div><div class="scroll"><table><thead><tr><th>From → To</th><th>Design</th><th>Config</th><th>Traffic</th><th>Verdict</th></tr></thead><tbody>${(R.matrix||[]).map(c=>{const verdict=(c.observed&&!c.intended)?'<span class="sev Critical">Violation</span>':(c.permitted&&!c.intended)?'<span class="sev High">Latent exposure</span>':(c.intended&&!c.permitted)?'<span class="sev Medium">Gap</span>':(c.permitted&&c.intended&&!c.observed)?'<span class="pill neu">Unused</span>':'<span class="pill ok">In policy</span>';return `<tr><td class="mono sm">${esc(c.from)} → ${esc(c.to)}</td><td>${segPlaneBadge(c.intended,"intended","accent")}</td><td>${segPlaneBadge(c.permitted,"permitted","high")}</td><td>${segPlaneBadge(c.observed,"observed","crit")}</td><td>${verdict}</td></tr>`;}).join("")}</tbody></table></div></section>
+  <section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Findings</h2><span class="pill bad">${(R.findings||[]).length} to resolve</span></div><div class="scroll"><table><thead><tr><th>Severity</th><th>Type</th><th>Path</th><th>Finding</th><th>Standards</th><th>Source rule</th></tr></thead><tbody>${(R.findings||[]).map(f=>`<tr><td><span class="sev ${f.severity}">${f.severity}</span></td><td class="sm">${esc(SEG_CATLABEL[f.category]||f.category)}</td><td class="mono sm">${f.from?esc(f.from)+" → "+esc(f.to):"—"}</td><td class="sm">${esc(f.detail)}</td><td class="sm muted">${(f.standards||[]).map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</td><td class="mono sm">${(f.rules||[]).map(r=>esc(r.name)+(r.file?` <span class="muted">(${esc(r.file)})</span>`:"")).join("<br>")||"—"}</td></tr>`).join("")}</tbody></table></div><div class="note">${live?"Live assessment of your uploaded firewall/router/switch configs against the design and observed traffic.":"Representative assessment of sample configs. Connect the NERVE backend and upload your device configs (Palo Alto · Cisco ASA · generic) for a live reconciliation."} Each finding maps to IEC 62443 and NERC CIP-005 and is traced to the responsible rule and file.</div></section>`;}
 
 let SRA_SESSIONS=[
  {user:"j.rao · Yokogawa",target:"HMI-01",purpose:"Firmware diagnostic",start:"02:41",mfa:true,rec:true,approver:"OT SOC",status:"Active"},
@@ -2087,10 +2122,10 @@ function vAgent(){
    <form id="chatForm" class="row" style="gap:6px"><input id="chatInput" placeholder="Ask the agent…" autocomplete="off" style="flex:1;min-width:0"><button class="btn" type="submit">Send</button></form></section>`;
 }
 /* ============ RENDER + EVENTS ============ */
-const TITLES={overview:"Command center",alerts:"Live alerts — 24/7 monitoring",incidents:"Incidents",sectors:"Sector view",attack:"ATT&CK ICS map",threatintel:"Threat intelligence",coverage:"Coverage & efficacy",topology:"Network map",hunt:"Threat hunting",agent:"Cortex AI — agent desk",aiops:"AI Intelligence",automation:"Hyperautomation (Reflex)",assets:"Asset inventory",vuln:"Vulnerability & exposure",zones:"Zones & segmentation",sra:"Secure remote access",search:"Search",rules:"Detections",data:"Data & ingestion",integrations:"Integrations & connectors",collection:"Collection & sensors",onboarding:"Pilot onboarding",tuning:"Tuning & baselines",health:"SIEM health",compliance:"Compliance",reports:"Reports & exports",itsm:"ITSM",audit:"Audit trail",platform:"Why NERVE Cortex"};
+const TITLES={overview:"Command center",alerts:"Live alerts — 24/7 monitoring",incidents:"Incidents",sectors:"Sector view",attack:"ATT&CK ICS map",threatintel:"Threat intelligence",coverage:"Coverage & efficacy",topology:"Network map",hunt:"Threat hunting",agent:"Cortex AI — agent desk",aiops:"AI Intelligence",automation:"Hyperautomation (Reflex)",assets:"Asset inventory",vuln:"Vulnerability & exposure",zones:"Zones & segmentation",segment:"Segmentation assurance",sra:"Secure remote access",search:"Search",rules:"Detections",data:"Data & ingestion",integrations:"Integrations & connectors",collection:"Collection & sensors",onboarding:"Pilot onboarding",tuning:"Tuning & baselines",health:"SIEM health",compliance:"Compliance",reports:"Reports & exports",itsm:"ITSM",audit:"Audit trail",platform:"Why NERVE Cortex"};
 function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
-  const V={overview:vOverview,alerts:vAlerts,incidents:vIncidents,sectors:vSector,assets:vAssets,search:vSearch,rules:vRules,attack:vAttack,agent:vAgent,aiops:vAiops,automation:vAutomation,compliance:vCompliance,reports:vReports,itsm:vItsm,audit:vAudit,platform:vPlatform,data:vData,vuln:vVuln,zones:vZones,sra:vSra,threatintel:vTi,coverage:vCoverage,topology:vTopology,hunt:vHunt,integrations:vIntegrations,collection:vCollection,onboarding:vOnboarding,tuning:vTuning,health:vHealth};
+  const V={overview:vOverview,alerts:vAlerts,incidents:vIncidents,sectors:vSector,assets:vAssets,search:vSearch,rules:vRules,attack:vAttack,agent:vAgent,aiops:vAiops,automation:vAutomation,compliance:vCompliance,reports:vReports,itsm:vItsm,audit:vAudit,platform:vPlatform,data:vData,vuln:vVuln,zones:vZones,segment:vSegment,sra:vSra,threatintel:vTi,coverage:vCoverage,topology:vTopology,hunt:vHunt,integrations:vIntegrations,collection:vCollection,onboarding:vOnboarding,tuning:vTuning,health:vHealth};
   if(V[view])document.getElementById("view").innerHTML=V[view]();
   document.getElementById("drawer").innerHTML=assetDrawer();
   document.getElementById("modal").innerHTML=exportModal();
@@ -2221,6 +2256,7 @@ function syncFromBackend(initial){
     LIVE.on=true;
     syncFromBackend(true);              // whole console now reflects backend telemetry
     apiGet("/api/intel").then(d=>{if(d&&d.coverage){LIVE.intel=d;LIVE.coverage=d.coverage;}render();});
+    apiGet("/api/segmentation/report").then(d=>{if(d&&d.findings){LIVE.seg=d;render();}});
     if(!liveTimer)liveTimer=setInterval(()=>syncFromBackend(false),15000);
   });
 })();

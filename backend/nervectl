@@ -126,6 +126,21 @@ def cmd_onboard(_):
     print(f"  baseline ATT&CK-ICS coverage: {cov['pct']}% ({cov['covered']}/{cov['total']})")
 
 
+def cmd_segmentation(_):
+    from app import store, engine, segmentation
+    r = engine.analyse(data.SAMPLE_LOGS)
+    rep = segmentation.assess(r, segmentation.sample_configs())
+    print(f"NERVE Segmentation Assurance — grade {rep['grade']} (score {rep['score']}/100)")
+    pl = rep["planes"]
+    print(f"  planes: intent={pl['intended']} permitted={pl['permitted']} "
+          f"observed={pl['observed']} · {pl['rules_parsed']} rules parsed")
+    print(f"  findings: {sum(rep['counts'].values())} — " +
+          ", ".join(f"{k} {v}" for k, v in rep["counts"].items()))
+    for f in rep["findings"][:8]:
+        arrow = f"{f['from']} -> {f['to']}" if f.get("from") else "(rule)"
+        print(f"  [{f['severity']:<8}] {f['category']:<22} {arrow}: {f['detail']}")
+
+
 def cmd_intel(_):
     from app import intel
     cov = intel.coverage()
@@ -168,6 +183,7 @@ def main():
     sub.add_parser("check").set_defaults(fn=cmd_check)
     sub.add_parser("onboard").set_defaults(fn=cmd_onboard)
     sub.add_parser("intel").set_defaults(fn=cmd_intel)
+    sub.add_parser("segmentation").set_defaults(fn=cmd_segmentation)
     pe = sub.add_parser("export-compliance")
     pe.add_argument("--framework", default=None)
     pe.add_argument("--fmt", default="md", choices=["md", "markdown", "csv", "html", "json"])
