@@ -65,3 +65,4 @@ segmentation:
     broad_rule: 12                 # any/any or any-service allow
     intended_not_permitted: 6      # design wants it, config blocks it (operational gap)
     permitted_unused: 3            # permitted but never used (dead rule / attack surface)
+    shadowed_rule: 2               # redundant rule fully covered by a broader earlier allow

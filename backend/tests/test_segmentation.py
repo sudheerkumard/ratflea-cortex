@@ -131,6 +131,49 @@ def test_phase2_endpoints():
     assert c.get("/api/segmentation/collector").status_code == 200
 
 
+# ---------------------------------------------------------------- Phase 3: hygiene, remediation, drift
+def test_cisco_ios_parser_and_shadow():
+    rules = segmentation.parse("cisco-ios", _sample("cisco-ios.conf"))
+    # wildcard mask 0.0.0.255 -> /24
+    assert any("10.40.2.0/24" in r["src"] and "10.50.1.0/24" in r["dst"] for r in rules)
+    rep = segmentation.assess(_r(), [{"vendor": "cisco-ios", "name": "ios", "text": _sample("cisco-ios.conf")}])
+    # the tcp/502 rule is shadowed by the earlier broad 'ip' rule on the same zones
+    assert any(f["category"] == "shadowed_rule" for f in rep["findings"])
+
+
+def test_remediations_are_ot_safe():
+    rep = segmentation.assess(_r(), segmentation.sample_configs())
+    rem = rep["remediations"]
+    assert rem and all("action" in x and "tier" in x for x in rem)
+    # NO remediation ever touches the process / writes a controller
+    assert all(x["touches_process"] is False for x in rem)
+    # a critical active violation is a boundary block gated by human approval (tier 2)
+    crit = next(x for x in rem if x["category"] == "observed_not_intended")
+    assert crit["tier"] == 2 and crit["auto"] is False and "conduit" in crit["action"]
+
+
+def test_drift_baseline_then_change():
+    base = segmentation.assess(_r(), segmentation.sample_configs())
+    segmentation.set_baseline(base)
+    # same posture -> no drift
+    d0 = segmentation.drift(base)
+    assert not d0["new_violations"] and not d0["new_permitted"]
+    # remove the deliberately-bad configs -> permitted paths drop -> drift detected
+    clean = segmentation.assess(_r(), [{"vendor": "generic", "name": "x", "payload": {"rules": []}}])
+    d1 = segmentation.drift(clean)
+    assert d1["removed_permitted"]      # paths that used to be permitted are gone
+
+
+def test_phase3_endpoints():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    c = TestClient(app)
+    rem = c.get("/api/segmentation/remediations").json()
+    assert rem["remediations"] and all(not x["touches_process"] for x in rem["remediations"])
+    assert c.post("/api/segmentation/baseline").status_code == 200
+    assert c.get("/api/segmentation/drift").status_code == 200
+
+
 def test_generic_rules_and_endpoint():
     from fastapi.testclient import TestClient
     from app.main import app

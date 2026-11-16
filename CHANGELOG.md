@@ -16,6 +16,12 @@ All notable changes to this product. Proprietary and unpublished work of Sudheer
   permitted path back to the exact rule, file and line, inside the three-plane model.
 - **Scheduled config collection (Phase 2):** air-gapped-safe collector that
   re-assesses automatically; `GET /api/segmentation/collector`, `POST .../collect`.
+- **Phase 3 — active & continuous:** OT-safe tiered **remediations** (boundary
+  actions at the conduit, never a controller write; `touches_process:false`) via
+  `GET /api/segmentation/remediations`; **segmentation drift** vs a baseline via
+  `GET /api/segmentation/drift` + `POST .../baseline`; **rule hygiene** (shadowed/
+  redundant rules); **Cisco IOS** parser (wildcard masks). Console gains a
+  recommended-fixes panel and a live path-trace input.
 - Surfaces: `/api/segmentation/*`, `nervectl segmentation`, and a new console
   **Segmentation assurance** view (live-wired with an embedded demo fallback).
 - `docs/SEGMENTATION.md`. Tests: `test_segmentation.py` (15). Full suite 90 passed.

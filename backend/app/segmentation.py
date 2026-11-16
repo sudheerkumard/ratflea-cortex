@@ -29,8 +29,10 @@ from __future__ import annotations
 
 import ipaddress
 import re
+from datetime import datetime, timezone
 
 from . import data
+from . import nerve_config
 
 
 def _policy() -> dict:
@@ -221,12 +223,55 @@ def parse_generic(obj, fname: str = "generic") -> list:
     return out
 
 
+def _wild_to_cidr(ip, wild):
+    try:
+        inv = int(ipaddress.ip_address("255.255.255.255")) ^ int(ipaddress.ip_address(wild))
+        return str(ipaddress.ip_network(f"{ip}/{ipaddress.ip_address(inv)}", strict=False))
+    except ValueError:
+        return None
+
+
+def parse_cisco_ios(text: str, fname: str = "cisco-ios") -> list:
+    """Cisco IOS: 'ip access-list extended NAME' with wildcard-mask permit/deny lines."""
+    rules, acl = [], None
+
+    def addr(toks, j):
+        if toks[j] == "any":
+            return "any", j + 1
+        if toks[j] == "host":
+            return f"{toks[j+1]}/32", j + 2
+        return (_wild_to_cidr(toks[j], toks[j + 1]) or "any"), j + 2
+
+    for i, ln in enumerate(text.splitlines()):
+        s = ln.strip()
+        m = re.match(r'ip access-list extended (\S+)', s)
+        if m:
+            acl = m.group(1); continue
+        pm = re.match(r'(permit|deny) (\S+) (.*)', s)
+        if not pm or acl is None:
+            continue
+        rest = pm.group(3).split()
+        try:
+            src, k = addr(rest, 0)
+            dst, k = addr(rest, k)
+            svc = pm.group(2)
+            if k < len(rest) and rest[k] == "eq":
+                svc = f"{pm.group(2)}/{rest[k+1]}"
+        except IndexError:
+            continue
+        rules.append({"name": acl, "action": "allow" if pm.group(1) == "permit" else "deny",
+                      "src": src, "dst": dst, "service": svc, "vendor": "cisco-ios",
+                      "file": fname, "line": i + 1, "raw": s})
+    return rules
+
+
 _PARSERS = {"paloalto": parse_paloalto, "pan-os": parse_paloalto,
             "cisco-asa": parse_cisco_asa, "asa": parse_cisco_asa, "cisco": parse_cisco_asa,
+            "cisco-ios": parse_cisco_ios, "ios": parse_cisco_ios,
             "fortinet": parse_fortinet, "fortigate": parse_fortinet,
             "juniper": parse_juniper, "srx": parse_juniper, "junos": parse_juniper,
             "generic": parse_generic}
-SUPPORTED = ["paloalto", "cisco-asa", "fortinet", "juniper", "generic"]
+SUPPORTED = ["paloalto", "cisco-asa", "cisco-ios", "fortinet", "juniper", "generic"]
 
 
 def parse(vendor: str, payload, fname: str = "") -> list:
@@ -310,7 +355,76 @@ _STD = {
     "broad_rule": ["IEC 62443 SR 5.2", "NERC CIP-005 R1"],
     "intended_not_permitted": ["IEC 62443 SR 5.1"],
     "permitted_unused": ["IEC 62443 SR 5.2"],
+    "shadowed_rule": ["IEC 62443 SR 5.2"],
 }
+
+# finding -> OT-safe remediation. Segmentation fixes are BOUNDARY actions at the
+# IT/OT conduit — never a controller write — so they honour the same safety
+# invariants as every NERVE response (tiered, human-gated near the process).
+_REMEDY = {
+    "observed_not_intended":  ("Block {a} → {b} at the IT/OT conduit firewall and remove/tighten the permitting rule", 2),
+    "inbound_to_isolated":    ("Remove the inbound permit to {b}; enforce a one-way/diode path to the safety zone", 2),
+    "permitted_not_intended": ("Scope or remove the rule that permits {a} → {b} to match the approved design", 2),
+    "observed_not_permitted": ("Investigate the shadow path {a} → {b}; add an explicit rule or block it at the conduit", 1),
+    "broad_rule":             ("Replace the overly broad any/any rule with least-privilege rules", 2),
+    "intended_not_permitted": ("Implement the approved conduit {a} → {b} with a scoped rule", 0),
+    "permitted_unused":       ("Remove the dead rule (permitted but never used — unnecessary attack surface)", 0),
+    "shadowed_rule":          ("Remove the shadowed/redundant rule", 0),
+}
+_APPROVAL = {0: "Autonomous (config ticket)", 1: "Autonomous + 1 analyst",
+             2: "SOC + network owner approval", 3: "Recommend-only"}
+
+
+def remediate(report: dict) -> list:
+    saf = getattr(nerve_config, "SAFETY", {}) or {}
+    max_auto = int(saf.get("max_autonomous_tier", 1))
+    out = []
+    for f in report.get("findings", []):
+        tmpl, tier = _REMEDY.get(f["category"], ("Review and remediate", 1))
+        rule = (f.get("rules") or [{}])[0]
+        out.append({"category": f["category"], "severity": f["severity"],
+                    "from": f.get("from"), "to": f.get("to"),
+                    "action": tmpl.format(a=f.get("from") or "", b=f.get("to") or ""),
+                    "tier": tier, "approval": _APPROVAL.get(tier, "Review"),
+                    "auto": tier <= max_auto, "touches_process": False,
+                    "rule": rule.get("name"), "file": rule.get("file"), "line": rule.get("line"),
+                    "note": "Boundary action at the IT/OT conduit — no controller write; honours the controller-write ban."})
+    return out
+
+
+# --------------------------------------------------------------------------- drift
+_BASELINE = {"posture": None, "at": None}
+
+
+def _posture(report):
+    return {
+        "violations": {(f.get("from"), f.get("to"), f["category"]) for f in report.get("findings", [])},
+        "permitted": {(c["from"], c["to"]) for c in report.get("matrix", []) if c.get("permitted")},
+    }
+
+
+def set_baseline(report) -> dict:
+    _BASELINE["posture"] = _posture(report)
+    _BASELINE["at"] = datetime.now(timezone.utc).isoformat()
+    return {"baseline_set": True, "at": _BASELINE["at"]}
+
+
+def drift(report) -> dict:
+    cur = _posture(report)
+    if not _BASELINE["posture"]:
+        set_baseline(report)
+        return {"baseline": True, "at": _BASELINE["at"], "new_violations": [], "resolved": [],
+                "new_permitted": [], "removed_permitted": []}
+    b = _BASELINE["posture"]
+    def _pairs(s):
+        return [{"from": x[0], "to": x[1], "category": x[2]} for x in s]
+    return {
+        "baseline": False, "baseline_at": _BASELINE["at"],
+        "new_violations": _pairs(cur["violations"] - b["violations"]),
+        "resolved": _pairs(b["violations"] - cur["violations"]),
+        "new_permitted": [{"from": a, "to": c} for (a, c) in (cur["permitted"] - b["permitted"])],
+        "removed_permitted": [{"from": a, "to": c} for (a, c) in (b["permitted"] - cur["permitted"])],
+    }
 
 
 def assess(result: dict, configs: list) -> dict:
@@ -377,6 +491,20 @@ def assess(result: dict, configs: list) -> dict:
         findings.append(_fin("broad_rule", sev, None, None,
                              f"overly broad rule '{r['name']}' ({r['src']} → {r['dst']} / {r['service']})", [r]))
 
+    # rule hygiene: a rule whose zones are fully covered by an earlier broader allow
+    for idx, r in enumerate(allow):
+        rs, rd = zones_for(r["src"], subnets), zones_for(r["dst"], subnets)
+        if not rs or not rd:
+            continue
+        for pr in allow[:idx]:
+            ps, pd = zones_for(pr["src"], subnets), zones_for(pr["dst"], subnets)
+            svc_cov = pr["service"] in ("any", None, "", "ip") or pr["service"] == r["service"]
+            if rs <= ps and rd <= pd and svc_cov and pr is not r:
+                findings.append(_fin("shadowed_rule", "Low", None, None,
+                                     f"rule '{r['name']}' ({r['file']}:{r.get('line')}) is shadowed by earlier broader rule '{pr['name']}'",
+                                     [r, pr]))
+                break
+
     for f in findings:
         f["standards"] = _STD.get(f["category"], [])
     sev_rank = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
@@ -389,7 +517,7 @@ def assess(result: dict, configs: list) -> dict:
     for f in findings:
         counts[f["category"]] = counts.get(f["category"], 0) + 1
 
-    return {
+    rep = {
         "product": "NERVE Cortex — Segmentation Assurance",
         "zones": [s["zone"] for s in subnets],
         "planes": {"intended": len(intended), "permitted": len(permitted),
@@ -398,6 +526,8 @@ def assess(result: dict, configs: list) -> dict:
         "findings": findings, "counts": counts,
         "matrix": _matrix(subnets, intended, permitted, observed, pol),
     }
+    rep["remediations"] = remediate(rep)       # OT-safe, tiered fixes (loop closer)
+    return rep
 
 
 def _matrix(subnets, intended, permitted, observed, pol):
@@ -554,7 +684,8 @@ def sample_configs() -> list:
     out = []
     if d:
         for vendor, fn in (("paloalto", "paloalto.conf"), ("cisco-asa", "cisco-asa.conf"),
-                           ("fortinet", "fortinet.conf"), ("juniper", "juniper.conf")):
+                           ("cisco-ios", "cisco-ios.conf"), ("fortinet", "fortinet.conf"),
+                           ("juniper", "juniper.conf")):
             p = os.path.join(d, fn)
             if os.path.exists(p):
                 out.append({"vendor": vendor, "name": fn, "text": open(p, encoding="utf-8").read()})

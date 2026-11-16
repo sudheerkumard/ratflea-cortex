@@ -468,6 +468,29 @@ def segmentation_collect():
     return segmentation.collect_once()
 
 
+@app.get("/api/segmentation/remediations")
+def segmentation_remediations():
+    """OT-safe, tiered remediations for the current findings — boundary actions at the
+    IT/OT conduit, never a controller write (honours the safety invariants)."""
+    rep = segmentation.assess(STATE["result"], segmentation.current_configs())
+    return {"score": rep["score"], "grade": rep["grade"], "remediations": rep["remediations"]}
+
+
+@app.get("/api/segmentation/drift")
+def segmentation_drift():
+    """Segmentation-posture drift since the baseline (new violations, resolved,
+    new/removed permitted paths) — continuous, not point-in-time."""
+    rep = segmentation.assess(STATE["result"], segmentation.current_configs())
+    return segmentation.drift(rep)
+
+
+@app.post("/api/segmentation/baseline", dependencies=[Depends(security.require_role("analyst"))])
+def segmentation_baseline():
+    """Set the current posture as the drift baseline."""
+    rep = segmentation.assess(STATE["result"], segmentation.current_configs())
+    return segmentation.set_baseline(rep)
+
+
 class SegAssessBody(BaseModel):
     configs: list                    # [{vendor, name, text} | {vendor, name, payload}]
 

@@ -27,6 +27,7 @@ IEC 62443 and NERC CIP-005 and traced to the responsible rule, file and line.
 | `broad_rule` | overly broad `any/any` or any-service allow | High / Medium |
 | `intended_not_permitted` | design approves a conduit no rule implements (operational gap) | Medium |
 | `permitted_unused` | permitted + approved but never observed (dead rule / surface) | Low |
+| `shadowed_rule` | a rule fully covered by an earlier broader allow (redundant) | Low |
 
 The signature output a config-only tool cannot produce: *the firewall permitted
 the exact `Enterprise → Process` path the attacker observably used, and it was
@@ -34,15 +35,31 @@ never in the design.*
 
 ## Supported inputs (Phase 1–2)
 
-- **Parsers:** Palo Alto (PAN-OS `set`), Cisco ASA (`access-list`), FortiGate
-  (`config firewall policy`), Juniper SRX (`set security policies`), and a
-  generic JSON ruleset. Each parsed rule carries `file` + `line` for traceability.
+- **Parsers:** Palo Alto (PAN-OS `set`), Cisco ASA (`access-list`), Cisco IOS
+  (`ip access-list` with wildcard masks), FortiGate (`config firewall policy`),
+  Juniper SRX (`set security policies`), and a generic JSON ruleset. Each parsed
+  rule carries `file` + `line` for traceability.
 - **Path analysis:** for any `src → dst` (IP, asset or zone), trace the permitted
   path back to the exact rule(s), file and line — inside the three-plane model,
   so the result also states whether the path is *approved* and *in use*.
 - **Scheduled collection:** configs are collected on a schedule. Air-gapped-safe
   by default (stage files into a drop directory, or plug a per-device SSH/API
   fetcher). Collection re-assesses automatically.
+- **Rule hygiene:** shadowed / redundant rules (fully covered by an earlier
+  broader allow) are flagged.
+
+## Phase 3 — active and continuous (NERVE's edge)
+
+A config-only validator produces a report. NERVE closes the loop:
+
+- **OT-safe remediation.** Every finding becomes a tiered, approval-gated action
+  at the IT/OT conduit — *block this path, scope this rule, remove this dead rule*
+  — and **never a controller write**. Remediations carry `touches_process: false`
+  and honour the same safety invariants as every NERVE response, so they can drop
+  straight into the SOAR queue without risking the plant.
+- **Segmentation drift.** Posture is compared against a baseline on every
+  collection/assessment: a *new permitted path*, a *new violation*, or a
+  *resolved* one is surfaced continuously — not once a year in an audit.
 
 ## Interfaces
 
@@ -50,8 +67,11 @@ never in the design.*
 - `GET  /api/segmentation/report` — full three-plane reconciliation + score
 - `GET  /api/segmentation/path?src=&dst=` — rule→file→line path analysis
 - `GET  /api/segmentation/collector` — scheduled-collection status
+- `GET  /api/segmentation/remediations` — OT-safe tiered fixes for current findings
+- `GET  /api/segmentation/drift` — posture drift since baseline
 - `POST /api/segmentation/assess` — assess uploaded configs (analyst)
 - `POST /api/segmentation/collect` — force a collection cycle (admin)
+- `POST /api/segmentation/baseline` — set the drift baseline (analyst)
 - CLI: `nervectl segmentation`
 - Console: **Segmentation assurance** view
 
