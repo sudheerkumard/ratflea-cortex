@@ -170,8 +170,11 @@ class SqlStore(Store):
                 "dialect": self.engine.dialect.name}
 
     def _latest_run(self, conn):
+        # order by created_at (populated, ISO-8601, portable) — NOT seq, which has
+        # no DB sequence on a non-PK column in PostgreSQL and would be NULL.
         row = conn.execute(self.sa.select(self.t_runs.c.run_id)
-                           .order_by(self.t_runs.c.seq.desc()).limit(1)).first()
+                           .order_by(self.t_runs.c.created_at.desc(),
+                                     self.t_runs.c.run_id.desc()).limit(1)).first()
         return row[0] if row else None
 
     def save_analysis(self, scenario, snapshot):
@@ -187,11 +190,22 @@ class SqlStore(Store):
                      "title": i.get("title", ""), "doc": json.dumps(i)} for i in inc])
             al = snapshot.get("alerts", [])
             if al:
+                # alerts may be slim (rule_id/severity/engine) or full (nested rule) —
+                # handle both so streamed and batch analyses persist identically.
+                def _f(a, slim_key, *rule_keys):
+                    if a.get(slim_key) is not None:
+                        return a.get(slim_key)
+                    r = a.get("rule") or {}
+                    for k in rule_keys:
+                        if r.get(k) is not None:
+                            return r.get(k)
+                    return None
                 conn.execute(sa.insert(self.t_alert), [
-                    {"run_id": run_id, "aid": (a.get("rule") or {}).get("id"),
-                     "ts": str(a.get("t", "")), "severity": (a.get("rule") or {}).get("sev"),
-                     "engine": (a.get("rule") or {}).get("eng"),
-                     "rule_id": (a.get("rule") or {}).get("id"),
+                    {"run_id": run_id, "aid": _f(a, "rule_id", "id"),
+                     "ts": a.get("ts") or str(a.get("t", "")),
+                     "severity": _f(a, "severity", "sev"),
+                     "engine": _f(a, "engine", "eng"),
+                     "rule_id": _f(a, "rule_id", "id"),
                      "host": a.get("host", ""), "detail": a.get("detail", ""),
                      "doc": json.dumps(a)} for a in al])
             ev = snapshot.get("events", [])
@@ -200,9 +214,10 @@ class SqlStore(Store):
                     {"run_id": run_id, "ts": str(e.get("ts", "")), "source": e.get("source", ""),
                      "domain": e.get("domain", ""), "host": e.get("host", ""),
                      "summary": e.get("summary", "")} for e in ev])
-            # prune old runs
+            # prune old runs (keep newest N by created_at — never by the unsequenced seq)
             keep = [r[0] for r in conn.execute(sa.select(self.t_runs.c.run_id)
-                    .order_by(self.t_runs.c.seq.desc()).limit(self.keep_runs))]
+                    .order_by(self.t_runs.c.created_at.desc(),
+                              self.t_runs.c.run_id.desc()).limit(self.keep_runs))]
             if keep:
                 for t in (self.t_inc, self.t_alert, self.t_event):
                     conn.execute(sa.delete(t).where(t.c.run_id.notin_(keep)))
@@ -268,7 +283,7 @@ class SqlStore(Store):
             rows = conn.execute(sa.select(
                 self.t_audit.c.id, self.t_audit.c.at, self.t_audit.c.actor,
                 self.t_audit.c.action, self.t_audit.c.detail)
-                .order_by(self.t_audit.c.seq.desc()).limit(limit))
+                .order_by(self.t_audit.c.at.desc(), self.t_audit.c.id.desc()).limit(limit))
             return [dict(r._mapping) for r in rows]
 
 

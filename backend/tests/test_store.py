@@ -44,6 +44,31 @@ def test_sql_store_persists_across_instances(tmp_path):
     assert s2.counts()["incidents"] == 1    # data survived -> truly persistent
 
 
+def test_sql_store_persists_slim_alerts(tmp_path):
+    """Streaming persists SLIM alerts (rule_id/severity/engine) — columns must fill
+    for both slim and full shapes, not only the nested-rule shape."""
+    dsn = f"sqlite:///{tmp_path/'slim.db'}"
+    s = store.SqlStore(dsn)
+    slim = {"incidents": [], "events": [],
+            "alerts": [{"id": "A1", "rule_id": "CTX-P-01", "severity": "High",
+                        "engine": "Protocol", "detail": "modbus write", "ts": "2026-11-16T09:00:00Z"}]}
+    s.save_analysis("live", slim)
+    a = s.recent_alerts()[0]
+    assert a["rule_id"] == "CTX-P-01" and a["severity"] == "High" and a["engine"] == "Protocol"
+
+
+def test_sql_store_latest_run_ordering(tmp_path):
+    """recent_* must return the NEWEST run — ordering can't rely on an unsequenced
+    seq column (NULL on PostgreSQL)."""
+    dsn = f"sqlite:///{tmp_path/'runs.db'}"
+    s = store.SqlStore(dsn)
+    s.save_analysis("run-old", {"incidents": [{"id": "OLD", "sev": "Low", "title": "old"}],
+                                "alerts": [], "events": []})
+    s.save_analysis("run-new", {"incidents": [{"id": "NEW", "sev": "High", "title": "new"}],
+                                "alerts": [], "events": []})
+    assert s.recent_incidents()[0]["id"] == "NEW"
+
+
 def test_make_store_falls_back_to_memory(monkeypatch):
     monkeypatch.setenv("NERVE_STORE", "does-not-exist")
     assert store.make_store().kind == "memory"
