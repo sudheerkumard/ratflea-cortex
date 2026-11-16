@@ -9,9 +9,12 @@ industrial environment: safety. Its defining idea is simple to state and hard to
 a human or an AI can extend continuously, wrapped by a set of safety guarantees that <strong>no update can
 weaken.</strong> This paper explains how that works, where the platform is strong, and — just as important —
 what it does not do.</p>
-<p>We have tried to write the document we would want to receive as a buyer: evidence before claims, sourced
-statistics, honest limitations, and diagrams that show the real mechanism rather than a marketing shape.</p>
-<p class="fwsig">Sudheer Kumar<br><span>Security Architect · NERVE Platform</span></p>
+<p>This edition reflects the platform at <strong>version 1.2</strong>: config-driven physics models,
+sensor-agnostic ingestion, threat-intelligence automation, natural-language hunting, guided onboarding,
+mapped compliance evidence and production-grade observability — all shipped and tested. We have tried to
+write the document we would want to receive as a buyer: evidence before claims, sourced statistics, honest
+limitations, real screenshots, and diagrams that show the mechanism rather than a marketing shape.</p>
+<p class="fwsig">Sudheer Kumar<br><span>Security Architect · NERVE Platform · www.nervesecu.co.in</span></p>
 </div>
 
 ## 1. The industrial security challenge
@@ -87,14 +90,16 @@ central engineering problem NERVE Cortex solves. Chapters 5 and 6 explain how.
 
 ![How NERVE Cortex works](img/how-it-works.png)
 
-- **Collect** — native passive, read-only sensors (and third-party sensor ingestion) across OT, IIoT and IoT.
+- **Collect** — native passive, read-only sensors across OT, IIoT and IoT, *and* sensor-agnostic ingestion:
+  alerts from Nozomi, Claroty, Dragos or any CEF source are normalised into native telemetry and re-detected.
 - **Understand** — deep protocol inspection decodes traffic to the process variable; six detection engines,
-  including a physics/process-aware engine, run against it.
-- **Decide** — an agentic AI analyst correlates weak signals into incidents, enriches them with live threat
-  intelligence, predicts the likely next move, and simulates a response.
+  including a config-driven physics/process-aware engine, run against it.
+- **Decide** — an agentic AI analyst correlates weak signals into incidents, enriches them with automated
+  threat intelligence, attributes the activity to tracked adversaries, predicts the likely next move, and
+  simulates a response.
 - **Act safely** — response is gated by safety tiers and modelled on a process digital-twin first; the
   platform never writes to a controller autonomously.
-- **Govern** — a SOC console, a measurable coverage score, compliance mapping and a tamper-evident audit.
+- **Govern** — a SOC console, a measurable coverage score, compliance evidence and a tamper-evident audit.
 
 ## 5. The safety governance model
 
@@ -128,10 +133,11 @@ Because the protected fields are not themselves an editable target, the engine c
 without ever becoming unsafe. *(This mechanism is a proprietary innovation; a patent application is in
 preparation.)*
 
-**2 — Physics / process-aware detection.** Beyond protocol and signature rules, NERVE Cortex evaluates
-whether a *protocol-valid* command is *physically* plausible for the monitored process — for example, a
-setpoint or breaker command that is syntactically correct but would drive the process into an unsafe state.
-This catches attacks engineered to look legitimate on the wire.
+**2 — Config-driven physics / process-aware detection.** Beyond protocol and signature rules, NERVE Cortex
+evaluates whether a *protocol-valid* command is *physically* plausible for the monitored process — a setpoint
+moved faster than the process can safely ramp, a safety-trip threshold shifted toward an unsafe value, an
+interlock violated, or a live sensor frozen (loss of view). Each model is defined in configuration and
+commissioned to the real plant envelope, so adding or tuning one is a config change, not a code release.
 
 **3 — Simulate-before-act response.** Every process-adjacent response is first modelled against a digital
 representation of the process. If the simulation predicts a safety violation, the action is blocked. Low-risk,
@@ -155,8 +161,8 @@ that wraps the stack.
 
 The configuration plane is the single source of truth: schema-validated, LLM-updatable, hot-reloaded on a
 single edit, and — critically — carrying the protected safety invariants described in Chapter 5. The
-data-security plane enforces TLS and encryption at rest, role-based access, data residency and a
-tamper-evident audit across every layer.
+data-security plane enforces TLS and encryption at rest, role-based access, rate limiting, data residency and
+a tamper-evident audit across every layer.
 
 ## 8. The incident response lifecycle
 
@@ -182,8 +188,8 @@ a customer incident.*
    protocol-valid instruction that should not be issued here, now.
 4. **Correlation.** NERVE Cortex joins the remote session and the commands into a single incident and maps it
    onto the ICS kill chain and the Purdue attack path.
-5. **AI investigation.** The agentic analyst matches the techniques to an active ICS adversary via live
-   intelligence, and predicts the likely next move.
+5. **AI investigation.** The agentic analyst attributes the techniques to an active ICS adversary via the
+   automated intel feed, and predicts the likely next move.
 6. **Safe response.** The proposed response is simulated on the process twin. Reversible actions run
    automatically; anything that would touch the signalling controller is held for human approval. The
    controller-write ban holds throughout.
@@ -197,39 +203,86 @@ The point: the same safety guarantees that make the response trustworthy are the
 <p class="principle">Principle — posture is a number, and gaps are a backlog — not a feeling and not a secret.</p>
 
 NERVE Cortex continuously computes a coverage score from the live detection library: ATT&CK for ICS technique
-coverage, coverage of the specific techniques used by active adversaries, and capability coverage. Gaps are
-surfaced as a prioritised detection-engineering backlog rather than hidden. This gives security leaders a
-defensible, measurable posture, and gives engineers a clear place to improve next.
+coverage, coverage of the specific techniques used by active adversaries (threat-informed defense), and
+capability coverage. Every detection is attributed to the tracked adversaries whose ATT&CK-for-ICS techniques
+it covers, so the score answers the question that matters — *would we catch the groups aimed at plants like
+ours?* Gaps are surfaced as a prioritised detection-engineering backlog rather than hidden.
 
-## 11. Security, data protection & privacy
+## 11. The platform in action
+
+<p class="principle">Principle — a security product earns trust by being shown, not just described.</p>
+
+The screenshots below are from the live NERVE Cortex console. The **Command center** gives a 24/7 picture —
+severity mix, alert volume, detections by engine (including the physics engine), and the incidents that need
+a look — all computed from the engine's current telemetry.
+
+![NERVE Cortex Command center](img/console-cmd-center.png)
+
+**Coverage & efficacy** turns posture into a measured number: ATT&CK-for-ICS technique coverage, per-adversary
+playbook coverage, and where NERVE sits against the market — built from the live detection library.
+
+![Coverage and efficacy](img/console-coverage.png)
+
+## 12. Operating the platform: intel, hunting, onboarding & evidence
+
+<p class="principle">Principle — the day-to-day work of a SOC — attribute, hunt, onboard, prove — is built in, not bolted on.</p>
+
+**Automated threat intelligence & attribution.** NERVE Cortex auto-enriches every event against an indicator
+set and tracked-adversary map (CISA KEV, MITRE ATT&CK for ICS, MISP, Dragos WorldView), attributing activity
+to groups such as BAUXITE, VOLTZITE, ELECTRUM and XENOTIME and feeding the threat-informed coverage score.
+
+![Threat intelligence and attribution](img/console-threat-intel.png)
+
+**Natural-language hunting.** An analyst asks a question in plain language — *"critical OT writes to exposed
+controllers"* — and NERVE translates it into a structured filter over severity, engine, technique, protocol,
+asset and exposure, then queries the engine. Prebuilt and saved hunts turn a coverage gap into a hunt today
+and a detection tomorrow.
+
+![Natural-language threat hunting](img/console-hunt.png)
+
+**Guided onboarding.** A pilot follows a fixed, checkable sequence — confirm connectivity, register each
+sensor or feed, push a test event, verify data flow, capture a baseline coverage score — so going live is
+low-risk and measurable rather than a leap of faith.
+
+![Guided pilot onboarding](img/console-onboarding.png)
+
+**Compliance evidence export.** For each control, NERVE links the live detections that evidence it (via the
+IEC 62443 security-requirement tags the rules carry), attaches the tamper-evident audit excerpt and the
+coverage score, and emits a SHA-256-manifested bundle in JSON, CSV, HTML or Markdown — an attestation an
+auditor can consume directly.
+
+## 13. Security, data protection & privacy
 
 <p class="principle">Principle — your data stays in your environment, and the platform is hardened by default.</p>
 
 - **Your data stays in your environment** — on-premises, private cloud or air-gapped. NERVE Cortex is not a
   multi-tenant service and performs no "phone-home".
-- **Secure by default** — authenticated, role-based access; encryption in transit and at rest; hardened,
-  least-privilege containers; default-deny network egress.
+- **Secure by default** — authenticated, role-based access (four least-privilege roles); encryption in transit
+  and at rest; hardened, least-privilege containers; default-deny network egress; per-client rate limiting; a
+  fail-fast production preflight that refuses to boot on an unsafe misconfiguration.
 - **In-tenant AI** — the AI runs inside your environment; your telemetry is never sent out for training.
 - **Passive and safe** — collection on safety-critical segments is read-only, with a data-diode uplink
   supported for the most sensitive zones.
 - **Privacy by design** — only the telemetry required for detection is processed, retention is configurable
   to the operator's evidence policy, and the audit trail records who did what, when.
 
-## 12. Deployment & operations
+## 14. Deployment & operations
 
 <p class="principle">Principle — start in a single command, scale to a hardened production footprint, support the air-gapped site.</p>
 
 - **Proof of concept** — a single container stands the platform up with representative scenarios, for
   evaluation in minutes.
 - **Production** — hardened Docker or Kubernetes with TLS, role-based access and a durable datastore
-  (PostgreSQL / OpenSearch); streaming ingestion connects real sensor and log feeds.
+  (PostgreSQL / OpenSearch). Streaming ingestion connects real feeds over syslog, MQTT, Kafka or HTTP push,
+  and third-party sensor adapters; a Prometheus `/metrics` endpoint, health and readiness probes and
+  structured logging make it observable.
 - **Air-gapped** — an offline installation path for sites with no outbound connectivity, with intelligence
   and content delivered out-of-band.
 
 Moving from evaluation to production connects your real feeds and a durable datastore; the engine, console,
 configuration and safety logic are unchanged by that step.
 
-## 13. Industry coverage
+## 15. Industry coverage
 
 <p class="principle">Principle — tuned content, not a generic ruleset, for every industry NERVE Cortex serves.</p>
 
@@ -239,7 +292,7 @@ aviation, manufacturing, pharma & life sciences, food & beverage, mining & metal
 centers and healthcare.** Each pack maps to the relevant standards (IEC 62443, NERC CIP, CLC/TS 50701 and
 others).
 
-## 14. Practical considerations & limitations
+## 16. Practical considerations & limitations
 
 <p class="principle">Principle — we state trade-offs plainly, because that is how trust is earned.</p>
 
@@ -254,7 +307,7 @@ others).
 - **Coverage figures are environment-specific.** A coverage score reflects the customer's own detection
   content and data, and will differ between environments.
 
-## 15. Standards & compliance alignment
+## 17. Standards & compliance alignment
 
 <p class="principle">Principle — detection and governance map to the frameworks auditors and regulators already use.</p>
 
@@ -267,10 +320,10 @@ infrastructure operators:
 - **NERC CIP** — North American bulk electric system.
 - **Sector and national regulations** — mapped per industry content pack.
 
-The compliance module turns detections and audit records into mapped evidence, reducing the manual effort of
-demonstrating conformance.
+The compliance module turns detections and audit records into mapped, hashed evidence, reducing the manual
+effort of demonstrating conformance.
 
-## 16. Roadmap
+## 18. Roadmap
 
 <p class="principle">Principle — an honest view of what is proven today and what is planned next.</p>
 
@@ -279,14 +332,15 @@ demonstrating conformance.
 Items under **Now** are available today. Items under **Next** and **Later** are intentions that reflect
 current planning, not commitments, and may change.
 
-## 17. Conclusion
+## 19. Conclusion
 
 OT security has reached the point where seeing an attack is not enough — defenders need to act on it, safely,
 on one platform. NERVE Cortex is built for exactly that: OT-native detection, AI-driven investigation, and a
 response layer governed by safety invariants that no update can weaken.
 
 **The next step is a low-risk evaluation:** a proof of concept you can stand up in a single command, followed
-by a guided pilot against live telemetry in your own environment, with your data staying in place.
+by a guided pilot against live telemetry in your own environment, with your data staying in place. To start a
+conversation or request a pilot, visit **www.nervesecu.co.in**.
 
 ## Appendix A. References
 
@@ -295,11 +349,13 @@ by a guided pilot against live telemetry in your own environment, with your data
 3. MITRE, *ATT&CK for ICS* — https://attack.mitre.org/matrices/ics/
 4. International Electrotechnical Commission, *IEC 62443* series (industrial automation and control systems security).
 5. CENELEC, *CLC/TS 50701* (railway applications — cybersecurity).
+6. NERVE Security — *www.nervesecu.co.in*
 
 <div class="backnote">
 <b>About.</b> NERVE Cortex is a proprietary OT/IIoT/IoT security platform created by Sudheer Kumar, Security
-Architect, as part of the NERVE platform, delivered entirely within the customer's environment.<br><br>
-<i>Proprietary &amp; Confidential · NERVE Cortex · 2026. Provided for evaluation. Statistics are attributed to
-their sources and dated; comparative statements reflect NERVE Cortex's own assessment and are not certified
-third-party benchmarks.</i>
+Architect, as part of the NERVE platform (<b>www.nervesecu.co.in</b>), delivered entirely within the
+customer's environment.<br><br>
+<i>Proprietary &amp; Confidential · NERVE Cortex · Platform v1.2 · 2026. Provided for evaluation. Screenshots
+are from the live console on a demonstration dataset. Statistics are attributed to their sources and dated;
+comparative statements reflect NERVE Cortex's own assessment and are not certified third-party benchmarks.</i>
 </div>
