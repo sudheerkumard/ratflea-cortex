@@ -33,7 +33,7 @@ target is internet-facing, carries a known-exploited vulnerability, or sits on a
   sources  logs  │  main.py  ── routes ──┐                                              │
   ───────────────┼──▶ /api/ingest        │   engine.py                                  │
   WIN EDR AUTH   │                        ├─ parse()      line → common schema          │
-  FW RA DNS      │                        ├─ detect()     6 engines, 23 rules            │
+  FW RA DNS      │                        ├─ detect()     8 engines, 173 rules            │
   ICS HIST WIFI  │                        ├─ correlate()  union-find entity graph        │
   MQTT IOT       │                        ├─ kill_chain() ICS Cyber Kill Chain (2 stage) │
                  │                        └─ attack_path()Purdue-layered movement        │
@@ -51,7 +51,7 @@ target is internet-facing, carries a known-exploited vulnerability, or sits on a
 1. **Parse** — every source line `<ts> <SOURCE> k=v …` is normalised into a common event schema
    (timestamp, source, domain IT/OT, src/dst asset, user, summary). Asset enrichment joins against
    the NERVE graph (Purdue level, criticality, exposure, CVEs).
-2. **Detect** — six engines run over the stream:
+2. **Detect** — eight engines run over the stream:
    - **Protocol** — who issued which operation to which controller (writes, program downloads,
      mode changes, firmware, restarts, SIS/TriStation, unknown masters).
    - **Physics** — setpoints vs safe envelope, alarm-limit tampering.
@@ -60,6 +60,15 @@ target is internet-facing, carries a known-exploited vulnerability, or sits on a
      precursors, IT brute force / credential dumping.
    - **Sequence** — ordered combinations across engines and with OT-ASM exposure.
    - **IIoT/IoT** — MQTT beaconing to unknown endpoints, exposed devices with default credentials.
+   - **Intel** — IoC / signature / known-bad-infrastructure matches from the threat-intel feeds.
+   - **Identity** — OT identity & access misuse (service-account interactive logon, dormant-account
+     reactivation, MFA bypass, impossible travel, credential reuse across zones).
+
+   The library ships **173 detections with ≥1 rule mapped to every ATT&CK-for-ICS technique**, across
+   all major OT protocols (Modbus, DNP3, IEC-104/61850, OPC-UA, CIP, S7, PROFINET, BACnet, …) and
+   sectors (power, water, oil & gas, manufacturing, building automation, rail, pharma/chemical,
+   maritime). Most are **declarative**: a rule carries a `when:` block the engine evaluates generically,
+   so adding a detection is a config change — no code release.
 3. **Score** — `severity × asset-criticality + exposure boost (exposed +15, KEV +10)`.
 4. **Correlate** — alerts sharing a user/host/controller within 72 h merge into one incident; the
    incident score adds a bonus per ICS tactic advanced and for cross-domain chains.

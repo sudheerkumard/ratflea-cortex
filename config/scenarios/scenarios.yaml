@@ -69,7 +69,33 @@ scenarios:
 
       2026-10-25T02:42:30Z ICS proto=enipcip src=10.20.4.31 dst=10.50.1.21 func=download block=PLC2
 
-      2026-10-25T02:43:10Z ICS proto=opcua src=10.50.1.99 dst=10.40.2.30 func=write node=Pump1.Cmd'
+      2026-10-25T02:43:10Z ICS proto=opcua src=10.50.1.99 dst=10.40.2.30 func=write node=Pump1.Cmd
+
+      2026-10-25T03:12:00Z ICS proto=profinet src=10.20.4.31 dst=10.50.1.21 func=dcp_reset
+
+      2026-10-25T03:13:00Z ICS proto=bacnet src=10.20.4.31 dst=10.40.6.11 func=write_property object=FIRE_PANEL_1
+
+      2026-10-25T03:15:00Z ICS proto=s7comm src=10.20.4.31 dst=10.50.1.21 func=plc_stop
+
+      2026-10-25T03:16:00Z ICS proto=modbus src=10.20.4.31 dst=10.50.1.10 func=write_single_register register=40020
+
+      2026-10-25T03:17:00Z ICS proto=iec104 src=10.60.9.9 dst=10.50.3.7 func=setpoint_command tag=AGC1
+
+      2026-10-25T03:18:00Z ICS proto=opcua src=10.50.1.99 dst=10.40.2.30 func=method node=Pump1.Start
+
+      2026-10-25T03:19:00Z MQTT src=10.40.7.4 dst=10.40.7.9 topic=devices/fw/firmware retained=true count=1
+
+      2026-10-25T03:20:00Z EDR host=HMI-01 alert=rootkit detail=driver_load
+
+      2026-10-25T03:21:00Z WIN host=CORP-LT-114 EventID=4688 user=j.rao cmd=powershell_-enc_aQBlAHgA
+
+      2026-10-25T03:22:00Z FW action=allow src=10.50.1.10 dst=185.82.0.5 dport=443 reputation=malicious proto=tcp
+
+      2026-10-25T03:23:00Z WIN host=ENG-WS-01 EventID=6416 user=j.rao device=USB_MASS_STORAGE
+
+      2026-10-25T03:24:00Z IOT host=IOT-RTU-9 alert=apn_change
+
+      2026-10-25T03:25:00Z ICS proto=dnp3 src=10.60.9.9 dst=10.50.3.7 func=disable_unsolicited'
   energy-substation:
     name: Energy - IEC-104 substation breaker attack
     logs: '2026-10-25T04:00:00Z ICS proto=iec104 src=10.60.9.9 dst=10.50.3.7 func=general_interrogation

@@ -3,6 +3,9 @@
 #  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. CONFIDENTIAL.
 #  Managed section - edited by nervectl / /api/engine/update. Re-validate after
 #  hand edits with: nervectl validate
+#
+#  Rules with a `when:` block are evaluated by the config-driven matcher
+#  (engine._when_match) - adding such a detection is a config change, no code.
 # ==============================================================================
 
 rules:
@@ -706,3 +709,2335 @@ rules:
   - SR 6.2
   pb: RX-G2
   kc: develop
+- id: CTX-MB-01
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Modbus — Write to protected holding register
+  tech:
+  - T0855
+  - T0836
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: func
+      in:
+      - write_single_register
+      - write_multiple_registers
+    ctx:
+    - src_not_eng
+  det: Modbus {f.func} to {dstName} from {src}
+- id: CTX-MB-02
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Modbus — Force coils on a controller
+  tech:
+  - T0855
+  - T0831
+  - T0877
+  - T0835
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: func
+      in:
+      - write_single_coil
+      - write_multiple_coils
+      - force_coils
+    ctx:
+    - src_not_eng
+  det: Modbus coil force on {dstName} from {src}
+- id: CTX-MB-03
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Modbus — Modbus diagnostic restart-communications
+  tech:
+  - T0816
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: func
+      in:
+      - restart_comm
+      - diagnostic_restart
+  det: Modbus restart-comms to {dstName}
+- id: CTX-MB-04
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: Modbus — Modbus mask-write to register
+  tech:
+  - T0836
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: func
+      eq: mask_write
+    ctx:
+    - src_not_eng
+  det: Modbus mask-write to {dstName}
+- id: CTX-MB-05
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: Modbus — Modbus illegal/exception storm
+  tech:
+  - T0806
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: collect
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: func
+      eq: exception
+    - f: count
+      gte: 20
+  det: Modbus exception storm from {src}
+- id: CTX-MB-06
+  eng: Protocol
+  dom: ot
+  sev: Low
+  name: Modbus — Modbus read device identification (recon)
+  tech:
+  - T0888
+  sr:
+  - SR 5.1
+  pb: RX-G1
+  kc: discover
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: func
+      in:
+      - read_device_id
+      - report_slave_id
+    ctx:
+    - src_unknown
+  det: Modbus device-ID recon from {src}
+- id: CTX-DN-01
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: DNP3 — DNP3 cold restart of outstation
+  tech:
+  - T0816
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: func
+      in:
+      - cold_restart
+      - warm_restart
+  det: DNP3 {f.func} to {dstName}
+- id: CTX-DN-02
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: DNP3 — DNP3 disable unsolicited reporting
+  tech:
+  - T0804
+  - T0878
+  sr:
+  - SR 6.1
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: func
+      eq: disable_unsolicited
+  det: DNP3 unsolicited reporting disabled on {dstName}
+- id: CTX-DN-03
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: DNP3 — DNP3 direct-operate from non-master
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: func
+      in:
+      - direct_operate
+      - operate
+      - select_operate
+    ctx:
+    - src_not_eng
+  det: DNP3 operate to {dstName} from {src}
+- id: CTX-DN-04
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: DNP3 — DNP3 unsolicited response from rogue master
+  tech:
+  - T0848
+  - T0856
+  sr:
+  - SR 1.2
+  pb: RX-G1
+  kc: initial
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: func
+      eq: unsolicited_response
+    ctx:
+    - src_unknown
+  det: DNP3 rogue unsolicited from {src}
+- id: CTX-DN-05
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: DNP3 — DNP3 clock/time sync abuse
+  tech:
+  - T0856
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: evade
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: func
+      in:
+      - time_sync
+      - record_current_time
+    ctx:
+    - src_not_eng
+  det: DNP3 time-sync to {dstName} from {src}
+- id: CTX-DN-06
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: DNP3 — DNP3 stop application
+  tech:
+  - T0881
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: func
+      eq: stop_application
+  det: DNP3 stop-application on {dstName}
+- id: CTX-I104-01
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: IEC-104 — IEC-104 test command injection
+  tech:
+  - T0856
+  sr:
+  - SR 3.1
+  pb: RX-G1
+  kc: evade
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: func
+      eq: test_command
+    ctx:
+    - src_unknown
+  det: IEC-104 test command from {src}
+- id: CTX-I104-02
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: IEC-104 — IEC-104 clock synchronisation tamper
+  tech:
+  - T0856
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: evade
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: func
+      eq: clock_sync
+    ctx:
+    - src_not_eng
+  det: IEC-104 clock-sync from {src}
+- id: CTX-I104-03
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: IEC-104 — IEC-104 reset process command
+  tech:
+  - T0816
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: func
+      eq: reset_process
+  det: IEC-104 reset-process to {dstName}
+- id: CTX-I104-04
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: IEC-104 — IEC-104 parameter activation
+  tech:
+  - T0836
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: func
+      in:
+      - param_activation
+      - parameter_activation
+    ctx:
+    - src_not_eng
+  det: IEC-104 parameter activation on {dstName}
+- id: CTX-I104-05
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: IEC-104 — IEC-104 setpoint command from non-SCADA
+  tech:
+  - T0855
+  - T0836
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: func
+      in:
+      - setpoint_command
+      - c_se
+    ctx:
+    - src_not_eng
+  det: IEC-104 setpoint to {dstName} from {src}
+- id: CTX-I61-01
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: IEC-61850 — MMS SetDataValues to control block
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: mms
+    - f: func
+      in:
+      - set_data_values
+      - control_operate
+    ctx:
+    - src_not_eng
+  det: MMS control write to {dstName} from {src}
+- id: CTX-I61-02
+  eng: Protocol
+  dom: ot
+  sev: Low
+  name: IEC-61850 — MMS report control block enable (recon/collect)
+  tech:
+  - T0801
+  - T0861
+  sr:
+  - SR 5.1
+  pb: RX-G1
+  kc: collect
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: mms
+    - f: func
+      eq: report_enable
+    ctx:
+    - src_unknown
+  det: MMS report-block enable from {src}
+- id: CTX-I61-03
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: IEC-61850 — MMS file upload from controller
+  tech:
+  - T0845
+  - T0882
+  sr:
+  - SR 4.1
+  pb: RX-G1
+  kc: collect
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: mms
+    - f: func
+      in:
+      - file_upload
+      - file_read
+    ctx:
+    - src_unknown
+  det: MMS file upload from {dstName}
+- id: CTX-I61-04
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: IEC-61850 — GOOSE with test/simulation bit set
+  tech:
+  - T0856
+  sr:
+  - SR 3.1
+  pb: RX-G1
+  kc: evade
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: goose
+    - f: func
+      eq: simulation
+  det: GOOSE simulation bit set from {src}
+- id: CTX-I61-05
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: IEC-61850 — Sampled-Values injection
+  tech:
+  - T0832
+  - T0856
+  sr:
+  - SR 3.1
+  pb: RX-G1
+  kc: manipulate
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: sv
+    - f: func
+      in:
+      - sv_inject
+      - sv_spoof
+    ctx:
+    - src_unknown
+  det: Sampled-Values injection from {src}
+- id: CTX-UA-01
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: OPC-UA — OPC-UA anonymous session to server
+  tech:
+  - T0812
+  sr:
+  - SR 1.1
+  pb: RX-G1
+  kc: initial
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: opcua
+    - f: func
+      eq: anonymous_session
+  det: OPC-UA anonymous session from {src}
+- id: CTX-UA-02
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: OPC-UA — OPC-UA method call to restricted node
+  tech:
+  - T0871
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: opcua
+    - f: func
+      in:
+      - method
+      - call
+    ctx:
+    - src_unknown
+  det: OPC-UA method call to {dstName} from {src}
+- id: CTX-UA-03
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: OPC-UA — OPC-UA certificate mismatch / untrusted
+  tech:
+  - T0859
+  sr:
+  - SR 1.5
+  pb: RX-G1
+  kc: initial
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: opcua
+    - f: func
+      eq: cert_mismatch
+  det: OPC-UA untrusted certificate from {src}
+- id: CTX-UA-04
+  eng: Protocol
+  dom: ot
+  sev: Low
+  name: OPC-UA — OPC-UA subscription storm
+  tech:
+  - T0801
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: collect
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: opcua
+    - f: func
+      eq: create_subscription
+    - f: count
+      gte: 50
+  det: OPC-UA subscription storm from {src}
+- id: CTX-CIP-01
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: EtherNet/IP — CIP forward-open flood
+  tech:
+  - T0814
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - enipcip
+      - cip
+    - f: func
+      eq: forward_open
+    - f: count
+      gte: 50
+  det: CIP forward-open flood from {src}
+- id: CTX-CIP-02
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: EtherNet/IP — CIP set-attribute to assembly object
+  tech:
+  - T0836
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - enipcip
+      - cip
+    - f: func
+      in:
+      - set_attribute_single
+      - set_attribute_all
+    ctx:
+    - src_not_eng
+  det: CIP set-attribute to {dstName} from {src}
+- id: CTX-CIP-03
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: EtherNet/IP — CIP PCCC execute (legacy tunnel)
+  tech:
+  - T0869
+  sr:
+  - SR 5.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - enipcip
+      - cip
+    - f: func
+      eq: pccc_execute
+    ctx:
+    - src_unknown
+  det: CIP PCCC execute from {src}
+- id: CTX-S7-01
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: S7comm — S7 PLC stop
+  tech:
+  - T0858
+  - T0881
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - s7comm
+      - s7comm-plus
+    - f: func
+      eq: plc_stop
+  det: S7 PLC stop on {dstName}
+- id: CTX-S7-02
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: S7comm — S7 PLC start/run
+  tech:
+  - T0858
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - s7comm
+      - s7comm-plus
+    - f: func
+      eq: plc_start
+    ctx:
+    - src_not_eng
+  det: S7 PLC start on {dstName}
+- id: CTX-S7-03
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: S7comm — S7 block upload (logic theft)
+  tech:
+  - T0845
+  - T0882
+  sr:
+  - SR 4.1
+  pb: RX-G1
+  kc: collect
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - s7comm
+      - s7comm-plus
+    - f: func
+      eq: upload
+    ctx:
+    - src_unknown
+  det: S7 block upload from {dstName}
+- id: CTX-S7-04
+  eng: Protocol
+  dom: ot
+  sev: Low
+  name: S7comm — S7 SZL system-status read (recon)
+  tech:
+  - T0888
+  sr:
+  - SR 5.1
+  pb: RX-G1
+  kc: discover
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - s7comm
+      - s7comm-plus
+    - f: func
+      eq: read_szl
+    ctx:
+    - src_unknown
+  det: S7 SZL recon from {src}
+- id: CTX-S7-05
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: S7comm — S7 password brute force
+  tech:
+  - T0891
+  sr:
+  - SR 1.7
+  pb: RX-G1
+  kc: privesc
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - s7comm
+      - s7comm-plus
+    - f: func
+      eq: password_auth
+    - f: count
+      gte: 5
+  det: S7 password brute from {src}
+- id: CTX-PN-01
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: PROFINET — PROFINET DCP factory-reset device
+  tech:
+  - T0816
+  - T0809
+  - T0826
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: profinet
+    - f: func
+      eq: dcp_reset
+  det: PROFINET DCP reset of {dstName} from {src}
+- id: CTX-PN-02
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: PROFINET — PROFINET DCP set (rename / re-IP)
+  tech:
+  - T0836
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: profinet
+    - f: func
+      eq: dcp_set
+    ctx:
+    - src_not_eng
+  det: PROFINET DCP set on {dstName} from {src}
+- id: CTX-PN-03
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: PROFINET — PROFINET alarm flood
+  tech:
+  - T0814
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: profinet
+    - f: func
+      eq: alarm
+    - f: count
+      gte: 50
+  det: PROFINET alarm flood from {src}
+- id: CTX-BAC-01
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: BACnet — BACnet ReinitializeDevice
+  tech:
+  - T0816
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: execute
+  sector: bas
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: bacnet
+    - f: func
+      eq: reinitialize_device
+  det: BACnet ReinitializeDevice on {dstName}
+- id: CTX-BAC-02
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: BACnet — BACnet WriteProperty to priority array
+  tech:
+  - T0836
+  - T0831
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: manipulate
+  sector: bas
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: bacnet
+    - f: func
+      in:
+      - write_property
+      - write_priority
+    ctx:
+    - src_not_eng
+  det: BACnet WriteProperty on {dstName} from {src}
+- id: CTX-BAC-03
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: BACnet — BACnet DeviceCommunicationControl (silence)
+  tech:
+  - T0804
+  sr:
+  - SR 6.1
+  pb: RX-G1
+  kc: inhibit
+  sector: bas
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: bacnet
+    - f: func
+      eq: device_comm_control
+  det: BACnet comms disabled on {dstName}
+- id: CTX-BAC-04
+  eng: Protocol
+  dom: ot
+  sev: Low
+  name: BACnet — BACnet Who-Is global sweep
+  tech:
+  - T0846
+  sr:
+  - SR 5.1
+  pb: RX-G1
+  kc: discover
+  sector: bas
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: bacnet
+    - f: func
+      eq: who_is
+    - f: count
+      gte: 30
+    ctx:
+    - src_unknown
+  det: BACnet Who-Is sweep from {src}
+- id: CTX-PX-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Omron FINS memory write
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: fins
+    - f: func
+      in:
+      - memory_write
+      - write
+    ctx:
+    - src_not_eng
+  det: FINS memory write to {dstName}
+- id: CTX-PX-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Mitsubishi MELSEC remote STOP
+  tech:
+  - T0858
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: melsec
+    - f: func
+      in:
+      - remote_stop
+      - stop
+  det: MELSEC remote STOP on {dstName}
+- id: CTX-PX-03
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: HART-IP command to field device
+  tech:
+  - T0836
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: hartip
+    - f: func
+      eq: write
+    ctx:
+    - src_unknown
+  det: HART-IP write to {dstName} from {src}
+- id: CTX-PWR-01
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Power — protection relay setting change
+  tech:
+  - T0836
+  - T0837
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  sector: power
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: mms
+    - f: func
+      eq: set_data_values
+    - f: object
+      contains: PTRC
+  det: Protection setting change on {dstName}
+- id: CTX-PWR-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Power — AGC / setpoint command out of band
+  tech:
+  - T0831
+  - T0827
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: manipulate
+  sector: power
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: func
+      eq: setpoint_command
+    - f: tag
+      contains: AGC
+    ctx:
+    - src_not_eng
+  det: AGC setpoint on {dstName} from {src}
+- id: CTX-PWR-03
+  eng: Physics
+  dom: ot
+  sev: High
+  name: Power — transformer tap-changer runaway
+  tech:
+  - T0831
+  - T0806
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: manipulate
+  sector: power
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: func
+      eq: tap_change
+    - f: count
+      gte: 5
+  det: Rapid tap-changer commands on {dstName}
+- id: CTX-PWR-04
+  eng: Sequence
+  dom: ot
+  sev: High
+  name: Power — load-shed / breaker command from non-EMS
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  sector: power
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: func
+      in:
+      - breaker_open
+      - load_shed
+    ctx:
+    - src_unknown
+  det: Breaker/load-shed to {dstName} from {src}
+- id: CTX-WTR-01
+  eng: Physics
+  dom: ot
+  sev: Critical
+  name: Water — chemical dosing setpoint out of safe range
+  tech:
+  - T0836
+  - T0880
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: manipulate
+  sector: water
+  when:
+    src: HIST
+    all:
+    - f: tag
+      contains: CL2
+    - f: action
+      absent: true
+  det: Chlorine dosing setpoint change on {f.asset}
+- id: CTX-WTR-02
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Water — pump station override from non-SCADA
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  sector: water
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: func
+      in:
+      - write_single_coil
+    - f: tag
+      contains: PUMP
+    ctx:
+    - src_not_eng
+  det: Pump override on {dstName} from {src}
+- id: CTX-WTR-03
+  eng: Physics
+  dom: ot
+  sev: High
+  name: Water — tank level sensor flatline (loss of view)
+  tech:
+  - T0815
+  - T0829
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: inhibit
+  sector: water
+  when:
+    src: HIST
+    all:
+    - f: tag
+      contains: LEVEL
+    - f: action
+      eq: flatline
+  det: Tank level flatline on {f.asset}
+- id: CTX-WTR-04
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: Water — SCADA poll loss to RTU
+  tech:
+  - T0813
+  - T0805
+  sr:
+  - SR 7.1
+  pb: RX-G1
+  kc: inhibit
+  sector: water
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: dnp3
+    - f: func
+      eq: comm_loss
+  det: DNP3 poll loss to {dstName}
+- id: CTX-OIL-01
+  eng: Physics
+  dom: ot
+  sev: Critical
+  name: Oil&Gas — ESD (emergency shutdown) bypass/inhibit
+  tech:
+  - T0837
+  - T0880
+  sr:
+  - SR 3.1
+  pb: RX-G1
+  kc: inhibit
+  sector: oilgas
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: tristation
+    - f: func
+      eq: esd_bypass
+  det: ESD bypass on {dstName}
+- id: CTX-OIL-02
+  eng: Physics
+  dom: ot
+  sev: Critical
+  name: Oil&Gas — pipeline overpressure setpoint widened
+  tech:
+  - T0836
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: manipulate
+  sector: oilgas
+  when:
+    src: HIST
+    all:
+    - f: tag
+      contains: PT
+    - f: action
+      eq: widened
+  det: Pressure limit widened on {f.asset}
+- id: CTX-OIL-03
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Oil&Gas — compressor surge-control setpoint change
+  tech:
+  - T0831
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: manipulate
+  sector: oilgas
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: func
+      eq: write_single_register
+    - f: tag
+      contains: SURGE
+    ctx:
+    - src_not_eng
+  det: Surge setpoint on {dstName} from {src}
+- id: CTX-OIL-04
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: Oil&Gas — custody-transfer meter configuration change
+  tech:
+  - T0882
+  - T0836
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  sector: oilgas
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: func
+      eq: write_multiple_registers
+    - f: tag
+      contains: METER
+    ctx:
+    - src_not_eng
+  det: Custody meter config change on {dstName}
+- id: CTX-MFG-01
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Manufacturing — robot safety-zone / guard bypass
+  tech:
+  - T0837
+  - T0880
+  sr:
+  - SR 3.1
+  pb: RX-G1
+  kc: inhibit
+  sector: manufacturing
+  when:
+    src: ICS
+    all:
+    - f: proto
+      in:
+      - enipcip
+      - cip
+    - f: func
+      eq: set_attribute_single
+    - f: object
+      contains: SAFETY
+  det: Robot safety bypass on {dstName}
+- id: CTX-MFG-02
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Manufacturing — recipe / parameter set change
+  tech:
+  - T0836
+  - T0889
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  sector: manufacturing
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: s7comm
+    - f: func
+      eq: download
+    - f: object
+      contains: RECIPE
+    ctx:
+    - src_not_eng
+  det: Recipe change on {dstName} from {src}
+- id: CTX-MFG-03
+  eng: Baseline
+  dom: ot
+  sev: Medium
+  name: Manufacturing — MES↔PLC tag desynchronisation
+  tech:
+  - T0832
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: manipulate
+  sector: manufacturing
+  when:
+    src: HIST
+    all:
+    - f: tag
+      contains: OEE
+    - f: action
+      eq: desync
+  det: MES/PLC desync on {f.asset}
+- id: CTX-MFG-04
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Manufacturing — conveyor/line E-stop override
+  tech:
+  - T0831
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: manipulate
+  sector: manufacturing
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: profinet
+    - f: func
+      eq: dcp_set
+    - f: object
+      contains: ESTOP
+  det: E-stop override on {dstName}
+- id: CTX-BAS-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: BAS — access-control door forced/held open
+  tech:
+  - T0831
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: manipulate
+  sector: bas
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: bacnet
+    - f: func
+      eq: write_property
+    - f: object
+      contains: DOOR
+  det: Door override on {dstName}
+- id: CTX-BAS-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: BAS — fire/life-safety panel suppression
+  tech:
+  - T0878
+  - T0837
+  - T0838
+  sr:
+  - SR 6.1
+  pb: RX-G1
+  kc: inhibit
+  sector: bas
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: bacnet
+    - f: func
+      eq: write_property
+    - f: object
+      contains: FIRE
+  det: Fire panel override on {dstName}
+- id: CTX-BAS-03
+  eng: Physics
+  dom: ot
+  sev: Medium
+  name: BAS — HVAC setpoint pushed out of comfort/safety band
+  tech:
+  - T0836
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: manipulate
+  sector: bas
+  when:
+    src: HIST
+    all:
+    - f: tag
+      contains: AHU
+    - f: action
+      absent: true
+  det: HVAC setpoint change on {f.asset}
+- id: CTX-RAIL-01
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Rail — interlocking route command from non-signaling host
+  tech:
+  - T0855
+  - T0880
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  sector: rail
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: func
+      eq: route_command
+    ctx:
+    - src_unknown
+  det: Interlocking route command from {src}
+- id: CTX-RAIL-02
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: Rail — level-crossing control override
+  tech:
+  - T0831
+  - T0880
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: manipulate
+  sector: rail
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: func
+      eq: crossing_command
+  det: Level-crossing override on {dstName}
+- id: CTX-RAIL-03
+  eng: Physics
+  dom: ot
+  sev: High
+  name: Rail — axle-counter / track-circuit reset
+  tech:
+  - T0835
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: inhibit
+  sector: rail
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: iec104
+    - f: func
+      eq: axle_reset
+  det: Axle-counter reset on {dstName}
+- id: CTX-CHEM-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Pharma — batch recipe (S88) phase change
+  tech:
+  - T0889
+  - T0836
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  sector: chem
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: opcua
+    - f: func
+      eq: write
+    - f: object
+      contains: PHASE
+    ctx:
+    - src_not_eng
+  det: Batch phase change on {dstName}
+- id: CTX-CHEM-02
+  eng: Physics
+  dom: ot
+  sev: Critical
+  name: Pharma — reactor jacket interlock bypass
+  tech:
+  - T0837
+  - T0880
+  - T0879
+  sr:
+  - SR 3.1
+  pb: RX-G1
+  kc: inhibit
+  sector: chem
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: tristation
+    - f: func
+      eq: interlock_bypass
+  det: Reactor interlock bypass on {dstName}
+- id: CTX-CHEM-03
+  eng: Identity
+  dom: it
+  sev: High
+  name: Pharma — 21 CFR Part 11 audit-trail tamper
+  tech:
+  - T0872
+  sr:
+  - SR 2.8
+  pb: RX-G1
+  kc: evade
+  sector: chem
+  when:
+    src: WIN
+    all:
+    - f: EventID
+      eq: '1102'
+  det: Audit log cleared on {f.host}
+- id: CTX-MAR-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Maritime — STS crane anti-collision disable
+  tech:
+  - T0837
+  sr:
+  - SR 3.1
+  pb: RX-G1
+  kc: inhibit
+  sector: maritime
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: func
+      eq: write_single_coil
+    - f: tag
+      contains: ANTICOLL
+  det: Crane anti-collision disable on {dstName}
+- id: CTX-MAR-02
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Maritime — ballast/trim control override
+  tech:
+  - T0831
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: manipulate
+  sector: maritime
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: func
+      eq: write_multiple_registers
+    - f: tag
+      contains: BALLAST
+    ctx:
+    - src_not_eng
+  det: Ballast override on {dstName}
+- id: CTX-MAR-03
+  eng: IIoT/IoT
+  dom: iiot
+  sev: Medium
+  name: Maritime — AIS/GPS position spoofing
+  tech:
+  - T0830
+  - T0856
+  sr:
+  - SR 3.1
+  pb: RX-G1
+  kc: manipulate
+  sector: maritime
+  when:
+    src: IOT
+    all:
+    - f: alert
+      eq: gps_spoof
+  det: GPS/AIS spoof at {f.host}
+- id: CTX-ID-01
+  eng: Identity
+  dom: it
+  sev: High
+  name: OT service account used for interactive logon
+  tech:
+  - T0859
+  sr:
+  - SR 1.1
+  pb: RX-G1
+  kc: lateral
+  when:
+    src: AUTH
+    all:
+    - f: result
+      eq: success
+    - f: account_type
+      eq: service
+  det: Service account {f.user} interactive logon to {f.host}
+- id: CTX-ID-02
+  eng: Identity
+  dom: it
+  sev: High
+  name: New local admin created on engineering workstation
+  tech:
+  - T0878
+  - T0859
+  sr:
+  - SR 1.3
+  pb: RX-G1
+  kc: persist
+  when:
+    src: WIN
+    all:
+    - f: EventID
+      eq: '4720'
+  det: Account created on {f.host}
+- id: CTX-ID-03
+  eng: Identity
+  dom: it
+  sev: Medium
+  name: Dormant account reactivated
+  tech:
+  - T0859
+  sr:
+  - SR 1.5
+  pb: RX-G1
+  kc: persist
+  when:
+    src: AUTH
+    all:
+    - f: result
+      eq: success
+    - f: note
+      contains: dormant
+  det: Dormant account {f.user} reactivated
+- id: CTX-ID-04
+  eng: Identity
+  dom: it
+  sev: High
+  name: MFA bypass / fallback to single factor on jump host
+  tech:
+  - T0859
+  - T0822
+  sr:
+  - SR 1.7
+  pb: RX-G1
+  kc: initial
+  when:
+    src: AUTH
+    all:
+    - f: result
+      eq: success
+    - f: mfa
+      eq: bypassed
+  det: MFA bypass for {f.user} to {f.host}
+- id: CTX-ID-05
+  eng: Identity
+  dom: it
+  sev: Medium
+  name: Concurrent logins from distant locations (impossible travel)
+  tech:
+  - T0859
+  sr:
+  - SR 1.5
+  pb: RX-G1
+  kc: initial
+  when:
+    src: AUTH
+    all:
+    - f: result
+      eq: success
+    - f: geo_anomaly
+      eq: 'true'
+  det: Impossible-travel logon for {f.user}
+- id: CTX-ID-06
+  eng: Identity
+  dom: ot
+  sev: High
+  name: Shared/engineering credential reused across zones
+  tech:
+  - T0859
+  - T0812
+  sr:
+  - SR 1.1
+  pb: RX-G1
+  kc: lateral
+  when:
+    src: AUTH
+    all:
+    - f: result
+      eq: success
+    - f: note
+      contains: shared_cred
+  det: 'Shared credential reuse: {f.user}'
+- id: CTX-TI-01
+  eng: Intel
+  dom: ot
+  sev: Critical
+  name: OT host egress to known-malicious infrastructure
+  tech:
+  - T0884
+  - T0869
+  sr:
+  - SR 5.1
+  pb: RX-G1
+  kc: c2
+  when:
+    src: FW
+    all:
+    - f: action
+      eq: allow
+    - f: reputation
+      eq: malicious
+  det: OT egress to flagged {f.dst} from {src}
+- id: CTX-TI-02
+  eng: Intel
+  dom: it
+  sev: High
+  name: Known-bad file hash seen on OT-adjacent host
+  tech:
+  - T0867
+  sr:
+  - SR 3.2
+  pb: RX-G1
+  kc: lateral
+  when:
+    src: EDR
+    all:
+    - f: ioc
+      eq: hash
+  det: Known-bad hash on {f.host}
+- id: CTX-TI-03
+  eng: Intel
+  dom: ot
+  sev: High
+  name: C2 beaconing pattern to flagged domain
+  tech:
+  - T0885
+  - T0884
+  sr:
+  - SR 5.1
+  pb: RX-G1
+  kc: c2
+  when:
+    src: FW
+    all:
+    - f: pattern
+      eq: beacon
+    - f: reputation
+      eq: suspicious
+  det: Beaconing from {src} to {f.dst}
+- id: CTX-TI-04
+  eng: Intel
+  dom: ot
+  sev: High
+  name: Adversary TTP signature match (ICS malware)
+  tech:
+  - T0883
+  - T0866
+  sr:
+  - SR 3.2
+  pb: RX-G1
+  kc: execute
+  when:
+    src: EDR
+    all:
+    - f: alert
+      contains: ics_malware
+  det: ICS malware signature on {f.host}
+- id: CTX-BD-01
+  eng: Boundary
+  dom: ot
+  sev: High
+  name: Enterprise host reached a process (L1/L0) device
+  tech:
+  - T0886
+  sr:
+  - SR 5.1
+  pb: RX-G1
+  kc: lateral
+  when:
+    src: FW
+    all:
+    - f: action
+      eq: allow
+    ctx:
+    - src_level_ge_4
+    - dst_level_le_2
+  det: L4+ {src} reached L1/0 {dstName}
+- id: CTX-BD-02
+  eng: Boundary
+  dom: ot
+  sev: Critical
+  name: Inbound conduit to safety/isolated zone
+  tech:
+  - T0837
+  sr:
+  - SR 5.2
+  pb: RX-G1
+  kc: lateral
+  when:
+    src: FW
+    all:
+    - f: action
+      eq: allow
+    ctx:
+    - dst_isolated
+  det: Inbound flow to isolated {dstName}
+- id: CTX-BD-03
+  eng: Boundary
+  dom: ot
+  sev: Medium
+  name: OT asset initiating direct internet DNS/NTP
+  tech:
+  - T0883
+  sr:
+  - SR 5.1
+  pb: RX-G1
+  kc: c2
+  when:
+    src: FW
+    all:
+    - f: action
+      eq: allow
+    - f: dport
+      in:
+      - '53'
+      - '123'
+    - f: dst_class
+      eq: internet
+  det: OT {src} direct internet {f.dport}
+- id: CTX-BD-04
+  eng: Boundary
+  dom: ot
+  sev: Medium
+  name: Historian bulk egress (operational data theft)
+  tech:
+  - T0882
+  sr:
+  - SR 4.1
+  pb: RX-G1
+  kc: exfil
+  when:
+    src: FW
+    all:
+    - f: action
+      eq: allow
+    - f: bytes
+      gte: 50000000
+    ctx:
+    - src_level_ge_4
+  det: Bulk egress from historian to {f.dst}
+- id: CTX-BD-05
+  eng: Boundary
+  dom: ot
+  sev: Medium
+  name: New east-west conduit inside the process zone
+  tech:
+  - T0840
+  sr:
+  - SR 5.1
+  pb: RX-G1
+  kc: discover
+  when:
+    src: FW
+    all:
+    - f: action
+      eq: allow
+    - f: conduit
+      eq: new
+    ctx:
+    - cross_zone
+  det: New conduit {src}→{f.dst}
+- id: CTX-BL-01
+  eng: Baseline
+  dom: ot
+  sev: Medium
+  name: New talker on an OT segment (never-before-seen asset)
+  tech:
+  - T0842
+  - T0840
+  sr:
+  - SR 5.1
+  pb: RX-G1
+  kc: discover
+  when:
+    src: ICS
+    all:
+    - f: first_seen
+      eq: 'true'
+    ctx:
+    - src_unknown
+  det: New OT talker {src}
+- id: CTX-BL-02
+  eng: Baseline
+  dom: ot
+  sev: Medium
+  name: Protocol never-before-seen on this asset
+  tech:
+  - T0888
+  sr:
+  - SR 5.1
+  pb: RX-G1
+  kc: discover
+  when:
+    src: ICS
+    all:
+    - f: proto_new
+      eq: 'true'
+  det: New protocol {f.proto} to {dstName}
+- id: CTX-BL-03
+  eng: Baseline
+  dom: ot
+  sev: Low
+  name: Off-hours control activity
+  tech:
+  - T0868
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: ICS
+    all:
+    - f: func
+      in:
+      - write
+      - download
+      - write_single_register
+    ctx:
+    - nonmaint
+    - src_not_eng
+  det: Off-hours control from {src} to {dstName}
+- id: CTX-BL-04
+  eng: Baseline
+  dom: ot
+  sev: Medium
+  name: Horizontal scan / sweep across OT subnet
+  tech:
+  - T0846
+  sr:
+  - SR 5.1
+  pb: RX-G1
+  kc: discover
+  when:
+    src: ICS
+    all:
+    - f: func
+      eq: device_id
+    - f: count
+      gte: 20
+    ctx:
+    - src_unknown
+  det: OT sweep from {src}
+- id: CTX-IOX-01
+  eng: IIoT/IoT
+  dom: iiot
+  sev: High
+  name: MQTT retained firmware-topic write
+  tech:
+  - T0839
+  - T0857
+  - T0800
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  when:
+    src: MQTT
+    all:
+    - f: topic
+      contains: firmware
+    - f: retained
+      eq: 'true'
+  det: Firmware topic write {f.topic}
+- id: CTX-IOX-02
+  eng: IIoT/IoT
+  dom: iiot
+  sev: Medium
+  name: MQTT topic hijack / unauthorized publisher
+  tech:
+  - T0830
+  sr:
+  - SR 1.2
+  pb: RX-G1
+  kc: manipulate
+  when:
+    src: MQTT
+    all:
+    - f: publisher
+      eq: unknown
+  det: Unknown MQTT publisher to {f.topic}
+- id: CTX-IOX-03
+  eng: IIoT/IoT
+  dom: iiot
+  sev: High
+  name: IIoT gateway Modbus write to downstream PLC
+  tech:
+  - T0855
+  sr:
+  - SR 2.1
+  pb: RX-G1
+  kc: execute
+  when:
+    src: MQTT
+    all:
+    - f: bridge
+      eq: modbus
+    - f: func
+      eq: write
+  det: IoT-gateway Modbus write to {f.dst}
+- id: CTX-IOX-04
+  eng: IIoT/IoT
+  dom: iiot
+  sev: Medium
+  name: IP camera / NVR default-credential access
+  tech:
+  - T0812
+  - T0883
+  sr:
+  - SR 1.1
+  pb: RX-G1
+  kc: initial
+  when:
+    src: IOT
+    all:
+    - f: alert
+      eq: camera_default_creds
+  det: Camera default creds on {f.host}
+- id: CTX-IOX-05
+  eng: IIoT/IoT
+  dom: iiot
+  sev: Medium
+  name: Cellular IoT APN / config change
+  tech:
+  - T0836
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  when:
+    src: IOT
+    all:
+    - f: alert
+      eq: apn_change
+  det: APN change on {f.host}
+- id: CTX-HX-01
+  eng: Intel
+  dom: it
+  sev: Medium
+  name: Suspicious command-line / LOLBin on OT host
+  tech:
+  - T0807
+  - T0834
+  sr:
+  - SR 3.2
+  pb: RX-G1
+  kc: execute
+  when:
+    src: WIN
+    all:
+    - f: EventID
+      eq: '4688'
+    - f: cmd
+      regex: (powershell|wmic|rundll32|certutil|mshta|regsvr32)
+  det: 'Suspicious process on {f.host}: {f.cmd}'
+- id: CTX-HX-02
+  eng: Intel
+  dom: it
+  sev: Medium
+  name: Script execution on operator/engineering station
+  tech:
+  - T0853
+  sr:
+  - SR 3.2
+  pb: RX-G1
+  kc: execute
+  when:
+    src: EDR
+    all:
+    - f: alert
+      eq: script_execution
+  det: Script execution on {f.host}
+- id: CTX-HX-03
+  eng: Intel
+  dom: it
+  sev: Medium
+  name: Masquerading binary in OT software path
+  tech:
+  - T0849
+  sr:
+  - SR 3.2
+  pb: RX-G1
+  kc: evade
+  when:
+    src: EDR
+    all:
+    - f: alert
+      eq: masquerade
+  det: Masquerading binary on {f.host}
+- id: CTX-HX-04
+  eng: Intel
+  dom: it
+  sev: High
+  name: Rootkit / malicious driver load on OT host
+  tech:
+  - T0851
+  sr:
+  - SR 3.2
+  pb: RX-G1
+  kc: evade
+  when:
+    src: EDR
+    all:
+    - f: alert
+      eq: rootkit
+  det: Rootkit/driver load on {f.host}
+- id: CTX-HX-05
+  eng: Intel
+  dom: it
+  sev: Low
+  name: Screen-capture / remote-view tool on operator station
+  tech:
+  - T0852
+  - T0823
+  sr:
+  - SR 4.1
+  pb: RX-G1
+  kc: collect
+  when:
+    src: EDR
+    all:
+    - f: alert
+      eq: screen_capture
+  det: Screen capture on {f.host}
+- id: CTX-HX-06
+  eng: Intel
+  dom: it
+  sev: High
+  name: Spearphishing attachment opened on OT-adjacent host
+  tech:
+  - T0865
+  - T0863
+  sr:
+  - SR 3.2
+  pb: RX-G1
+  kc: initial
+  when:
+    src: EDR
+    all:
+    - f: alert
+      eq: phish_attachment
+  det: Phishing attachment opened on {f.host}
+- id: CTX-HX-07
+  eng: Intel
+  dom: it
+  sev: High
+  name: Drive-by / browser exploit on engineering host
+  tech:
+  - T0817
+  sr:
+  - SR 3.2
+  pb: RX-G1
+  kc: initial
+  when:
+    src: EDR
+    all:
+    - f: alert
+      eq: driveby
+  det: Drive-by exploit on {f.host}
+- id: CTX-HX-08
+  eng: Identity
+  dom: ot
+  sev: High
+  name: Transient cyber asset / removable media on EWS
+  tech:
+  - T0864
+  - T0847
+  sr:
+  - SR 3.2
+  pb: RX-G1
+  kc: initial
+  when:
+    src: WIN
+    all:
+    - f: EventID
+      eq: '6416'
+  det: Removable/transient device on {f.host}
+- id: CTX-HX-09
+  eng: Intel
+  dom: ot
+  sev: High
+  name: PLC project / logic file infection detected
+  tech:
+  - T0873
+  sr:
+  - SR 3.4
+  pb: RX-G1
+  kc: persist
+  when:
+    src: EDR
+    all:
+    - f: alert
+      eq: project_file_infection
+  det: Project-file infection on {f.host}
+- id: CTX-HX-10
+  eng: Intel
+  dom: it
+  sev: High
+  name: API hooking / code injection on HMI process
+  tech:
+  - T0874
+  - T0890
+  sr:
+  - SR 3.2
+  pb: RX-G1
+  kc: privesc
+  when:
+    src: EDR
+    all:
+    - f: alert
+      eq: hooking
+  det: Process injection/hooking on {f.host}
+- id: CTX-HX-11
+  eng: Intel
+  dom: it
+  sev: Medium
+  name: Security tooling tamper (exploitation for evasion)
+  tech:
+  - T0820
+  sr:
+  - SR 3.2
+  pb: RX-G1
+  kc: evade
+  when:
+    src: EDR
+    all:
+    - f: alert
+      eq: defense_evasion
+  det: Defense-evasion/AV tamper on {f.host}
+- id: CTX-HX-12
+  eng: Intel
+  dom: ot
+  sev: High
+  name: Unsigned / altered vendor update package (supply chain)
+  tech:
+  - T0862
+  sr:
+  - SR 3.2
+  pb: RX-G1
+  kc: initial
+  when:
+    src: EDR
+    all:
+    - f: alert
+      eq: supply_chain
+  det: Suspect vendor update on {f.host}
+- id: CTX-HX-13
+  eng: Identity
+  dom: ot
+  sev: High
+  name: Controller / service credential changed
+  tech:
+  - T0892
+  sr:
+  - SR 1.7
+  pb: RX-G1
+  kc: inhibit
+  when:
+    src: WIN
+    all:
+    - f: EventID
+      in:
+      - '4723'
+      - '4724'
+  det: Credential change on {f.host}
+- id: CTX-HX-14
+  eng: Intel
+  dom: ot
+  sev: Medium
+  name: Automated OT data collection / staging
+  tech:
+  - T0802
+  - T0893
+  - T0811
+  sr:
+  - SR 4.1
+  pb: RX-G1
+  kc: collect
+  when:
+    src: EDR
+    all:
+    - f: alert
+      eq: data_staging
+  det: Automated OT data staging on {f.host}
+- id: CTX-HX-15
+  eng: IIoT/IoT
+  dom: iiot
+  sev: Medium
+  name: Wireless reconnaissance / sniffing on OT WLAN
+  tech:
+  - T0887
+  - T0860
+  sr:
+  - SR 5.1
+  pb: RX-G1
+  kc: discover
+  when:
+    src: WIFI
+    all:
+    - f: type
+      eq: sniff
+  det: Wireless sniffing at {f.sensor}

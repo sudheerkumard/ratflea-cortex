@@ -186,7 +186,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
 <body>
 <header>
   <div class="bar">
-    <div class="brand"><div class="logo">N</div> NERVE Cortex <span class="ver" id="verChip">v1.3.1</span></div>
+    <div class="brand"><div class="logo">N</div> NERVE Cortex <span class="ver" id="verChip">v1.4.0</span></div>
     <div class="grow"></div>
     <input id="search" placeholder="Search the guide…  (press /)" autocomplete="off">
     <button class="iconbtn" id="theme" title="Toggle theme">◐</button>
@@ -220,12 +220,13 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
            detects with a physics-aware, config-driven engine, investigates autonomously in-tenant, and acts only where
            it is provably safe to act next to a live process.</p>
         <div class="tagrow">
-          <span class="chip"><b>6</b> detection engines</span>
+          <span class="chip"><b>8</b> detection engines</span>
+          <span class="chip"><b>173</b> detections</span>
+          <span class="chip"><b>Full</b> ATT&amp;CK-for-ICS coverage</span>
           <span class="chip"><b>8</b> segmentation parsers</span>
           <span class="chip"><b>30</b> console views</span>
-          <span class="chip"><b>103</b> tests passing</span>
-          <span class="chip">Config-driven · <b>LLM-updatable</b></span>
-          <span class="chip"><b>Safety invariants</b> no update can weaken</span>
+          <span class="chip"><b>107</b> tests passing</span>
+          <span class="chip">Config-driven · <b>add a detection = config, no code</b></span>
         </div>
       </div>
       <div class="grid g3" style="margin-top:16px">
@@ -269,17 +270,24 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
 
     <!-- ENGINES -->
     <section class="doc" id="engines" data-k="detection engines rules physics behaviour correlation kill chain attack ics coverage exposure asm signature anomaly protocol">
-      <h2>Detection engines <span class="ked">6 engines, one config</span></h2>
-      <p class="lead">Six engines run over every normalized event. Each is tuned by the same proprietary config, so adding or
-         changing a detection is a config change an LLM can propose — never a code release.</p>
+      <h2>Detection engines <span class="ked">8 engines · 173 detections · one config</span></h2>
+      <p class="lead">Eight engines run over every normalized event. The library ships <b>173 detections with at least
+         one rule mapped to every ATT&amp;CK-for-ICS technique</b>, across every major OT protocol and sector. Most are
+         <b>declarative</b>: a rule carries a <code>when:</code> block the engine evaluates generically — so adding a
+         detection is a config change an LLM can propose, never a code release.</p>
       <div class="grid g3">
-        <div class="card"><h3>Rule &amp; signature</h3><p>Curated OT/ICS detections mapped to MITRE ATT&amp;CK-for-ICS and IEC 62443, with severity scored by asset criticality.</p></div>
+        <div class="card"><h3>Protocol</h3><p>Who issued which operation to which controller — across Modbus, DNP3, IEC-104, IEC-61850 (MMS/GOOSE/SV), OPC-UA, EtherNet/IP CIP, S7comm, PROFINET, BACnet and more.</p></div>
         <div class="card"><h3>Physics / process-aware</h3><p>Rate-of-change, cross-tag interlock, safety-trip tamper and flatline/loss-of-view — detections that read process variables, not just packets.</p></div>
-        <div class="card"><h3>Behavioural &amp; anomaly</h3><p>Baselines per asset and conversation; flags new flows, rare function codes and off-hours control actions.</p></div>
-        <div class="card"><h3>Correlation &amp; kill-chain</h3><p>Stitches events into incidents along the ICS kill chain and maps the attack path across Purdue levels.</p></div>
-        <div class="card"><h3>Exposure / OT-ASM</h3><p>Continuous attack-surface view — reachable services, risky conduits and crown-jewel exposure.</p></div>
-        <div class="card"><h3>Segmentation Assurance</h3><p>Intent × Permitted × Observed reconciliation (its own section below) — a sixth engine no config-only tool has.</p></div>
+        <div class="card"><h3>Baseline &amp; anomaly</h3><p>Baselines per asset and conversation; flags new talkers, never-seen protocols, off-hours control and sweeps.</p></div>
+        <div class="card"><h3>Boundary</h3><p>Purdue conduit bypass, inbound to isolated/safety zones, OT-to-internet, and bulk historian egress.</p></div>
+        <div class="card"><h3>Sequence</h3><p>Ordered multi-stage combinations across engines and with OT-ASM exposure — the real attack chains.</p></div>
+        <div class="card"><h3>IIoT / IoT</h3><p>MQTT firmware-topic and publisher abuse, IoT-gateway writes to PLCs, camera default creds, cellular config change.</p></div>
+        <div class="card"><h3>Intel</h3><p>IoC, signature and known-bad-infrastructure matches from the threat-intel feeds — egress to flagged infra, ICS-malware signatures.</p></div>
+        <div class="card"><h3>Identity</h3><p>OT identity &amp; access misuse — service-account interactive logon, dormant-account reactivation, MFA bypass, impossible travel, cross-zone credential reuse.</p></div>
       </div>
+      <p class="lead" style="margin-top:14px"><b>Sector packs</b> tailor detections to power/substation, water/wastewater, oil &amp; gas,
+         manufacturing, building automation, rail, pharma/chemical batch and maritime — and <b>Segmentation Assurance</b>
+         (below) adds a reconciliation engine no config-only tool has.</p>
     </section>
 
     <!-- SEGMENTATION -->
@@ -410,8 +418,8 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
       <h2>Roadmap <span class="ked">honest: intentions, not commitments</span></h2>
       <p class="lead">What's proven today and what's planned next. Forward items are intentions, not commitments.</p>
       <div class="grid g3">
-        <div class="card"><h3><span class="badge">NOW · shipped v1.3.1</span></h3>
-          <p style="margin-top:10px">Config-driven engine with code-enforced safety invariants · 6 engines incl. physics · agentic AI · OT-safe SOAR ·
+        <div class="card"><h3><span class="badge">NOW · shipped v1.4.0</span></h3>
+          <p style="margin-top:10px">Config-driven engine with code-enforced safety invariants · 8 engines · 173 detections (full ATT&CK-for-ICS) · agentic AI · OT-safe SOAR ·
              threat-intel automation &amp; NLQ hunting · guided onboarding &amp; compliance export · streaming + durable PostgreSQL ·
              <b>Segmentation Assurance (all 4 phases)</b>.</p></div>
         <div class="card"><h3 style="color:var(--sky)">NEXT · in development</h3>
@@ -424,7 +432,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
 </div>
 
 <footer>
-  NERVE Cortex™ · Platform v1.3.1 · © 2026 Sudheer Kumar · Proprietary and unpublished work; patent application in preparation ·
+  NERVE Cortex™ · Platform v1.4.0 · © 2026 Sudheer Kumar · Proprietary and unpublished work; patent application in preparation ·
   <a href="https://www.nervesecu.co.in" target="_blank" rel="noopener">www.nervesecu.co.in</a>
 </footer>
 
@@ -453,10 +461,10 @@ const LAYERS=[
   detail:{what:"Raw telemetry is deep-inspected, decoded from OT protocols into process variables, and normalized into one schema (OCSF/ECS-aligned) tagged with asset, exposure and intel context.",
    comps:["Protocol DPI across 14 parsers (Modbus, DNP3, OPC-UA, MQTT, S7, EtherNet/IP…)","One-schema normalizer — OCSF/ECS-aligned","Enrichment: asset identity, exposure, threat-intel","Consistent keys so every engine reads the same event"],
    why:"Decoding to the process variable (not just the packet) is what lets the physics engine reason about rate-of-change and interlocks downstream."}},
- {id:"engine",t:"NERVE ENGINE",sub:"config-driven",step:4,inv:true,items:["6 engines · physics-aware","Correlation · kill chain · path","Exposure · OT-ASM","ATT&CK-ICS coverage"],
+ {id:"engine",t:"NERVE ENGINE",sub:"config-driven",step:4,inv:true,items:["8 engines · physics-aware","173 detections","Correlation · kill chain · path","Full ATT&CK-ICS coverage"],
   note:"Detect · correlate into incidents · score by criticality · map the attack path.",
-  detail:{what:"Six engines run over every normalized event, correlate findings into incidents along the ICS kill chain, score them by process criticality, and map the attack path across Purdue levels.",
-   comps:["Rule & signature (ATT&CK-ICS / IEC 62443)","Physics / process-aware","Behavioural & anomaly","Correlation & kill-chain","Exposure / OT-ASM","Segmentation Assurance"],
+  detail:{what:"Eight engines run over every normalized event, correlate findings into incidents along the ICS kill chain, score them by process criticality, and map the attack path across Purdue levels.",
+   comps:["Protocol (Modbus/DNP3/IEC-104/61850/OPC-UA/CIP/S7/PROFINET/BACnet…)","Physics / process-aware","Baseline & anomaly","Boundary","Sequence","IIoT/IoT","Intel (IoC/signature)","Identity (OT access misuse)","173 declarative detections — full ATT&CK-for-ICS"],
    inv:"Physics-aware detection, driven by an updatable config — not hard-coded. An LLM can propose a new detection or tune a model as a schema-validated config change, with no code release.",
    why:"Config-as-truth means the engine, console and docs all move together from one edit — and the same config carries the protected safety invariants."}},
  {id:"ai",t:"AGENTIC AI",step:5,items:["Autonomous investigation","Predictive next-move + TTI","Natural-language hunt (NLQ)","Threat-intel automation · attribution"],

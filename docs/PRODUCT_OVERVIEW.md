@@ -19,7 +19,7 @@ toward disruption, and fewer than 10% of OT networks have meaningful monitoring.
 
 ## What NERVE does differently
 1. **Sees everything** — IT, OT and IIoT on one normalized pipeline, decoded to the process variable.
-2. **Detects what others miss** — six engines including a **physics/process-aware** engine that flags a
+2. **Detects what others miss** — eight engines including a **physics/process-aware** engine that flags a
    protocol-valid but physically implausible command.
 3. **Investigates on its own** — an **autonomous agentic AI** observes, correlates, enriches with live
    intel, predicts the next move, and simulates a response — then hands a person a decision.

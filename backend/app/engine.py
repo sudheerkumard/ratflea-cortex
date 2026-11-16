@@ -109,6 +109,101 @@ def _rule(rid):
     return next(r for r in data.RULES if r["id"] == rid)
 
 
+# --------------------------------------------------------------------------- declarative matcher
+# A rule may carry a `when` block (schema.When) instead of bespoke Python. The engine
+# evaluates it generically, so adding a detection is a config change — no code release.
+def _num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _pred_ok(p: dict, f: dict) -> bool:
+    val = f.get(p["f"])
+    if "present" in p and p["present"]:
+        return val is not None
+    if "absent" in p and p["absent"]:
+        return val is None
+    if val is None and any(k in p for k in ("eq", "in", "contains", "regex", "gt", "lt", "gte", "lte")):
+        return False
+    s = str(val) if val is not None else ""
+    if "eq" in p and p["eq"] is not None and s != str(p["eq"]):
+        return False
+    if "neq" in p and p["neq"] is not None and s == str(p["neq"]):
+        return False
+    if "in" in p and p["in"] is not None and s not in [str(x) for x in p["in"]]:
+        return False
+    if "nin" in p and p["nin"] is not None and s in [str(x) for x in p["nin"]]:
+        return False
+    if "contains" in p and p["contains"] is not None and str(p["contains"]) not in s:
+        return False
+    if "regex" in p and p["regex"] is not None and not re.search(p["regex"], s):
+        return False
+    for op, fn in (("gt", lambda a, b: a > b), ("lt", lambda a, b: a < b),
+                   ("gte", lambda a, b: a >= b), ("lte", lambda a, b: a <= b)):
+        if op in p and p[op] is not None:
+            n = _num(val)
+            if n is None or not fn(n, float(p[op])):
+                return False
+    return True
+
+
+def _ctx_ok(flag: str, e: dict) -> bool:
+    f = e["f"]
+    sa, da = e.get("srcAsset"), e.get("dstAsset")
+    if flag == "src_unknown":
+        return not (asset_of(f.get("src")) or asset_of(f.get("src_ip")))
+    if flag == "src_not_eng":
+        return not (sa and sa.get("name") in data.ENG_ALLOW)
+    if flag == "dst_isolated":
+        return bool(da and (da.get("isolated") or re.search(r"Safety|SIS", da.get("role", "") + da.get("zone", ""), re.I)))
+    if flag == "dst_exposed":
+        return bool(da and da.get("exposed"))
+    if flag == "src_level_ge_4":
+        return bool(sa and sa.get("level", 0) >= 4)
+    if flag == "dst_level_le_2":
+        return bool(da and da.get("level", 9) <= 2)
+    if flag == "nonmaint":
+        return not _in_maint(e["t"])
+    if flag == "cross_zone":
+        return bool(sa and da and sa.get("zone") and da.get("zone") and sa.get("zone") != da.get("zone"))
+    return True
+
+
+def _tmpl(det: str, e: dict) -> str:
+    f = e["f"]
+    if not det:
+        return e.get("summary") if isinstance(e.get("summary"), str) else ""
+    out = det
+    out = out.replace("{src}", str(f.get("src") or f.get("src_ip") or "")) \
+             .replace("{dst}", str(f.get("dst") or f.get("asset") or f.get("target") or "")) \
+             .replace("{srcName}", (e.get("srcAsset") or {}).get("name") or str(f.get("src") or "")) \
+             .replace("{dstName}", (e.get("dstAsset") or {}).get("name") or str(f.get("dst") or ""))
+    for m in re.findall(r"\{f\.([A-Za-z0-9_]+)\}", out):
+        out = out.replace("{f." + m + "}", str(f.get(m, "")))
+    return out
+
+
+def _when_match(rule: dict, e: dict) -> bool:
+    w = rule.get("when")
+    if not w:
+        return False
+    src = w.get("src", "any")
+    if src != "any" and e["source"] != src:
+        return False
+    for p in w.get("all", []):
+        if not _pred_ok(p, e["f"]):
+            return False
+    anyp = w.get("any", [])
+    if anyp and not any(_pred_ok(p, e["f"]) for p in anyp):
+        return False
+    for flag in w.get("ctx", []):
+        if not _ctx_ok(flag, e):
+            return False
+    return True
+
+
 def detect(events):
     alerts = []
 
@@ -232,6 +327,22 @@ def detect(events):
         ot = next((a for a in alerts if a["rule"]["dom"] == "ot" and a["rule"]["kc"] in ("execute", "modify", "impact") and abs(a["t"] - rw["t"]) < 72 * H), None)
         if ot:
             fire("CTX-S-06", [rw["events"][0], ot["events"][0]], "Ransomware precursor on an OT host alongside active controller manipulation")
+
+    # declarative, config-driven detections: every rule carrying a `when` block is
+    # evaluated generically here — adding a detection is a config change, no code.
+    # Deduped per (rule, src, dst) so a noisy feed can't flood identical alerts.
+    _seen = set()
+    _declarative = [r for r in data.RULES if r.get("when")]
+    for e in events:
+        f = e["f"]
+        for r in _declarative:
+            if not _when_match(r, e):
+                continue
+            key = (r["id"], f.get("src") or f.get("src_ip"), f.get("dst") or f.get("asset") or f.get("target"))
+            if key in _seen:
+                continue
+            _seen.add(key)
+            fire(r["id"], [e], _tmpl(r.get("det", ""), e))
 
     # physics / process-aware engine (config-driven models): rate-of-change,
     # interlock mismatch, safety-trip tampering, loss-of-view flatline.

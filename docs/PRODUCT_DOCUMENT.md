@@ -13,7 +13,7 @@ updating the configuration updates the live engine safely, within guardrails no 
 ## 1. Executive summary
 Operational-technology networks are now a board-level risk, yet most defenders run either an IT SIEM
 that cannot read OT protocols or a passive OT monitor that only detects and notifies. NERVE Cortex is
-a single platform that sees every domain (IT → process floor), detects with six engines including a
+a single platform that sees every domain (IT → process floor), detects with eight engines including a
 **physics/process-aware** engine, correlates weak signals into real incidents, and — uniquely — can
 **act** near a live process without endangering it. Its engine is driven entirely by a proprietary,
 schema-validated configuration that a human, the `nervectl` CLI, or an AI can update, with
@@ -83,8 +83,8 @@ is the *combination*, which is the subject of the patent filing:
 ---
 
 ## 5. Complete capabilities & features
-**Detection & correlation:** 6 engines (Protocol, Physics, Baseline, Boundary, Sequence, IIoT/IoT),
-62 detection rules, correlation entity graph, ICS Cyber Kill Chain, Purdue attack-path mapping,
+**Detection & correlation:** 8 engines (Protocol, Physics, Baseline, Boundary, Sequence, IIoT/IoT, Intel, Identity),
+173 detection rules (full ATT&CK-for-ICS coverage), correlation entity graph, ICS Cyber Kill Chain, Purdue attack-path mapping,
 exposure-weighted scoring, ATT&CK for ICS coverage.
 
 **Console — 28 operational views**, grouped:

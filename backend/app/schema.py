@@ -5,11 +5,65 @@ reaches the engine - from a person, `nervectl`, or an LLM via /api/engine/update
 - is validated here first, so a malformed or unsafe edit can never load.
 """
 from __future__ import annotations
-from typing import List, Literal
+from typing import List, Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
 SEVERITIES = ("Low", "Medium", "High", "Critical")
-ENGINES = ("Protocol", "Physics", "Baseline", "Boundary", "Sequence", "IIoT/IoT")
+# Detection engines (methods). Protocol/Physics/Baseline/Boundary/Sequence/IIoT-IoT
+# are the single/multi-event analytics; Intel matches IoCs/signatures; Identity
+# covers OT identity & access misuse.
+ENGINES = ("Protocol", "Physics", "Baseline", "Boundary", "Sequence",
+           "IIoT/IoT", "Intel", "Identity")
+
+# Log sources a declarative rule may bind to (see engine.parse()).
+SOURCES = ("ICS", "HIST", "WIN", "EDR", "FW", "AUTH", "RA", "WIFI", "MQTT", "IOT", "any")
+# Context flags a declarative rule may require (evaluated against asset/zone context).
+CTX_FLAGS = ("src_unknown", "src_not_eng", "dst_isolated", "dst_exposed",
+             "src_level_ge_4", "dst_level_le_2", "nonmaint", "cross_zone")
+_OPS = ("eq", "neq", "in", "nin", "present", "absent", "contains", "regex",
+        "gt", "lt", "gte", "lte")
+
+
+class Predicate(BaseModel):
+    """One field test on a parsed event's `f` dict, e.g. {f: func, in: [write, download]}."""
+    f: str
+    eq: Optional[str] = None
+    neq: Optional[str] = None
+    in_: Optional[List[str]] = Field(default=None, alias="in")
+    nin: Optional[List[str]] = None
+    present: Optional[bool] = None
+    absent: Optional[bool] = None
+    contains: Optional[str] = None
+    regex: Optional[str] = None
+    gt: Optional[float] = None
+    lt: Optional[float] = None
+    gte: Optional[float] = None
+    lte: Optional[float] = None
+    model_config = {"populate_by_name": True}
+
+
+class When(BaseModel):
+    """Declarative single-event match. The engine evaluates this generically, so a
+    new detection is a config change — no code release."""
+    src: str = "any"
+    all: List[Predicate] = Field(default_factory=list)
+    any: List[Predicate] = Field(default_factory=list)
+    ctx: List[str] = Field(default_factory=list)
+
+    @field_validator("src")
+    @classmethod
+    def _src_known(cls, v: str) -> str:
+        if v not in SOURCES:
+            raise ValueError(f"when.src must be one of {SOURCES}")
+        return v
+
+    @field_validator("ctx")
+    @classmethod
+    def _ctx_known(cls, v):
+        bad = [c for c in v if c not in CTX_FLAGS]
+        if bad:
+            raise ValueError(f"unknown ctx flag(s) {bad}; allowed: {CTX_FLAGS}")
+        return v
 
 
 class Rule(BaseModel):
@@ -22,6 +76,9 @@ class Rule(BaseModel):
     sr: List[str] = Field(default_factory=list)
     pb: str = ""
     kc: str = ""
+    when: Optional[When] = None          # declarative, config-driven match (optional)
+    det: str = ""                        # detail template, e.g. "PROFINET {f.func} to {dst}"
+    sector: str = ""                     # optional sector tag (power, water, oilgas, …)
 
     @field_validator("eng")
     @classmethod

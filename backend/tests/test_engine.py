@@ -8,15 +8,15 @@ def _result():
 
 def test_parse_no_unparsed_lines():
     events, bad = engine.parse(data.SAMPLE_LOGS)
-    assert len(events) == 28
+    assert len(events) == 41
     assert bad == []
 
 
 def test_rules_fire_broadly():
     r = _result()
     fired = {a["rule"]["id"] for a in r["alerts"]}
-    # at least 20 of the 23 rules should trigger on the demo scenario
-    assert len(data.RULES) == 62
+    # production content pack: full ATT&CK-for-ICS coverage across OT sectors
+    assert len(data.RULES) >= 170
     assert len(fired) >= 27
     assert "CTX-I-01" in fired and "CTX-I-02" in fired  # IIoT/IoT engine
     for rid in ("CTX-IT-03", "CTX-P-08", "CTX-P-09", "CTX-S-05", "CTX-S-06"):
@@ -140,3 +140,40 @@ def test_llm_update_adds_rule(tmp_path, monkeypatch):
     # malformed is rejected
     bad = c.post("/api/engine/update", json={"target": "rules", "item": {"id": "nope"}})
     assert bad.status_code == 400
+
+
+# ---------------------------------------------------------------- production content pack
+def test_content_pack_scale_and_engines():
+    engs = {r["eng"] for r in data.RULES}
+    assert len(data.RULES) >= 170
+    # 8 detection engines incl. Intel and Identity
+    assert {"Protocol", "Physics", "Baseline", "Boundary", "Sequence",
+            "IIoT/IoT", "Intel", "Identity"} <= engs
+
+
+def test_full_attack_ics_coverage():
+    from app import intel
+    cov = intel.coverage()["attack_ics"]
+    assert cov["total"] >= 80                 # full ATT&CK-for-ICS universe
+    assert cov["pct"] >= 85                    # a detection maps to (nearly) every technique
+
+
+def test_declarative_matcher_fires_from_config_only():
+    # a rule carrying only a `when` block (no bespoke code) must fire
+    r = _result()
+    fired = {a["rule"]["id"] for a in r["alerts"]}
+    for rid in ("CTX-PN-01", "CTX-S7-01", "CTX-MB-01", "CTX-HX-01", "CTX-TI-01"):
+        assert rid in fired, rid
+    # every declarative rule's detail template rendered (no leftover placeholders)
+    for a in r["alerts"]:
+        if a["rule"].get("when"):
+            assert "{f." not in a["detail"] and "{dst}" not in a["detail"]
+
+
+def test_declarative_rules_are_config_driven():
+    # >80 rules fire purely from config `when` blocks — adding one is a config change
+    declarative = [r for r in data.RULES if r.get("when")]
+    assert len(declarative) >= 90
+    for r in declarative:
+        w = r["when"]
+        assert w.get("src") in ("ICS", "HIST", "WIN", "EDR", "FW", "AUTH", "RA", "WIFI", "MQTT", "IOT", "any")

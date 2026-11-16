@@ -9,7 +9,7 @@ industrial environment: safety. Its defining idea is simple to state and hard to
 a human or an AI can extend continuously, wrapped by a set of safety guarantees that <strong>no update can
 weaken.</strong> This paper explains how that works, where the platform is strong, and — just as important —
 what it does not do.</p>
-<p>This edition reflects the platform at <strong>version 1.3.1</strong>: config-driven physics models,
+<p>This edition reflects the platform at <strong>version 1.4.0</strong>: config-driven physics models,
 sensor-agnostic ingestion, threat-intelligence automation, natural-language hunting, guided onboarding,
 mapped compliance evidence, production-grade observability and <strong>Segmentation Assurance</strong> — all
 shipped and tested. We have tried to write the document we would want to receive as a buyer: evidence before
@@ -119,7 +119,7 @@ NERVE Cortex borrows the discipline of a three-lines governance model and builds
 
 ![The NERVE Cortex safety governance model](img/governance.png)
 
-- **Line 1 — the detection & response engine** does the work: rules, correlation, the six engines, agentic
+- **Line 1 — the detection & response engine** does the work: rules, correlation, the eight engines, agentic
   investigation, and a proposed response for every incident.
 - **Line 2 — safety-invariant enforcement** guards the work. A controller-write ban, an autonomy ceiling,
   schema validation and simulate-before-act are enforced *in code*. **This is the invention: no update —
@@ -380,7 +380,7 @@ conversation or request a pilot, visit **www.nervesecu.co.in**.
 <b>About.</b> NERVE Cortex is a proprietary OT/IIoT/IoT security platform created by Sudheer Kumar, Security
 Architect, as part of the NERVE platform (<b>www.nervesecu.co.in</b>), delivered entirely within the
 customer's environment.<br><br>
-<i>Proprietary &amp; Confidential · NERVE Cortex · Platform v1.3.1 · 2026. Provided for evaluation. Screenshots
+<i>Proprietary &amp; Confidential · NERVE Cortex · Platform v1.4.0 · 2026. Provided for evaluation. Screenshots
 are from the live console on a demonstration dataset. Statistics are attributed to their sources and dated;
 comparative statements reflect NERVE Cortex's own assessment and are not certified third-party benchmarks.</i>
 </div>

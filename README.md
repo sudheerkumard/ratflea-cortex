@@ -13,7 +13,7 @@
 ---
 
 NERVE Cortex is a single platform that secures **IT, OT and IIoT/IoT** together: it reads OT protocols
-down to the process variable, detects with six engines (including a **physics/process-aware** engine),
+down to the process variable, detects with eight engines (including a **physics/process-aware** engine),
 correlates weak signals into real incidents, investigates them with an **autonomous agentic AI**, and —
 uniquely — can **respond near a live process without endangering it**. Its entire engine is driven by a
 proprietary, schema-validated configuration that a human, the `nervectl` CLI, or an AI can update, with
@@ -35,7 +35,7 @@ invariants**, **physics-residual detection**, and **simulate-before-act** OT-saf
 ## Capabilities at a glance
 | Area | Highlights |
 |---|---|
-| **Detection** | 6 engines, 62 rules, MITRE ATT&CK for ICS, physics/process-aware |
+| **Detection** | 8 engines, 173 rules, full MITRE ATT&CK for ICS, physics/process-aware |
 | **Correlation** | entity graph, ICS kill chain, Purdue attack path, exposure-weighted scoring |
 | **Agentic AI** | autonomous investigation, predictive next-move, natural-language query, explainable MLOps |
 | **OT-safe SOAR** | safety tiers, digital-twin simulation, controller-write ban, human-in-the-loop |

@@ -2,6 +2,28 @@
 
 All notable changes to this product. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
 
+## [1.4.0] — 2026-11-16
+### Added — production detection content pack + config-driven matcher (62 → 173 rules)
+- **Config-driven matcher** (`engine._when_match`): a rule may now carry a declarative
+  `when:` block (source + field predicates + context flags) and a `det:` template,
+  evaluated generically by the engine. **Adding a detection is a config change — no
+  code release** (the platform's headline claim, now literally true). Schema gains
+  `When`/`Predicate` models; 111 of the shipped rules are declarative.
+- **173 detections** across **8 engines** (adds **Intel** — IoC/signature match — and
+  **Identity** — OT identity & access misuse — to Protocol/Physics/Baseline/Boundary/
+  Sequence/IIoT-IoT). Coverage spans every major OT protocol (Modbus, DNP3, IEC-104,
+  IEC-61850 MMS/GOOSE/SV, OPC-UA, EtherNet/IP CIP, S7comm, PROFINET, BACnet, FINS,
+  MELSEC, HART-IP) and sector (power, water, oil & gas, manufacturing, building
+  automation, rail, pharma/chemical, maritime), plus an OT-endpoint/host family.
+- **Full ATT&CK-for-ICS coverage:** `data.TECH` expanded from 33 to the complete
+  **81-technique** matrix (all 12 tactics); **≥1 detection maps to every technique**
+  (coverage reflects telemetry reaching the platform, not a guarantee of every variant).
+- Console: embedded catalog + TECH universe regenerated from the backend; JS declarative
+  matcher mirrors the engine; Detections view groups all 8 engines; demo telemetry
+  exercises ~19 new-pack rules live. Diagrams and docs updated (8 engines / 173 rules).
+- Tests: engine matcher + coverage + content-pack suites. Full suite **107 passed**.
+- Version → 1.4.0.
+
 ## [1.3.1] — 2026-11-16
 ### Added — Segmentation Assurance Phase 4 (completes the epic)
 - **Two more config parsers:** **Check Point** (R80+ Management-API JSON export —
