@@ -30,6 +30,10 @@ _KC = {"recon": "recon", "discovery": "develop", "lateral": "pivot", "pivot": "p
 _STOP = {"show", "me", "find", "all", "the", "a", "an", "of", "to", "from", "with", "on",
          "in", "and", "or", "that", "are", "is", "which", "what", "list", "any", "for",
          "hunt", "search", "detections", "alerts", "events", "assets", "where"}
+# action verbs set `action_like`; don't also keep them as literal free-text (would over-filter)
+_ACTION_WORDS = {"write", "writes", "writing", "download", "downloads", "command", "commands",
+                 "setpoint", "setpoints", "program", "programs", "restart", "restarts",
+                 "firmware", "exposed", "internet", "kev"}
 
 
 def parse(q: str) -> dict:
@@ -85,7 +89,7 @@ def parse(q: str) -> dict:
         elif isinstance(v, str):
             known.add(v.lower())
     flt["text"] = [t for t in toks if t not in _STOP and t not in known and len(t) > 2
-                   and t not in _SEV and t not in _ENG][:6]
+                   and t not in _SEV and t not in _ENG and t not in _ACTION_WORDS][:6]
     return {k: v for k, v in flt.items() if v}
 
 

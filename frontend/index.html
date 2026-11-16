@@ -1094,8 +1094,15 @@ const TI_FEEDS=["Dragos WorldView","CISA ICS-CERT / KEV","MITRE ATT&CK for ICS",
 function vTi(){
  const active=TI_ACTORS.filter(a=>a.status==="Active").length,matches=TI_ACTORS.reduce((s,a)=>s+a.matches,0);
  const hits=TI_IOCS.filter(i=>!/No hits/.test(i.match)).length;
- return `<section class="hero"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="muted sm">Threat intelligence</div><h2 style="margin:2px 0">Who's active against plants like yours — and whether you're seeing them</h2><div class="muted sm">Feeds from the ICS-focused sources, matched against what's actually happening on your network. Intel you can't tie back to your own assets is just reading.</div></div><div style="text-align:right"><div class="riskbig" style="color:var(--high)">${matches}</div><div class="muted sm">env. matches</div></div></div></section>
-  <div class="kpis"><div class="kpi"><div class="n">${TI_ACTORS.length}</div><div class="l">Actors tracked</div><div class="d">${active} active now</div></div><div class="kpi"><div class="n">${TI_IOCS.length}</div><div class="l">Live indicators</div></div><div class="kpi ${hits?"crit":"ok"}"><div class="n">${hits}</div><div class="l">Indicators seen here</div></div><div class="kpi"><div class="n">${TI_FEEDS.length}</div><div class="l">Intel feeds</div></div></div>
+ const Li=LIVE.intel, enr=Li&&Li.enrichment;
+ const kActors=Li?Li.actors:TI_ACTORS.length, kInd=Li?Li.indicators:TI_IOCS.length;
+ const kHits=enr?(enr.indicator_hits||[]).length:hits, kFeeds=Li?(Li.feeds||[]).length:TI_FEEDS.length;
+ const livePanel=enr?`<section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Live from the engine — indicators seen &amp; actors attributed</h2><span class="pill ok">● live</span></div>
+   <div class="grid g2"><div><div class="muted sm">Indicators matched in the current analysis</div><div class="scroll"><table><thead><tr><th>Indicator</th><th>Type</th><th>Context</th><th>Actor</th><th class="num">Hits</th></tr></thead><tbody>${(enr.indicator_hits||[]).map(i=>`<tr><td class="mono sm">${esc(i.value)}</td><td class="sm">${esc(i.type)}</td><td class="sm muted">${esc(i.context||"")}</td><td class="sm">${esc(i.actor||"—")}</td><td class="num">${i.count||1}</td></tr>`).join("")||'<tr><td colspan="5" class="muted">No indicator hits in this scenario.</td></tr>'}</tbody></table></div></div>
+    <div><div class="muted sm">Actors attributed by ATT&CK-for-ICS technique</div><div class="scroll"><table><thead><tr><th>Actor</th><th>Techniques matched</th></tr></thead><tbody>${(enr.attribution||[]).map(a=>`<tr><td class="sm"><b>${esc(a.actor)}</b>${(a.aka&&a.aka.length)?`<div class="muted sm">${esc(a.aka.join(", "))}</div>`:""}</td><td>${(a.techniques||[]).map(t=>`<span class="tag ot">${esc(t)}</span>`).join("")}</td></tr>`).join("")||'<tr><td colspan="2" class="muted">No attribution yet.</td></tr>'}</tbody></table></div></div></div></section>`:"";
+ return `<section class="hero"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="muted sm">Threat intelligence${Li?' · <span style="color:var(--ok)">live</span>':""}</div><h2 style="margin:2px 0">Who's active against plants like yours — and whether you're seeing them</h2><div class="muted sm">Feeds from the ICS-focused sources, matched against what's actually happening on your network. Intel you can't tie back to your own assets is just reading.</div></div><div style="text-align:right"><div class="riskbig" style="color:var(--high)">${matches}</div><div class="muted sm">env. matches</div></div></div></section>
+  <div class="kpis"><div class="kpi"><div class="n">${kActors}</div><div class="l">Actors tracked</div><div class="d">${active} active now</div></div><div class="kpi"><div class="n">${kInd}</div><div class="l">Live indicators</div></div><div class="kpi ${kHits?"crit":"ok"}"><div class="n">${kHits}</div><div class="l">Indicators seen here</div></div><div class="kpi"><div class="n">${kFeeds}</div><div class="l">Intel feeds</div></div></div>
+  ${livePanel}
   <section class="panel stack boardnote"><div class="row"><span class="cava">C</span><h2 style="margin:0">Early warning · 2026 — adversaries are mapping the control loop</h2></div><div class="muted sm">This year's ICS groups (AZURITE, PYROXENE, SYLVANITE feeding VOLTZITE) are past simple espionage: they're working through the kill chain toward engineering workstations, remote access and identity to understand — and eventually manipulate — the control loop. NERVE watches exactly those chokepoints, and the coverage below shows how much of their playbook you'd catch today.</div></section>
   <section class="panel stack"><h2>Threat actors to watch</h2><div class="scroll"><table><thead><tr><th>Actor</th><th>Type</th><th>Who they hit</th><th>How they operate</th><th>Status</th><th class="num">Matches here</th></tr></thead><tbody>${TI_ACTORS.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td class="sm muted">${esc(a.type)}</td><td class="sm">${esc(a.target)}</td><td class="sm">${esc(a.ttp)}</td><td><span class="pill ${a.status==="Active"?"bad":"neu"}">${a.status}</span></td><td class="num">${a.matches?`<span class="pill warn">${a.matches}</span>`:'<span class="muted">0</span>'}</td></tr>`).join("")}</tbody></table></div></section>
   <section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Threat-informed defense — are we detecting their playbook?</h2><button class="btn sm ghost" data-gov="coverage">Coverage &amp; efficacy →</button></div><div class="muted sm">Each active adversary's known ATT&CK for ICS techniques, checked against the live detection library. Green = we have a rule; red = a gap to close. Intel is only useful if it maps to a detection.</div>
@@ -1277,10 +1284,13 @@ function capCell(ch){return ch==="f"?'<span class="cvf" title="Full">●</span>'
 function capPct(col){const i=CAP_VENDORS.indexOf(col);let s=0;CAPMX.forEach(c=>{const ch=c.v.split(",")[i];s+=ch==="f"?1:ch==="p"?0.5:0;});return Math.round(s/CAPMX.length*100);}
 function actorCov(){let c=0,t=0;TI_ACTORS.forEach(a=>(a.ttps||[]).forEach(id=>{t++;if(navCovered(id))c++;}));return{c,t,pct:t?Math.round(c/t*100):0};}
 function vCoverage(){
- const totalTech=ICS_TACTICS.reduce((a,t)=>a+(ICS_NAV[t]||[]).length,0);
- const covered=ICS_TACTICS.reduce((a,t)=>a+(ICS_NAV[t]||[]).filter(x=>navCovered(x.id)).length,0);
- const navPct=Math.round(covered/totalTech*100);
- const ac=actorCov();
+ let totalTech=ICS_TACTICS.reduce((a,t)=>a+(ICS_NAV[t]||[]).length,0);
+ let covered=ICS_TACTICS.reduce((a,t)=>a+(ICS_NAV[t]||[]).filter(x=>navCovered(x.id)).length,0);
+ let navPct=Math.round(covered/totalTech*100);
+ let ac=actorCov();
+ const L=LIVE.coverage;
+ if(L){ covered=L.attack_ics.covered; totalTech=L.attack_ics.total; navPct=L.attack_ics.pct;
+        ac={c:L.threat_informed.techniques_covered, t:L.threat_informed.techniques_total, pct:L.threat_informed.pct}; }
  const capP=capPct("NERVE");
  const mon=ASSETS.length;
  const composite=Math.round(navPct*0.28+ac.pct*0.30+capP*0.27+100*0.15);
@@ -1294,7 +1304,7 @@ function vCoverage(){
    <div class="kpi accent"><div class="n">${capP}%</div><div class="l">Capability coverage</div><div class="d">${CAPMX.length} market categories</div></div>
    <div class="kpi ok"><div class="n">100%</div><div class="l">Assets under monitoring</div><div class="d">${mon} assets · industry avg &lt;10%</div></div>
   </div>
-  <section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Security coverage score — how it's built</h2><span class="pill neu">weighted · live</span></div>
+  <section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Security coverage score — how it's built</h2><span class="pill ${L?"ok":"neu"}">${L?"● live from engine":"weighted · demo"}</span></div>
    <div class="grid g3">
     <div class="covbox"><div class="covn" style="color:${navPct>=55?"var(--ok)":"var(--high)"}">${navPct}%</div><div class="muted sm">ATT&CK for ICS technique coverage · ${covered}/${totalTech}</div><div class="rb" style="margin-top:6px"><i style="width:${navPct}%;background:var(--cx3)"></i></div><button class="btn sm ghost" data-gonav style="margin-top:8px">Open navigator →</button></div>
     <div class="covbox"><div class="covn" style="color:${ac.pct>=60?"var(--ok)":"var(--high)"}">${ac.pct}%</div><div class="muted sm">Threat-informed: active-adversary TTP coverage</div><div class="rb" style="margin-top:6px"><i style="width:${ac.pct}%;background:var(--accent)"></i></div><button class="btn sm ghost" data-gov="threatintel" style="margin-top:8px">Threat-informed defense →</button></div>
@@ -1375,6 +1385,10 @@ function vHunt(){
  const badge=s=>s==="Running"?'<span class="pill warn">Running</span>':s==="Closed"?'<span class="pill ok">Closed</span>':'<span class="pill neu">Open</span>';
  return `<section class="hero"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="muted sm">Threat hunting</div><h2 style="margin:2px 0">Go looking before the alert fires</h2><div class="muted sm">Hypothesis-driven hunts, each tied to an ATT&CK for ICS technique and a real adversary. Fewer than 10% of OT networks have meaningful monitoring and a third of incidents start with an operator noticing something — hunting is how you find the quiet ones first.</div></div><div style="text-align:right"><div class="riskbig" style="color:var(--accent)">${HUNTS.length}</div><div class="muted sm">active hunts</div></div></div></section>
   <div class="kpis"><div class="kpi warn"><div class="n">${running}</div><div class="l">Running now</div></div><div class="kpi"><div class="n">${open}</div><div class="l">Queued</div></div><div class="kpi ok"><div class="n">${closed}</div><div class="l">Closed this month</div></div><div class="kpi accent"><div class="n">${sug.length}</div><div class="l">Gap-driven suggestions</div><div class="d">from coverage gaps</div></div></div>
+  ${LIVE.on?`<section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Ask a hunt (live)</h2><span class="pill ok">● engine</span></div><div class="muted sm">Natural-language hunt over the live analysis — NERVE translates it to a structured filter (severity · engine · technique · protocol · asset · exposure) and queries the engine at <span class="mono">/api/hunt</span>.</div>
+   <form id="liveHuntForm" class="row" style="gap:6px;margin-top:8px"><input id="liveHuntBox" placeholder="e.g. critical OT protocol writes to exposed controllers" value="${esc(LIVE.huntQ||"")}" autocomplete="off" style="flex:1;min-width:0"><button class="btn" type="submit">Hunt</button></form>
+   <div class="chips" style="margin-top:6px">${["critical ot writes","iec104 command impact","detections for T0843","exposed kev assets"].map(q=>`<button class="chip" data-livehunt="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+   ${LIVE.hunt?liveHuntResults(LIVE.hunt):'<div class="note">Type a question or pick an example to run a live hunt.</div>'}</section>`:""}
   <section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Hunt library</h2><span class="pill neu">MITRE-guided · adversary-led</span></div><div class="scroll"><table><thead><tr><th>Hunt</th><th>Hypothesis</th><th>ATT&CK ICS</th><th>Adversary</th><th>Status</th><th>Finding</th><th></th></tr></thead><tbody>
    ${HUNTS.map((h,i)=>`<tr><td class="sm"><b>${esc(h.name)}</b><div class="mono muted sm">${h.id}</div></td><td class="sm muted">${esc(h.hyp)}</td><td><span class="tag ot">${h.tech}</span>${navCovered(h.tech)?'<span class="pill ok sm">detected</span>':'<span class="pill bad sm">gap</span>'}</td><td class="sm">${esc(h.actor)}</td><td>${badge(h.status)}</td><td class="sm ${h.finding==="—"?"muted":""}">${esc(h.finding)}</td><td style="text-align:right">${h.status==="Closed"?'<span class="muted sm">✓</span>':`<button class="btn sm" data-runhunt="${i}">${h.status==="Running"?"Re-run":"Run"}</button>`}</td></tr>`).join("")}
    </tbody></table></div></section>
@@ -2116,6 +2130,7 @@ document.getElementById("view").addEventListener("click",e=>{
   const tn=t.closest("[data-tune]");if(tn){log("Tuning","Threshold updated for "+TUNING[+tn.dataset.tune].rule+" (simulated)");toast("Threshold updated · retraining feedback logged");return;}
   const bl=t.closest("[data-baseline]");if(bl){const b=BASELINES[+bl.dataset.baseline];b.status="Approved";log("Tuning","Baseline approved: "+b.asset+" "+b.v);toast("Baseline approved · now enforcing");render();return;}
   if(t.closest("[data-audit]")){log("Self-audit","Posture self-audit queued across frameworks (simulated)");toast("Posture self-audit queued");return;}
+  const lh=t.closest("[data-livehunt]");if(lh){runLiveHunt(lh.dataset.livehunt);return;}
   const aq=t.closest("[data-ask]");if(aq){ask(aq.dataset.ask);return;}
   const ai2=t.closest("[data-askinc]");if(ai2){view="agent";openInc=null;ask("What should we do about "+ai2.dataset.askinc+"?");window.scrollTo(0,0);return;}
   const rw=t.closest("[data-runwf]");if(rw){log("Hyperautomation",`${rw.dataset.runwf} simulated run queued`);toast(rw.dataset.runwf+" · simulated run queued");return;}
@@ -2144,7 +2159,7 @@ document.getElementById("view").addEventListener("click",e=>{
   const cc=t.closest("[data-connect]");if(cc){const c=CONNECTORS[+cc.dataset.connect];c[4]="Connected";log("Integrations",`${c[1]} plugin connected (simulated)`);toast(c[1]+" connected");render();return;}
   if(t.closest("[data-addconn]")){log("Integrations","Custom plugin requested via SDK (simulated)");toast("Plugin request sent — the NERVE SDK scaffolds a new connector");return;}
 });
-document.getElementById("view").addEventListener("submit",e=>{if(e.target.id==="nlqForm"){e.preventDefault();const raw=(document.getElementById("nlqBox")||{}).value||"";const tq=nlqTranslate(raw);nlqNote=tq;searchQ=tq;render();return;}if(e.target.id==="searchInner"){e.preventDefault();searchQ=document.getElementById("searchBox").value;nlqNote="";render();return;}if(e.target.id==="chatForm"){e.preventDefault();const v=(document.getElementById("chatInput")||{}).value||"";ask(v);return;}});
+document.getElementById("view").addEventListener("submit",e=>{if(e.target.id==="liveHuntForm"){e.preventDefault();const q=(document.getElementById("liveHuntBox")||{}).value||"";if(q.trim())runLiveHunt(q.trim());return;}if(e.target.id==="nlqForm"){e.preventDefault();const raw=(document.getElementById("nlqBox")||{}).value||"";const tq=nlqTranslate(raw);nlqNote=tq;searchQ=tq;render();return;}if(e.target.id==="searchInner"){e.preventDefault();searchQ=document.getElementById("searchBox").value;nlqNote="";render();return;}if(e.target.id==="chatForm"){e.preventDefault();const v=(document.getElementById("chatInput")||{}).value||"";ask(v);return;}});
 document.getElementById("view").addEventListener("change",e=>{
   const tr=e.target.closest("[data-wftrig]");if(tr){draft.trigger=e.target.value;render();return;}
   const sp=e.target.closest("[data-wfstep]");if(sp){draft.steps[+sp.dataset.wfstep]=e.target.value;render();return;}
@@ -2166,6 +2181,23 @@ document.getElementById("drawer").addEventListener("click",e=>{
   const inc=e.target.closest("[data-inc]");if(inc){openAsset=null;view="incidents";openInc=inc.dataset.inc;render();window.scrollTo(0,0);return;}
 });
 run(SAMPLE);
+/* ---- Live backend wiring ------------------------------------------------
+   When the console is served by the NERVE API, the Coverage, Threat-intel and
+   Hunt views pull real data from the engine (coverage score, indicators, actor
+   attribution, natural-language hunt). Standalone (file://, or no API), every
+   call simply no-ops and the views fall back to the built-in demo set. */
+const LIVE={on:false,coverage:null,intel:null,hunt:null,huntQ:""};
+function apiGet(p){return fetch(p,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);}
+function liveHuntResults(d){
+  if(!d)return "";
+  const f=d.filter||{};
+  const chips=Object.entries(f).map(([k,v])=>`<span class="tag">${esc(k)}: ${esc(Array.isArray(v)?v.join(","):String(v))}</span>`).join("");
+  const rows=(d.alerts||[]).slice(0,30).map(a=>`<tr><td class="mono sm">${esc(a.rule_id||"")}</td><td><span class="sev ${esc(a.severity||"")}">${esc(a.severity||"")}</span></td><td class="sm">${esc(a.engine||"")}</td><td class="sm">${esc(a.detail||"")}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">No matches.</td></tr>';
+  return `<div style="margin-top:8px"><div class="muted sm">Parsed filter: ${chips||"<i>free text</i>"} · <b>${d.counts.alerts}</b> alert(s), ${d.counts.events} event(s), ${d.counts.assets} asset(s)</div>
+   <div class="scroll"><table><thead><tr><th>Rule</th><th>Severity</th><th>Engine</th><th>Finding</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function runLiveHunt(q){LIVE.huntQ=q;apiGet("/api/hunt?q="+encodeURIComponent(q)).then(d=>{LIVE.hunt=d;render();});}
+(function loadLive(){apiGet("/api/intel").then(d=>{if(d&&d.coverage){LIVE.on=true;LIVE.intel=d;LIVE.coverage=d.coverage;render();}});})();
 /* Config-driven frontend: when served by the NERVE backend, brand + accent come
    from the proprietary /api/config (single source of truth). Standalone, the
    fetch simply no-ops and the built-in branding is used. */
