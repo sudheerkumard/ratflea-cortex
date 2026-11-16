@@ -146,3 +146,31 @@ scenarios:
       2026-10-25T09:08:00Z ICS proto=iec104 src=10.60.5.12 dst=10.50.3.7 func=single_command point=signal_hv7
       2026-10-25T09:09:30Z ICS proto=iec104 src=10.60.5.12 dst=10.50.1.10 func=double_command point=point_machine_4
       2026-10-25T09:11:00Z FW action=allow src=10.60.5.12 dst=10.50.3.7 dport=2404 proto=tcp
+
+  rail-traction:
+    name: Rail - traction-power SCADA manipulation (Rail Infrastructure)
+    logs: |
+      2026-10-25T10:00:00Z RA vendor=traction-oem user=t.contractor action=session_start target=ENG-WS-01 src=203.0.113.91
+      2026-10-25T10:04:00Z ICS proto=iec104 src=10.60.6.14 dst=10.50.3.9 func=general_interrogation
+      2026-10-25T10:06:00Z ICS proto=goose src=10.60.6.14 dst=10.50.3.9 publisher=unknown stnum_jump=true
+      2026-10-25T10:08:30Z HIST host=HIST-02 asset=TRACTION-SS-3 tag=CATENARY.VOLT_SP old=25000 new=0 unit=V limit=27500 by=10.60.6.14
+      2026-10-25T10:10:00Z ICS proto=iec104 src=10.60.6.14 dst=10.50.3.9 func=single_command point=traction_breaker_7
+      2026-10-25T10:11:30Z FW action=allow src=10.60.6.14 dst=10.50.3.9 dport=2404 proto=tcp
+
+  rail-gsmr:
+    name: Rail - GSM-R / on-board rolling-stock intrusion (Rolling Stock)
+    logs: |
+      2026-10-25T11:00:00Z AUTH host=OBU-204 result=success user=maint src_ip=203.0.113.60 note=internet_exposed
+      2026-10-25T11:02:30Z MQTT src=10.70.2.5 dst=185.220.101.9 broker=unknown topic=train/204/telemetry count=25
+      2026-10-25T11:04:00Z ICS proto=modbus src=10.70.2.5 dst=10.50.2.8 func=write register=40011
+      2026-10-25T11:06:00Z IOT host=OBU-204 proto=mqtt dev=tcms-gw rogue=true msg=brake_cmd_inject src=10.70.2.5
+      2026-10-25T11:08:00Z ICS proto=iec104 src=10.70.2.5 dst=10.50.3.7 func=single_command point=inter_train_gap
+
+  rail-sis-fire:
+    name: Rail - tunnel SIS & fire-safety tampering (Power/Tunnel)
+    logs: |
+      2026-10-25T12:00:00Z RA vendor=fire-safety-oem user=f.contractor action=session_start target=ENG-WS-01 src=203.0.113.72
+      2026-10-25T12:06:00Z ICS proto=tristation src=10.40.2.12 dst=10.50.4.5 func=program_change
+      2026-10-25T12:08:00Z HIST host=HIST-03 asset=SIS-TUNNEL-2 tag=FIRE.SUPPRESS_SP action=widened old=1 new=0
+      2026-10-25T12:10:00Z ICS proto=modbus src=10.40.2.12 dst=10.50.1.33 func=write register=40050 note=ventilation_damper
+      2026-10-25T12:12:00Z ICS proto=s7comm src=10.40.2.12 dst=10.50.1.33 func=cpu_stop
