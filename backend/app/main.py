@@ -20,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from typing import Any
-from . import data, engine, reports, agent, nerve_config, security, store, ingest, adapters
+from . import data, engine, reports, agent, nerve_config, security, store, ingest, adapters, intel, hunt
 
 app = FastAPI(
     title=f"{nerve_config.PRODUCT.get('name', 'NERVE Cortex')} API",
@@ -166,6 +166,14 @@ def store_audit(limit: int = 100):
 @app.on_event("startup")
 async def _start_streaming():
     ingest.HUB.attach_loop(asyncio.get_running_loop())
+    # threat-intel feed automation (air-gapped-safe: records refreshes; a
+    # per-deployment loader can pull STIX/TAXII, CISA KEV, MISP at runtime)
+    try:
+        if nerve_config.FEATURE_FLAGS.get("threat_intel", True):
+            interval = float(os.environ.get("NERVE_INTEL_REFRESH_SEC", "3600"))
+            intel.start(interval)
+    except Exception:
+        pass
     cfg = dict(nerve_config.INGESTION or {})
     # make scenario telemetry available to the synthetic generator
     cfg["_demo_lines"] = [ln for s in data.SCENARIOS.values()
@@ -380,6 +388,65 @@ def load_scenario(key: str):
 def ask(body: AskBody):
     """Cortex Copilot — ask about incidents, alerts, threats or an asset."""
     return agent.answer(body.question, STATE["result"], STATE.get("scenario"))
+
+
+# ----------------------------------------------------------------- threat intel
+@app.get("/api/intel")
+def intel_summary():
+    """Threat-intel posture: indicators, feeds, actor map, coverage + enrichment."""
+    return intel.snapshot(STATE["result"])
+
+
+@app.get("/api/intel/coverage")
+def intel_coverage():
+    """ATT&CK-for-ICS and threat-informed-defense coverage (the coverage score)."""
+    return intel.coverage()
+
+
+@app.get("/api/intel/attribution")
+def intel_attribution():
+    """Actors attributed to the current detections, by ATT&CK-for-ICS technique."""
+    return {"attribution": intel.attribution(STATE["result"]["alerts"])}
+
+
+class MatchBody(BaseModel):
+    text: str
+
+
+@app.post("/api/intel/match", dependencies=[Depends(security.require_role("analyst"))])
+def intel_match(body: MatchBody):
+    """Match arbitrary text (a log line, a field) against the indicator set."""
+    return {"matches": intel.match_text(body.text)}
+
+
+@app.post("/api/intel/refresh", dependencies=[Depends(security.require_role("admin"))])
+def intel_refresh():
+    """Force one threat-intel feed-refresh cycle."""
+    return intel.refresh_once()
+
+
+# ----------------------------------------------------------------- NLQ hunting
+@app.get("/api/hunt", dependencies=[Depends(security.require_role("analyst"))])
+def hunt_run(q: str, limit: int = 100):
+    """Natural-language hunt over the current analysis (alerts, events, assets)."""
+    return hunt.run(q, STATE["result"], limit)
+
+
+@app.get("/api/hunt/library")
+def hunt_library():
+    """Prebuilt + saved hunts."""
+    return {"hunts": hunt.library()}
+
+
+class SaveHuntBody(BaseModel):
+    name: str
+    q: str
+
+
+@app.post("/api/hunt/save", dependencies=[Depends(security.require_role("analyst"))])
+def hunt_save(body: SaveHuntBody):
+    """Save a hunt to the library."""
+    return hunt.save(body.name, body.q)
 
 
 @app.post("/api/reset", dependencies=[Depends(security.require_role("responder"))])
