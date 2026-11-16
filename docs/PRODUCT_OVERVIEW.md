@@ -54,7 +54,8 @@ combination is a category only NERVE occupies.
 
 NERVE's own approach to validating OT segmentation — not config-analysis alone. It
 triangulates three planes: **Intent** (the approved design), **Permitted** (parsed
-firewall/router/switch configs — Palo Alto, Cisco ASA/IOS, FortiGate, Juniper SRX),
+firewall/router/switch configs across 8 vendors — Palo Alto, Cisco ASA/IOS,
+FortiGate, Juniper SRX, Check Point, Cisco Firepower, generic),
 and **Observed** (live traffic from the engine). Every gap is a finding mapped to
 IEC 62443 / NERC CIP-005 and traced to the exact rule, file and line — including the
 output a config-only tool can't produce: *the firewall permitted the exact path the

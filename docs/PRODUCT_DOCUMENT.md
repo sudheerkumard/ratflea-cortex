@@ -115,7 +115,7 @@ exec/compliance/incident reporting (JSON/Markdown/CSV).
 | Console (frontend) | **Single-file HTML + CSS + vanilla JavaScript** (no framework, no build step) | ~2,100 LOC (`frontend/index.html`) |
 | Proprietary config | **YAML** (schema-validated) | ~1,225 LOC (`config/`) |
 | CLI | Python (`nervectl`) | — |
-| Tests | pytest — **19 passing** (engine, scenarios, auth/RBAC) | `backend/tests/` |
+| Tests | pytest — **103 passing** (engine, segmentation, intel, physics, auth/RBAC, ops) | `backend/tests/` |
 | Container | Docker (`python:3.12-slim`), Caddy (TLS), Kubernetes manifests | `backend/Dockerfile`, `deploy/` |
 
 **Repository layout**

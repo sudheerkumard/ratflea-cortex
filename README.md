@@ -40,7 +40,7 @@ invariants**, **physics-residual detection**, and **simulate-before-act** OT-saf
 | **Agentic AI** | autonomous investigation, predictive next-move, natural-language query, explainable MLOps |
 | **OT-safe SOAR** | safety tiers, digital-twin simulation, controller-write ban, human-in-the-loop |
 | **Coverage science** | live ATT&CK-ICS %, adversary-TTP %, capability matrix vs the market |
-| **Console** | 28 operational views incl. live alerts, network map, threat hunting, CISO dashboard |
+| **Console** | 30 operational views incl. live alerts, network map, threat hunting, CISO dashboard |
 | **Governance** | IEC 62443 & NERC CIP mapping, tamper-evident audit, RBAC, reports (JSON/MD/CSV) |
 | **Platform** | config-driven engine, plugin marketplace (33 connectors), native passive sensor |
 
