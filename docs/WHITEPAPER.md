@@ -90,8 +90,12 @@ central engineering problem NERVE Cortex solves. Chapters 5 and 6 explain how.
 
 ![How NERVE Cortex works](img/how-it-works.png)
 
-- **Collect** — native passive, read-only sensors across OT, IIoT and IoT, *and* sensor-agnostic ingestion:
-  alerts from Nozomi, Claroty, Dragos or any CEF source are normalised into native telemetry and re-detected.
+- **Collect** — NERVE's own passive, read-only sensors tap the OT network directly (SPAN/TAP/broker) and
+  decode the raw industrial protocols the devices emit — Modbus, S7comm, DNP3, IEC-104, GOOSE/IEC-61850,
+  OPC-UA, EtherNet/IP·CIP, BACnet, TriStation, MQTT — with no third-party sensor required. Devices, gateways
+  and log sources can also feed in directly over syslog, MQTT, Kafka, OPC-UA or HTTP push. *Optionally*,
+  where a site already runs Nozomi, Claroty or Dragos, those alerts are normalised in too — but they are
+  never a dependency.
 - **Understand** — deep protocol inspection decodes traffic to the process variable; six detection engines,
   including a config-driven physics/process-aware engine, run against it.
 - **Decide** — an agentic AI analyst correlates weak signals into incidents, enriches them with automated
@@ -100,6 +104,11 @@ central engineering problem NERVE Cortex solves. Chapters 5 and 6 explain how.
 - **Act safely** — response is gated by safety tiers and modelled on a process digital-twin first; the
   platform never writes to a controller autonomously.
 - **Govern** — a SOC console, a measurable coverage score, compliance evidence and a tamper-evident audit.
+
+**Collection is vendor-independent.** NERVE Cortex sees the plant from its own passive sensor and direct
+device/log feeds; it does not require Nozomi, Claroty, Dragos or any other third-party probe. The adapters
+for those tools exist only so a site that already owns them can reuse that investment. Remove them and NERVE
+continues to collect, decode and detect directly from the OT network.
 
 ## 5. The safety governance model
 
