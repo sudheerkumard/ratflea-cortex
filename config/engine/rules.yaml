@@ -3061,6 +3061,7 @@ rules:
       eq: program
     ctx:
     - src_not_eng
+    - novel_control
   det: Program-class op {f.fname} (code {f.fcode}) on {dstName} from {src}
 - id: CTX-FC-02
   eng: Protocol
@@ -3081,6 +3082,7 @@ rules:
       eq: admin
     ctx:
     - src_not_eng
+    - novel_control
   det: Admin-class op {f.fname} (code {f.fcode}) on {dstName} from {src}
 - id: CTX-FC-03
   eng: Protocol
@@ -3101,6 +3103,7 @@ rules:
       eq: write
     ctx:
     - src_not_eng
+    - novel_control
   det: Write {f.fname} (code {f.fcode}) to {dstName} from {src}
 - id: CTX-FC-04
   eng: Protocol
@@ -3119,6 +3122,8 @@ rules:
     all:
     - f: fclass
       eq: safety
+    ctx:
+    - novel_control
   det: SIS op {f.fname} on {dstName}
 - id: CTX-FC-05
   eng: Baseline
@@ -4693,6 +4698,8 @@ rules:
         in:
         - write
         - program
+      ctx:
+      - novel_control
     by:
     - src
     within: 86400

@@ -111,6 +111,31 @@ def cmd_check(_):
     sys.exit(0 if ok else 1)
 
 
+def cmd_baseline_learn(args):
+    from app import nerve_config, baseline_learn
+    text = open(args.logs, encoding="utf-8").read()
+    res = baseline_learn.learn(text)
+    print("NERVE Cortex — baseline learning")
+    print(f"  window          : {res['events']} events ({res['bad']} unparsed)")
+    print(f"  learned         : {res['counts']['flows']} flows · "
+          f"{res['counts']['asset_proto']} asset/proto · {res['counts']['control_flows']} control flows")
+    raised = [c for c in res["calibration"] if c["raised"]]
+    print(f"  thresholds      : {len(raised)} windowed rule(s) raised above the normal peak")
+    for c in raised:
+        print(f"      {c['rule']}: {c['current_count']} -> {c['suggested_count']} (normal peak {c['normal_peak']}/{int(c['within_s'])}s)")
+    if res["noise_report"]:
+        print("  tuning candidates (fire on the normal window):")
+        for n in res["noise_report"]:
+            print(f"      {n['rule']} x{n['count']}  {n['name']}")
+    if args.apply:
+        ch = baseline_learn.apply(res)
+        print(f"  applied         : baselines written={ch['baselines_written']}, thresholds raised={ch['thresholds_raised']}")
+        print("  reload with     : nervectl reload")
+    else:
+        print("  (dry run — pass --apply to write baselines.yaml and calibrated thresholds)")
+    sys.exit(0)
+
+
 def cmd_onboard(_):
     from app import store, engine, onboarding
     st = store.make_store()
@@ -189,6 +214,8 @@ def main():
     sub.add_parser("reload").set_defaults(fn=cmd_reload)
     sub.add_parser("check").set_defaults(fn=cmd_check)
     sub.add_parser("onboard").set_defaults(fn=cmd_onboard)
+    pbl = sub.add_parser("baseline-learn"); pbl.add_argument("logs")
+    pbl.add_argument("--apply", action="store_true"); pbl.set_defaults(fn=cmd_baseline_learn)
     sub.add_parser("intel").set_defaults(fn=cmd_intel)
     sub.add_parser("segmentation").set_defaults(fn=cmd_segmentation)
     pe = sub.add_parser("export-compliance")

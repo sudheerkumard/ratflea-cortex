@@ -1,0 +1,9 @@
+2026-10-25T09:00:00Z AUTH host=DMZ-JUMP-01 result=fail user=svc.scada src_ip=198.51.100.23
+2026-10-25T09:00:05Z AUTH host=DMZ-JUMP-01 result=fail user=svc.scada src_ip=198.51.100.23
+2026-10-25T09:00:10Z AUTH host=DMZ-JUMP-01 result=fail user=svc.scada src_ip=198.51.100.23
+2026-10-25T09:00:15Z AUTH host=DMZ-JUMP-01 result=fail user=svc.scada src_ip=198.51.100.23
+2026-10-25T09:00:20Z AUTH host=DMZ-JUMP-01 result=fail user=svc.scada src_ip=198.51.100.23
+2026-10-25T09:00:25Z AUTH host=DMZ-JUMP-01 result=fail user=svc.scada src_ip=198.51.100.23
+2026-10-25T09:00:30Z AUTH host=DMZ-JUMP-01 result=fail user=svc.scada src_ip=198.51.100.23
+2026-10-25T09:00:35Z AUTH host=DMZ-JUMP-01 result=fail user=svc.scada src_ip=198.51.100.23
+2026-10-25T09:00:45Z AUTH host=DMZ-JUMP-01 result=success user=svc.scada src_ip=198.51.100.23

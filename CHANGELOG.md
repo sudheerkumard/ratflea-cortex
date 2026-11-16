@@ -2,6 +2,29 @@
 
 All notable changes to this product. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
 
+## [1.6.0] — 2026-11-16
+### Added — learned baselines + threshold calibration (trustworthy numbers)
+- **Telemetry corpus** (`samples/`): a deterministic generator producing a ~15-min
+  realistic normal-baseline window (all protocols, realistic cadences) and 11 labeled
+  attack traces (scan, brute force, Schneider UMAS, recon→write, Siemens firmware→restart,
+  IEC-104 breaker storm, SIS tamper, GOOSE spoof, OPC-UA method, CIP flood, DNP3 restart).
+- **Baseline-learning + threshold-calibration pipeline** (`backend/app/baseline_learn.py`):
+  learns `flows`, `asset_proto` and `control_flows` from a telemetry window and raises each
+  windowed rule's `count` above the busiest normal window; emits a **noise report** of rules
+  that fire on normal (tuning candidates). Baselines are **learned, not shipped** — the
+  generated `baselines.yaml` is reproducible from telemetry.
+  `nervectl baseline-learn <logs> [--apply]`; `POST /api/onboarding/baseline/learn`.
+- **Canonical keying**: stateful engines key endpoints to stable asset names, so baselines
+  match whether telemetry carries an IP or a name. New `novel_control` context flag suppresses
+  known-good control flows (learned operator writes) while still catching novel ones.
+- **Normalized telemetry schema** documented (`docs/TELEMETRY_SCHEMA.md`) — the field contract
+  a real parser is wired against; `docs/BASELINING.md` documents the method.
+- Proven loop (shipped corpus): the normal window drops from **28 → 2 alerts** (both a real
+  exposed-HMI finding) after learning, while **all 11 attack traces still fire (56 detections)**.
+- Console: embedded registry/baselines/rules re-synced; `novel_control` ported to the JS engine.
+- Tests: `test_baseline_learn.py` (6) + engine updates. Full suite **120 passed**.
+- Version → 1.6.0.
+
 ## [1.5.0] — 2026-11-16
 ### Added — robust engines + per-protocol/per-vendor depth (173 → 252 rules)
 - **Function-code registry** (`config/engine/protocols.yaml`): 15 OT protocols with

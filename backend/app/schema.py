@@ -19,7 +19,7 @@ ENGINES = ("Protocol", "Physics", "Baseline", "Boundary", "Sequence",
 SOURCES = ("ICS", "HIST", "WIN", "EDR", "FW", "AUTH", "RA", "WIFI", "MQTT", "IOT", "any")
 # Context flags a declarative rule may require (evaluated against asset/zone context).
 CTX_FLAGS = ("src_unknown", "src_not_eng", "dst_isolated", "dst_exposed",
-             "src_level_ge_4", "dst_level_le_2", "nonmaint", "cross_zone")
+             "src_level_ge_4", "dst_level_le_2", "nonmaint", "cross_zone", "novel_control")
 _OPS = ("eq", "neq", "in", "nin", "present", "absent", "contains", "regex",
         "gt", "lt", "gte", "lte")
 

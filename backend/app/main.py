@@ -431,6 +431,26 @@ def onboarding_register(body: RegisterSensorBody):
     return item
 
 
+class BaselineLearnBody(BaseModel):
+    logs: str = ""                   # telemetry window; empty -> use the current analysis window
+    apply: bool = False              # true writes learned baselines + calibrated thresholds
+
+
+@app.post("/api/onboarding/baseline/learn", dependencies=[Depends(security.require_role("admin"))])
+def onboarding_baseline_learn(body: BaselineLearnBody):
+    """Learn baselines + calibrate windowed thresholds from a telemetry window.
+    This is the onboarding baseline window — baselines are learned, not shipped."""
+    from . import baseline_learn
+    text = body.logs or "\n".join(LIVE_RAW) or data.SAMPLE_LOGS
+    res = baseline_learn.learn(text)
+    if body.apply:
+        res["applied"] = baseline_learn.apply(res)
+        nerve_config.reload()
+        data.apply_config()
+        STORE.append_audit("api", "baseline.learn", f"applied; {res['counts']}")
+    return res
+
+
 # ----------------------------------------------------------------- segmentation assurance
 @app.get("/api/segmentation/policy")
 def segmentation_policy():

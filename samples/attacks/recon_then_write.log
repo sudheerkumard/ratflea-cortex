@@ -1,0 +1,2 @@
+2026-10-25T09:00:00Z ICS proto=modbus func=43 src=10.20.4.31 dst=10.50.1.10 object=ident
+2026-10-25T09:01:30Z ICS proto=modbus func=6 src=10.20.4.31 dst=10.50.1.10 register=40012 value=1650

@@ -1,0 +1,8 @@
+2026-10-25T09:00:00Z ICS proto=iec104 func=46 src=10.60.9.9 dst=10.50.3.7 point=C_DC
+2026-10-25T09:00:03Z ICS proto=iec104 func=46 src=10.60.9.9 dst=10.50.3.8 point=C_DC
+2026-10-25T09:00:06Z ICS proto=iec104 func=46 src=10.60.9.9 dst=10.50.3.9 point=C_DC
+2026-10-25T09:00:09Z ICS proto=iec104 func=46 src=10.60.9.9 dst=10.50.3.7 point=C_DC
+2026-10-25T09:00:12Z ICS proto=iec104 func=46 src=10.60.9.9 dst=10.50.3.8 point=C_DC
+2026-10-25T09:00:15Z ICS proto=iec104 func=46 src=10.60.9.9 dst=10.50.3.9 point=C_DC
+2026-10-25T09:00:18Z ICS proto=iec104 func=46 src=10.60.9.9 dst=10.50.3.7 point=C_DC
+2026-10-25T09:00:21Z ICS proto=iec104 func=46 src=10.60.9.9 dst=10.50.3.8 point=C_DC

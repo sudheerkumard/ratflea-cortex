@@ -1,0 +1,2 @@
+2026-10-25T09:00:00Z ICS proto=s7comm func=firmware_update src=10.40.2.31 dst=10.50.1.21 module=CPU
+2026-10-25T09:02:00Z ICS proto=s7comm func=plc_stop src=10.40.2.31 dst=10.50.1.21

@@ -208,8 +208,8 @@ def test_baseline_first_seen_engine():
     r = _result()
     fired = {a["rule"]["id"] for a in r["alerts"]}
     assert "CTX-BASE-01" in fired         # first-seen flow not in learned baseline
-    # a flow that IS in the baseline must NOT raise first-seen
-    base = engine.analyse("2026-05-01T10:00:00Z ICS proto=modbus func=3 src=SCADA-01 dst=10.50.1.10")
+    # a flow that IS in the learned baseline (HMI-01 modbus read) must NOT raise first-seen
+    base = engine.analyse("2026-05-01T10:00:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10")
     assert not any(a["rule"]["id"] == "CTX-BASE-01" for a in base["alerts"])
 
 

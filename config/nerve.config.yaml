@@ -21,7 +21,7 @@ product:
   proprietary: true
   license: proprietary
   patent_status: patent application in preparation
-  version: 1.5.0
+  version: 1.6.0
   tagline: One platform for OT, IIoT and IoT - detection, exposure and response
 
 branding:

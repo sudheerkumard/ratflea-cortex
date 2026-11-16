@@ -94,9 +94,15 @@ def verify_dataflow(store, result) -> dict:
 
 def baseline() -> dict:
     cov = intel.coverage()
+    from . import data
+    learned = bool((getattr(data, "BASELINES", {}) or {}).get("flows"))
     return {"step": "baseline", "status": "ok",
             "detail": {"coverage": cov,
-                       "note": "Baseline captured; measure the pilot against this."}}
+                       "learned_baseline": learned,
+                       "note": ("Coverage baseline captured. Run the baseline window "
+                                "(POST /api/onboarding/baseline/learn, or nervectl baseline-learn <logs> --apply) "
+                                "to learn normal flows and calibrate windowed thresholds from live telemetry — "
+                                "baselines are learned, not shipped.")}}
 
 
 def run(store=None, result=None, ingest_line=None) -> dict:

@@ -186,7 +186,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
 <body>
 <header>
   <div class="bar">
-    <div class="brand"><div class="logo">N</div> NERVE Cortex <span class="ver" id="verChip">v1.5.0</span></div>
+    <div class="brand"><div class="logo">N</div> NERVE Cortex <span class="ver" id="verChip">v1.6.0</span></div>
     <div class="grow"></div>
     <input id="search" placeholder="Search the guide…  (press /)" autocomplete="off">
     <button class="iconbtn" id="theme" title="Toggle theme">◐</button>
@@ -396,6 +396,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
          air-gapped build path for networks with no egress.</p>
       <div class="grid g2">
         <div class="card"><h3>Guided onboarding</h3><p>A five-step, checkable pilot sequence with a readiness score and a sensor registry — <code>nervectl onboard</code> / <code>check</code>.</p></div>
+        <div class="card"><h3>Learned baselines, not shipped</h3><p>During onboarding NERVE observes a telemetry window and <b>learns</b> normal flows and <b>calibrates</b> each windowed threshold above the busiest normal window — so first-seen and rate detections fit <i>your</i> plant. On the shipped corpus the normal window drops from 28 → 2 alerts after learning while all 11 attack traces still fire. <code>nervectl baseline-learn &lt;logs&gt; --apply</code>.</p></div>
         <div class="card"><h3>Production hardening</h3><p>TLS via Caddy + PostgreSQL in <code>docker-compose.prod.yml</code>, Kubernetes manifests, Prometheus <code>/metrics</code>, and a preflight that refuses to start misconfigured under <code>NERVE_STRICT</code>.</p></div>
         <div class="card"><h3>Collection</h3><p>Own the wire: NERVE-PS passive sensor, SPAN/TAP/ERSPAN, MQTT/OPC-UA broker taps, direct syslog/Kafka/HTTP push. Third-party sensors are an optional adapter, never a dependency.</p></div>
         <div class="card"><h3>Compliance evidence</h3><p>Mapped, manifested evidence bundles (json/csv/html/md) linking controls to the detections that evidence them — <code>nervectl export-compliance</code>.</p></div>
@@ -423,7 +424,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
       <h2>Roadmap <span class="ked">honest: intentions, not commitments</span></h2>
       <p class="lead">What's proven today and what's planned next. Forward items are intentions, not commitments.</p>
       <div class="grid g3">
-        <div class="card"><h3><span class="badge">NOW · shipped v1.5.0</span></h3>
+        <div class="card"><h3><span class="badge">NOW · shipped v1.6.0</span></h3>
           <p style="margin-top:10px">Config-driven engine with code-enforced safety invariants · 8 engines · 252 detections · per-protocol & per-vendor · agentic AI · OT-safe SOAR ·
              threat-intel automation &amp; NLQ hunting · guided onboarding &amp; compliance export · streaming + durable PostgreSQL ·
              <b>Segmentation Assurance (all 4 phases)</b>.</p></div>
@@ -437,7 +438,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
 </div>
 
 <footer>
-  NERVE Cortex™ · Platform v1.5.0 · © 2026 Sudheer Kumar · Proprietary and unpublished work; patent application in preparation ·
+  NERVE Cortex™ · Platform v1.6.0 · © 2026 Sudheer Kumar · Proprietary and unpublished work; patent application in preparation ·
   <a href="https://www.nervesecu.co.in" target="_blank" rel="noopener">www.nervesecu.co.in</a>
 </footer>
 

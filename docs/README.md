@@ -20,10 +20,14 @@ Start with the **[Product Overview](PRODUCT_OVERVIEW.md)** (2 pages) or the full
 | Doc | For |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System design & data flow |
+| [TELEMETRY_SCHEMA.md](TELEMETRY_SCHEMA.md) | Normalized event schema — the field contract a parser is wired against |
+| [BASELINING.md](BASELINING.md) | Learned baselines & windowed-threshold calibration (onboarding) |
+| [SEGMENTATION.md](SEGMENTATION.md) | Segmentation Assurance (Intent × Permitted × Observed) |
 | [STORAGE.md](STORAGE.md) | Persistence tier (memory / PostgreSQL / OpenSearch) |
 | [API_REFERENCE.md](API_REFERENCE.md) | REST API |
 | [LLM_UPDATE.md](LLM_UPDATE.md) | Config-driven engine updates (person / CLI / LLM) |
 | [NERVE_PASSIVE_SENSOR_SPEC.md](NERVE_PASSIVE_SENSOR_SPEC.md) | Native passive sensor (NERVE-PS) |
+| [../samples/README.md](../samples/README.md) | Telemetry corpus (normal + attack traces) |
 
 ### Security
 | Doc | For |

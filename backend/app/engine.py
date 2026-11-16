@@ -169,6 +169,15 @@ def _ctx_ok(flag: str, e: dict) -> bool:
         return not _in_maint(e["t"])
     if flag == "cross_zone":
         return bool(sa and da and sa.get("zone") and da.get("zone") and sa.get("zone") != da.get("zone"))
+    if flag == "novel_control":
+        # True when this (src, dst, class) control op is NOT in the learned-good
+        # control_flows baseline — so a known operator write is suppressed, a new one fires.
+        known = {tuple(str(x) for x in row) for row in ((getattr(data, "BASELINES", {}) or {}).get("control_flows", []) or [])}
+        if not known:
+            return True                 # no baseline learned yet -> treat all as novel
+        sname = (sa or {}).get("name") or (f.get("src") or "")
+        dname = (da or {}).get("name") or (f.get("dst") or "")
+        return (str(sname), str(dname), str(f.get("fclass") or "")) not in known
     return True
 
 
@@ -244,11 +253,18 @@ def _enrich(e: dict):
 
 # --------------------------------------------------------------------------- stateful engines (config-driven)
 def _key_of(e: dict, fields: list) -> tuple:
+    """Canonical key for stateful engines. Endpoint fields resolve to the stable
+    asset NAME when known (so keys match whether telemetry carries an IP or a name,
+    and match what baseline_learn records)."""
     out = []
     for k in fields:
         v = e["f"].get(k)
         if v is None and k in ("source", "host", "t"):
             v = e.get(k)
+        if k in ("src", "dst", "asset", "target", "src_ip"):
+            a = asset_of(v)
+            if a:
+                v = a["name"]
         out.append(str(v) if v is not None else "")
     return tuple(out)
 

@@ -1,0 +1,1312 @@
+2026-10-25T09:00:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:00:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:00:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:00:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:00:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:00:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:00:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:00:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:00:06Z ICS proto=iec104 func=100 src=10.40.2.30 dst=10.50.3.7 point=C_IC
+2026-10-25T09:00:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:00:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:00:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:00:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:00:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:00:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:00:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:00:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:00:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:00:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:00:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:00:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:00:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:00:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:00:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:00:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:00:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:00:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:00:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:00:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:00:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:00:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:00:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:30Z AUTH host=HMI-01 result=success user=operator src_ip=10.40.2.10 account_type=interactive
+2026-10-25T09:00:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:00:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:00:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:00:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:00:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:00:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:00:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:00:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:00:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:00:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:00:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:00:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:00:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:00:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:00:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:00:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:00:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:00:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:00:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:00:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:00:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:00:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:00:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:00:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:00:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:00:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:00:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:00:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:00:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:01:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:01:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:01:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:01:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:01:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:01:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:01:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:01:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:01:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:01:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:01:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:01:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:01:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:01:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:01:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:01:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:01:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:01:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:01:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:01:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:01:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:01:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:01:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:01:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:01:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:01:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:01:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:01:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:01:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:01:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:01:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:01:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:01:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:01:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:01:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:01:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:01:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:01:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:01:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:01:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:01:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:01:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:01:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:01:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:01:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:01:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:01:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:01:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:01:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:01:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:01:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:01:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:01:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:01:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:01:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:01:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:01:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:01:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:02:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:02:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:02:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:02:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:02:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:02:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:02:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:02:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:02:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:02:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:02:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:02:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:02:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:02:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:02:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:02:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:02:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:02:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:02:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:02:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:02:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:02:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:02:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:02:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:02:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:02:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:02:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:02:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:02:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:02:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:02:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:02:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:02:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:02:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:02:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:02:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:02:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:02:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:02:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:02:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:02:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:02:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:02:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:02:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:02:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:02:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:02:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:02:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:02:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:02:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:02:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:02:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:02:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:02:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:02:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:02:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:02:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:02:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:03:00Z ICS proto=modbus func=6 src=10.40.2.30 dst=10.50.1.10 register=40012 value=1180
+2026-10-25T09:03:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:03:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:03:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:03:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:03:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:03:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:03:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:03:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:03:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:03:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:03:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:03:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:03:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:03:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:03:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:03:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:03:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:03:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:03:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:03:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:03:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:03:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:03:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:03:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:03:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:03:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:03:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:03:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:03:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:03:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:03:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:03:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:03:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:03:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:03:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:03:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:03:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:03:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:03:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:03:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:03:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:03:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:03:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:03:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:03:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:03:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:03:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:03:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:03:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:03:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:03:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:03:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:03:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:03:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:03:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:03:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:03:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:03:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:04:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:04:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:04:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:04:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:04:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:04:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:04:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:04:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:04:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:04:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:04:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:04:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:04:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:04:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:04:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:04:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:04:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:04:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:04:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:04:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:04:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:04:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:04:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:04:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:04:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:04:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:04:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:04:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:04:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:04:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:04:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:04:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:04:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:04:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:04:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:04:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:04:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:04:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:04:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:04:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:04:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:04:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:04:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:04:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:04:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:04:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:04:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:04:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:04:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:04:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:04:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:04:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:04:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:04:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:04:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:04:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:04:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:04:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:05:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:05:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:05:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:05:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:05:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:05:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:05:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:05:06Z ICS proto=iec104 func=100 src=10.40.2.30 dst=10.50.3.7 point=C_IC
+2026-10-25T09:05:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:05:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:05:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:05:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:05:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:05:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:05:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:05:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:05:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:05:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:05:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:05:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:05:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:05:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:05:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:05:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:05:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:05:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:05:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:05:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:05:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:05:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:05:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:05:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:05:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:05:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:05:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:05:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:05:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:05:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:05:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:05:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:05:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:05:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:05:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:05:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:05:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:05:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:05:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:05:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:05:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:05:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:05:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:05:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:05:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:05:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:05:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:05:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:05:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:05:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:05:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:06:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:06:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:06:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:06:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:06:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:06:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:06:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:06:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:06:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:06:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:06:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:06:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:06:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:06:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:06:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:06:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:06:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:06:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:06:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:06:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:06:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:06:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:06:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:06:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:06:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:06:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:06:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:06:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:06:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:06:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:06:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:06:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:06:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:06:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:06:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:06:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:06:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:06:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:06:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:06:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:06:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:06:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:06:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:06:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:06:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:06:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:06:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:06:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:06:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:06:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:06:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:06:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:06:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:06:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:06:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:06:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:06:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:06:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:07:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:07:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:07:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:07:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:07:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:07:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:07:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:07:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:07:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:07:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:07:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:07:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:07:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:07:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:07:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:07:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:07:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:07:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:07:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:07:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:07:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:07:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:07:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:07:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:07:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:07:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:07:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:07:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:07:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:07:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:07:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:07:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:07:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:07:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:07:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:07:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:07:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:07:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:07:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:07:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:07:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:07:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:07:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:07:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:07:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:07:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:07:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:07:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:07:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:07:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:07:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:07:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:07:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:07:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:07:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:07:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:07:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:07:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:08:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:08:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:08:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:08:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:08:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:08:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:08:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:08:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:08:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:08:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:08:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:08:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:08:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:08:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:08:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:08:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:08:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:08:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:08:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:08:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:08:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:08:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:08:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:08:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:08:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:08:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:08:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:08:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:08:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:08:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:08:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:08:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:08:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:08:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:08:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:08:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:08:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:08:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:08:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:08:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:08:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:08:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:08:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:08:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:08:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:08:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:08:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:08:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:08:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:08:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:08:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:08:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:08:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:08:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:08:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:08:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:08:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:08:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:09:00Z ICS proto=modbus func=6 src=10.40.2.30 dst=10.50.1.10 register=40012 value=1180
+2026-10-25T09:09:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:09:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:09:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:09:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:09:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:09:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:09:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:09:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:09:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:09:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:09:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:09:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:09:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:09:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:09:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:09:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:09:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:09:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:09:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:09:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:09:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:09:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:09:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:09:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:09:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:09:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:09:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:09:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:09:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:09:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:09:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:09:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:09:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:09:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:09:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:09:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:09:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:09:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:09:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:09:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:09:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:09:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:09:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:09:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:09:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:09:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:09:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:09:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:09:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:09:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:09:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:09:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:09:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:09:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:09:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:09:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:09:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:09:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:10:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:10:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:10:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:10:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:10:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:10:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:10:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:10:06Z ICS proto=iec104 func=100 src=10.40.2.30 dst=10.50.3.7 point=C_IC
+2026-10-25T09:10:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:10:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:10:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:10:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:10:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:10:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:10:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:10:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:10:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:10:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:10:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:10:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:10:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:10:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:10:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:10:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:10:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:10:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:10:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:10:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:10:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:10:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:10:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:10:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:10:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:10:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:10:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:10:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:10:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:10:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:10:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:10:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:10:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:10:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:10:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:10:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:10:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:10:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:10:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:10:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:10:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:10:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:10:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:10:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:10:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:10:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:10:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:10:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:10:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:10:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:10:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:11:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:11:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:11:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:11:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:11:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:11:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:11:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:11:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:11:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:11:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:11:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:11:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:11:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:11:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:11:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:11:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:11:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:11:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:11:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:11:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:11:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:11:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:11:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:11:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:11:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:11:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:11:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:11:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:11:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:11:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:11:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:11:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:11:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:11:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:11:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:11:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:11:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:11:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:11:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:11:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:11:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:11:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:11:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:11:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:11:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:11:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:11:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:11:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:11:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:11:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:11:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:11:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:11:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:11:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:11:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:11:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:11:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:11:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:12:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:12:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:12:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:12:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:12:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:12:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:12:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:12:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:12:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:12:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:12:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:12:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:12:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:12:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:12:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:12:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:12:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:12:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:12:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:12:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:12:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:12:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:12:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:12:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:12:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:12:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:12:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:12:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:12:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:12:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:12:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:12:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:12:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:12:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:12:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:12:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:12:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:12:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:12:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:12:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:12:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:12:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:12:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:12:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:12:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:12:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:12:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:12:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:12:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:12:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:12:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:12:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:12:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:12:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:12:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:12:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:12:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:12:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:13:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:13:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:13:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:13:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:13:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:13:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:13:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:13:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:13:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:13:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:13:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:13:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:13:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:13:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:13:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:13:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:13:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:13:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:13:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:13:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:13:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:13:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:13:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:13:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:13:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:13:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:13:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:13:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:13:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:13:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:13:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:13:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:13:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:13:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:13:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:13:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:13:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:13:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:13:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:13:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:13:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:13:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:13:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:13:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:13:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:13:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:13:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:13:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:13:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:13:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:13:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:13:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:13:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:13:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:13:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:13:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:13:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:13:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:00Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:14:00Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:01Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:14:02Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:14:02Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:03Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:14:04Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:14:04Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:05Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:14:05Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:14:06Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:14:06Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:07Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:14:08Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:14:08Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:08Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:14:10Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:14:10Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:11Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:14:12Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:14:12Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:13Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:14:14Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:14:14Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:15Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:14:16Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:14:16Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:18Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:14:18Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:20Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:14:20Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:14:20Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:21Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:14:22Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:14:22Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:23Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:14:24Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:14:24Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:25Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:14:26Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:14:26Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:28Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:14:28Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:28Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:14:30Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:14:30Z ICS proto=modbus func=6 src=10.40.2.30 dst=10.50.1.10 register=40012 value=1180
+2026-10-25T09:14:30Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:31Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:14:32Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:14:32Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:33Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:14:34Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:14:34Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:35Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:14:35Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:14:36Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:14:36Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:37Z ICS proto=dnp3 func=1 src=10.40.2.30 dst=10.50.3.7 obj=class0
+2026-10-25T09:14:38Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:14:38Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:40Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:14:40Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:41Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:14:42Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:14:42Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:43Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:14:44Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:14:44Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:45Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:14:46Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:14:46Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:48Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:14:48Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:48Z ICS proto=bacnet func=read_property src=10.40.6.5 dst=10.40.6.11 object=AHU-1.Temp
+2026-10-25T09:14:50Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:14:50Z ICS proto=iec104 func=36 src=10.50.3.7 dst=10.40.2.30 point=M_ME_TF
+2026-10-25T09:14:50Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:51Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:14:52Z ICS proto=modbus func=3 src=10.30.0.20 dst=10.50.1.10 register=40100 count=8
+2026-10-25T09:14:52Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:53Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:14:54Z ICS proto=opcua func=read src=10.30.0.20 dst=10.40.2.30 node=Pump1.Flow
+2026-10-25T09:14:54Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:55Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.10 register=40001 count=20
+2026-10-25T09:14:56Z ICS proto=modbus func=3 src=10.40.2.30 dst=10.50.1.21 register=40001 count=16
+2026-10-25T09:14:56Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
+2026-10-25T09:14:58Z ICS proto=s7comm func=read_var src=10.40.2.30 dst=10.50.1.21 area=DB10
+2026-10-25T09:14:58Z ICS proto=goose func=publish src=10.50.3.7 dst=224.0.1.100 publisher=10.50.3.7 stnum=7
