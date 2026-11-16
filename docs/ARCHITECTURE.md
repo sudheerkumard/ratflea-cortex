@@ -90,3 +90,13 @@ Key production properties:
 - **Response only at the boundary** (firewall, remote access, identity); Tier 3 is recommend-only.
 - **Air-gap capable**: on-prem core + local model, offline content bundles.
 - **Multi-tenant / RBAC** for MSSP delivery.
+
+## Segmentation Assurance plane (v1.3)
+
+Beyond runtime detection, NERVE validates the segmentation design itself by
+reconciling three planes — **Intent** (approved conduits), **Permitted** (parsed
+device configs), and **Observed** (live traffic). Config parsers cover Palo Alto,
+Cisco ASA/IOS, FortiGate and Juniper SRX; findings map to IEC 62443 / NERC CIP-005,
+are traced to the rule/file/line, and become OT-safe, tiered remediations at the
+IT/OT conduit — never a controller write. A scheduled collector re-assesses and
+surfaces drift continuously. See `docs/SEGMENTATION.md`.

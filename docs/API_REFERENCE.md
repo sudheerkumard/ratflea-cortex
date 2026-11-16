@@ -106,3 +106,23 @@ curl -s -X POST localhost:8000/api/ask -H 'Content-Type: application/json' \
 ```
 `SOURCE` is one of: `WIN SYSMON EDR DNS FW RA AUTH ICS HIST WIFI MQTT IOT`.
 Common keys: `src dst src_ip host user proto func register count tag old new unit action target vendor broker topic`.
+
+## Segmentation Assurance (v1.3)
+
+Intent × Permitted × Observed reconciliation. Parses firewall/router/switch configs
+(Palo Alto, Cisco ASA, Cisco IOS, FortiGate, Juniper SRX, generic) and reconciles
+against the approved design and live traffic.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET  | `/api/segmentation/policy` | zones, intended conduits, isolated zones, supported vendors |
+| GET  | `/api/segmentation/report` | full three-plane reconciliation + score + findings + remediations |
+| GET  | `/api/segmentation/path?src=&dst=` | trace a src→dst permitted path to the exact rule, file and line |
+| GET  | `/api/segmentation/remediations` | OT-safe tiered fixes (boundary only; never a controller write) |
+| GET  | `/api/segmentation/drift` | posture drift since the baseline |
+| GET  | `/api/segmentation/collector` | scheduled-collection status |
+| POST | `/api/segmentation/assess` | assess uploaded configs (analyst) |
+| POST | `/api/segmentation/collect` | force a collection cycle (admin) |
+| POST | `/api/segmentation/baseline` | set the drift baseline (analyst) |
+
+See `docs/SEGMENTATION.md` for the concept and finding categories.

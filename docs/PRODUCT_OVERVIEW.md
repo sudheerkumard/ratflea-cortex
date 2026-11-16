@@ -49,3 +49,15 @@ the whole capability row, with a response layer safe enough to run next to a liv
 combination is a category only NERVE occupies.
 
 *Positioning statements here are NERVE's own assessment for evaluation, not a certified third-party benchmark.*
+
+## Segmentation Assurance (v1.3)
+
+NERVE's own approach to validating OT segmentation — not config-analysis alone. It
+triangulates three planes: **Intent** (the approved design), **Permitted** (parsed
+firewall/router/switch configs — Palo Alto, Cisco ASA/IOS, FortiGate, Juniper SRX),
+and **Observed** (live traffic from the engine). Every gap is a finding mapped to
+IEC 62443 / NERC CIP-005 and traced to the exact rule, file and line — including the
+output a config-only tool can't produce: *the firewall permitted the exact path the
+attacker observably used, and it was never in the design.* Findings become OT-safe,
+tiered remediations at the conduit (never a controller write), and **drift detection**
+flags new permitted paths or new violations continuously.

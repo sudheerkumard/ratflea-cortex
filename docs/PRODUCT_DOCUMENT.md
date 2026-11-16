@@ -50,7 +50,7 @@ engine that is updatable as data, not code.
 | 4 | **NERVE Engine** (config-driven) | 6 detection engines, correlation graph, ICS kill chain, OT-ASM exposure, ATT&CK-ICS coverage | Detects, correlates into incidents, scores by criticality, maps the attack path |
 | 5 | **Agentic AI** | Autonomous investigation, predictive next-move, NLQ, threat-informed defense, explainable MLOps | Investigates on its own in-tenant; hands a person a decision |
 | 6 | **OT-safe response (SOAR)** | Safety tiers 0–3, pre-action digital-twin simulation, controller-write ban, human-in-the-loop | Acts automatically only where it is safe |
-| 7 | **Experience & API** | Console (28 views), CISO dashboard, reports, ITSM/GRC, REST API, audit | See, report, prove compliance, integrate two-way |
+| 7 | **Experience & API** | Console (30 views), CISO dashboard, reports, ITSM/GRC, REST API, audit | See, report, prove compliance, integrate two-way |
 
 Two cross-cutting concerns wrap every layer: the **Proprietary Config** (single source of truth,
 schema-validated, LLM-updatable, with protected invariants) and **Data Security** (TLS, AES-256, RBAC,

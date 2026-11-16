@@ -9,11 +9,12 @@ industrial environment: safety. Its defining idea is simple to state and hard to
 a human or an AI can extend continuously, wrapped by a set of safety guarantees that <strong>no update can
 weaken.</strong> This paper explains how that works, where the platform is strong, and — just as important —
 what it does not do.</p>
-<p>This edition reflects the platform at <strong>version 1.2</strong>: config-driven physics models,
+<p>This edition reflects the platform at <strong>version 1.3</strong>: config-driven physics models,
 sensor-agnostic ingestion, threat-intelligence automation, natural-language hunting, guided onboarding,
-mapped compliance evidence and production-grade observability — all shipped and tested. We have tried to
-write the document we would want to receive as a buyer: evidence before claims, sourced statistics, honest
-limitations, real screenshots, and diagrams that show the mechanism rather than a marketing shape.</p>
+mapped compliance evidence, production-grade observability and <strong>Segmentation Assurance</strong> — all
+shipped and tested. We have tried to write the document we would want to receive as a buyer: evidence before
+claims, sourced statistics, honest limitations, real screenshots, and diagrams that show the mechanism rather
+than a marketing shape.</p>
 <p class="fwsig">Sudheer Kumar<br><span>Security Architect · NERVE Platform · www.nervesecu.co.in</span></p>
 </div>
 
@@ -260,6 +261,18 @@ IEC 62443 security-requirement tags the rules carry), attaches the tamper-eviden
 coverage score, and emits a SHA-256-manifested bundle in JSON, CSV, HTML or Markdown — an attestation an
 auditor can consume directly.
 
+**Segmentation Assurance.** A configuration-only validator answers one question — *what do my firewall rules
+permit?* NERVE triangulates **three planes of truth** and reconciles them: what the design **intends**
+(approved conduits), what the device configs **permit** (parsed from Palo Alto, Cisco ASA/IOS, FortiGate,
+Juniper SRX), and what traffic has actually **crossed** (from the live engine). Every gap is a specific,
+severity-ranked finding mapped to IEC 62443 and NERC CIP-005 and traced to the exact rule, file and line.
+The output a config-only tool cannot produce: *the firewall permitted the exact path the attacker observably
+used, and it was never in the design.* And because NERVE owns the response plane, each finding becomes an
+**OT-safe, tiered remediation** at the IT/OT conduit — never a controller write — while **drift detection**
+flags a new permitted path or a new violation continuously, not once a year.
+
+![NERVE Cortex Segmentation Assurance — Intent × Permitted × Observed](img/console-segmentation.png)
+
 ## 13. Security, data protection & privacy
 
 <p class="principle">Principle — your data stays in your environment, and the platform is hardened by default.</p>
@@ -364,7 +377,7 @@ conversation or request a pilot, visit **www.nervesecu.co.in**.
 <b>About.</b> NERVE Cortex is a proprietary OT/IIoT/IoT security platform created by Sudheer Kumar, Security
 Architect, as part of the NERVE platform (<b>www.nervesecu.co.in</b>), delivered entirely within the
 customer's environment.<br><br>
-<i>Proprietary &amp; Confidential · NERVE Cortex · Platform v1.2 · 2026. Provided for evaluation. Screenshots
+<i>Proprietary &amp; Confidential · NERVE Cortex · Platform v1.3 · 2026. Provided for evaluation. Screenshots
 are from the live console on a demonstration dataset. Statistics are attributed to their sources and dated;
 comparative statements reflect NERVE Cortex's own assessment and are not certified third-party benchmarks.</i>
 </div>
