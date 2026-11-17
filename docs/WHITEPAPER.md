@@ -191,7 +191,36 @@ figure explicitly counts "protocols and device profiles together") — NERVE rec
 industrial, utility, building, process, semiconductor, medical, transport and IT/network domains. We report
 the deep-DPI number separately and plainly, because depth and breadth are not the same claim.
 
-## 8. The incident response lifecycle
+## 8. Product capabilities at a glance
+
+<p class="principle">Principle — one platform, from the wire to the decision, delivered in your environment.</p>
+
+NERVE Cortex unifies what the market usually splits across a sensor vendor, a SIEM, a SOAR and a
+threat-intelligence subscription. The table summarises what ships today (platform v1.11.0).
+
+| Pillar | Capabilities |
+|---|---|
+| **Collection** | Native **NERVE-PS** passive sensor (GA) — read-only SPAN/TAP + PCAP decode; **812 protocols recognized** (19 deep-DPI to the process variable + 326 identified by signature + 467 device profiles); sensor-agnostic adapters (Nozomi, Claroty, Dragos, CEF); streaming ingestion (syslog, HTTP, MQTT, Kafka). |
+| **Detection** | **8 engines**, **261 detections**, full **ATT&CK-for-ICS** coverage; physics/process-aware; per-function-code and per-vendor; stateful windowed, sequence and first-seen-baseline engines; config-driven — a new detection is a validated config change, not a code release. |
+| **Threat intelligence** | Live **STIX 2.x / TAXII 2.1 / MISP** feed loaders; runtime IoC matching with actor attribution; threat-informed coverage scoring; air-gapped-safe (push-in). |
+| **Investigation (AI)** | Agentic, in-tenant autonomous investigation; predictive next-move + time-to-impact; natural-language hunting (NLQ). |
+| **Response (SOAR)** | OT-safe, tiered automation (tiers 0–3); simulate-before-act against a digital twin; **protected safety invariants** no update can weaken (controller-write ban, max-autonomous-tier). |
+| **Segmentation Assurance** | Intent × Permitted × Observed reconciliation; 8 firewall parsers; rule→file→line attack-path analysis; posture drift; violations on the live incident timeline. |
+| **Access & governance** | Web-GUI login (JWT sessions, 4-role RBAC, **OIDC SSO**, lockout, audit); scoped API keys; mapped, SHA-256-manifested compliance-evidence exports (IEC 62443, NERC CIP, NIS2). |
+| **Data & platform** | Hot search + immutable object-store **cold tiering** with rollover and restore; durable PostgreSQL / OpenSearch; in-tenant AI; air-gapped-ready; a single proprietary config as the source of truth, hot-reloaded. |
+| **Operations** | Guided onboarding with learned baselines and threshold calibration; SIEM self-health and capacity; Prometheus metrics; production hardening (TLS, Kubernetes, fail-fast preflight). |
+
+<div class="stat-row">
+<div class="stat"><b>812</b><span>protocols recognized</span><em>19 deep-DPI + identify + profiles</em></div>
+<div class="stat"><b>261</b><span>detections</span><em>8 engines · full ATT&CK-for-ICS</em></div>
+<div class="stat"><b>1</b><span>platform</span><em>collect → detect → decide → respond</em></div>
+</div>
+
+What makes the set cohere is the configuration plane: the engine, the console and the documentation all
+move together from a single validated edit, and the safety invariants that make closed-loop response
+acceptable next to a live process are enforced in code, outside the reach of any config or model update.
+
+## 9. The incident response lifecycle
 
 <p class="principle">Principle — a single, auditable path from a weak signal to a safe response, with a human gate wherever the process could be touched.</p>
 
@@ -202,7 +231,7 @@ actions (isolating a session, raising a priority case) run automatically; anythi
 controller is held for human approval. The controller-write ban holds at every step and is enforced in code,
 not policy.
 
-## 9. Illustrative walkthrough: a signalling attack, stopped safely
+## 10. Illustrative walkthrough: a signalling attack, stopped safely
 
 *The following is an illustrative walkthrough based on the platform's built-in rail-signalling scenario, not
 a customer incident.*
@@ -225,7 +254,7 @@ a customer incident.*
 
 The point: the same safety guarantees that make the response trustworthy are the ones no update can remove.
 
-## 10. Measuring coverage
+## 11. Measuring coverage
 
 <p class="principle">Principle — posture is a number, and gaps are a backlog — not a feeling and not a secret.</p>
 
@@ -235,7 +264,7 @@ capability coverage. Every detection is attributed to the tracked adversaries wh
 it covers, so the score answers the question that matters — *would we catch the groups aimed at plants like
 ours?* Gaps are surfaced as a prioritised detection-engineering backlog rather than hidden.
 
-## 11. The platform in action
+## 12. The platform in action
 
 <p class="principle">Principle — a security product earns trust by being shown, not just described.</p>
 
@@ -250,7 +279,7 @@ playbook coverage, and where NERVE sits against the market — built from the li
 
 ![Coverage and efficacy](img/console-coverage.png)
 
-## 12. Operating the platform: intel, hunting, onboarding & evidence
+## 13. Operating the platform: intel, hunting, onboarding & evidence
 
 <p class="principle">Principle — the day-to-day work of a SOC — attribute, hunt, onboard, prove — is built in, not bolted on.</p>
 
@@ -293,7 +322,7 @@ flags a new permitted path or a new violation continuously, not once a year.
 
 ![NERVE Cortex Segmentation Assurance — Intent × Permitted × Observed](img/console-segmentation.png)
 
-## 13. Security, data protection & privacy
+## 14. Security, data protection & privacy
 
 <p class="principle">Principle — your data stays in your environment, and the platform is hardened by default.</p>
 
@@ -302,13 +331,17 @@ flags a new permitted path or a new violation continuously, not once a year.
 - **Secure by default** — authenticated, role-based access (four least-privilege roles); encryption in transit
   and at rest; hardened, least-privilege containers; default-deny network egress; per-client rate limiting; a
   fail-fast production preflight that refuses to boot on an unsafe misconfiguration.
+- **Enterprise sign-in** — a web-GUI login with signed **JWT** sessions and PBKDF2-hashed credentials,
+  **single sign-on** via OpenID Connect (Entra ID, Okta, Keycloak), per-account lockout, and an audited
+  sign-in trail. Service accounts (sensors, integrations) use scoped API keys. Every role is enforced
+  server-side, independent of the GUI.
 - **In-tenant AI** — the AI runs inside your environment; your telemetry is never sent out for training.
 - **Passive and safe** — collection on safety-critical segments is read-only, with a data-diode uplink
   supported for the most sensitive zones.
 - **Privacy by design** — only the telemetry required for detection is processed, retention is configurable
   to the operator's evidence policy, and the audit trail records who did what, when.
 
-## 14. Deployment & operations
+## 15. Deployment & operations
 
 <p class="principle">Principle — start in a single command, scale to a hardened production footprint, support the air-gapped site.</p>
 
@@ -324,7 +357,7 @@ flags a new permitted path or a new violation continuously, not once a year.
 Moving from evaluation to production connects your real feeds and a durable datastore; the engine, console,
 configuration and safety logic are unchanged by that step.
 
-## 15. Industry coverage
+## 16. Industry coverage
 
 <p class="principle">Principle — tuned content, not a generic ruleset, for every industry NERVE Cortex serves.</p>
 
@@ -334,7 +367,61 @@ aviation, manufacturing, pharma & life sciences, food & beverage, mining & metal
 centers and healthcare.** Each pack maps to the relevant standards (IEC 62443, NERC CIP, CLC/TS 50701 and
 others).
 
-## 16. Practical considerations & limitations
+## 17. Market fit & competitive standing
+
+<p class="principle">Principle — depth where it matters, honesty about where we stand.</p>
+
+Gartner now frames this category as **CPS Protection Platforms** (cyber-physical systems), not "OT SIEM."
+The recognised leaders are visibility-first platforms that discover assets passively and lean on an
+external SIEM/SOAR to act.
+
+| Vendor | Core identity (2026) | Response model |
+|---|---|---|
+| **Dragos** | Deepest ICS threat intelligence (WorldView; managed OT Watch) | Detections + playbooks; containment via integrations |
+| **Claroty** | Broadest XIoT scope (OT/IoT/BMS/medical); Team82 research | Enforcement needs a separate layer |
+| **Nozomi** | Deployment flexibility + SIEM-friendliness; wireless + endpoint sensing | Mostly visibility-first |
+| **Microsoft Defender for IoT** | Sentinel-native; broad protocol identification | Native Sentinel/XDR SOAR |
+| **Tenable OT** | Exposure/vulnerability management + compliance | Opens tickets, updates firewalls |
+| **TXOne** | OT-native endpoint + enforcement | Prevention / segmentation focus |
+
+**Four patterns define the market:** detection is strong but **response is the structural gap** (most lean
+on an external SIEM/SOAR); pricing is **per-asset appliance** economics; threat intel is **proprietary and
+closed** (open STIX/TAXII/MISP ingestion is rarely a headline); and ownership is **consolidating** (Dragos
+under Accenture, Nozomi under Mitsubishi), raising independence questions.
+
+### Where NERVE Cortex fits
+
+NERVE Cortex is the platform that **closes the loop the market leaves open** — it detects, investigates with
+agentic AI, and **responds safely on one platform**, with its own passive sensor, open threat-intel
+standards, and long-horizon tiered storage, all delivered inside the customer's environment.
+
+**Where NERVE leads or differentiates**
+
+- Unified **detection + safe response + collection + intel** in one software — the market's structural gap
+  (response) is NERVE's core.
+- **Open-standard** threat-intel ingestion (STIX/TAXII/MISP) versus mostly closed proprietary feeds.
+- **Config-editable detection** — no per-rule code; buyers can tune content themselves.
+- **Segmentation Assurance** — a reconciliation category the visibility-first leaders do not ship.
+- **Air-gapped-first, in-tenant** delivery and **software economics** — collection is included, not a
+  separate per-asset appliance line.
+
+**Where the market still leads NERVE (the honest gaps)**
+
+- **Deep-DPI depth** — incumbents decode more protocols all the way to the process variable; NERVE's deep
+  tier is a curated 19 (recognition breadth is at 812 and growing).
+- **Original adversary intelligence** — NERVE consumes feeds; it does not yet produce tracked-group
+  research the way Dragos and Claroty do.
+- **Wireless and endpoint sensing**, a large **install base**, analyst recognition, and **managed services**
+  are all areas where incumbents are ahead today.
+
+<p class="pull">Best-fit buyer: an operator who wants detection and safe response unified, values open
+threat-intel standards and in-tenant or air-gapped delivery, and is covered by NERVE's protocol set — rather
+than one buying primarily for maximal protocol breadth, wireless sensing, or a managed SOC.</p>
+
+A fuller treatment, with sources, is maintained alongside this paper as the NERVE Cortex Market Positioning
+brief.
+
+## 18. Practical considerations & limitations
 
 <p class="principle">Principle — we state trade-offs plainly, because that is how trust is earned.</p>
 
@@ -349,7 +436,7 @@ others).
 - **Coverage figures are environment-specific.** A coverage score reflects the customer's own detection
   content and data, and will differ between environments.
 
-## 17. Standards & compliance alignment
+## 19. Standards & compliance alignment
 
 <p class="principle">Principle — detection and governance map to the frameworks auditors and regulators already use.</p>
 
@@ -365,7 +452,7 @@ infrastructure operators:
 The compliance module turns detections and audit records into mapped, hashed evidence, reducing the manual
 effort of demonstrating conformance.
 
-## 18. Roadmap
+## 20. Roadmap
 
 <p class="principle">Principle — an honest view of what is proven today and what is planned next.</p>
 
@@ -374,7 +461,7 @@ effort of demonstrating conformance.
 Items under **Now** are available today. Items under **Next** and **Later** are intentions that reflect
 current planning, not commitments, and may change.
 
-## 19. Conclusion
+## 21. Conclusion
 
 OT security has reached the point where seeing an attack is not enough — defenders need to act on it, safely,
 on one platform. NERVE Cortex is built for exactly that: OT-native detection, AI-driven investigation, and a
