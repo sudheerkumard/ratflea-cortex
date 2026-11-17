@@ -5,10 +5,11 @@
 ## End-to-end architecture
 ![NERVE Cortex end-to-end architecture](img/architecture.png)
 
-*Vector source: [`img/architecture.svg`](img/architecture.svg). The seven layers flow top to bottom
-(Sources → Collection → Ingestion → NERVE Engine → Agentic AI → OT-safe Response → Experience & API).
-Two cross-cutting concerns wrap every layer: the **Proprietary Config** (single source of truth,
-schema-validated, LLM-updatable, protected invariants) and **Data Security** (TLS, AES-256, RBAC,
+*Vector source: [`img/architecture.svg`](img/architecture.svg). The seven stages flow left to right
+(Sources → Collection → Ingestion → NERVE Engine → Agentic AI → OT-safe Response → Experience & API),
+grouped into three phases (Ingest & Normalize · Detect & Decide · Respond & Operate).
+Two cross-cutting planes wrap every stage: the **Proprietary Configuration plane** (single source of truth,
+schema-validated, LLM-updatable, protected invariants) and the **Security & Data plane** (TLS, AES-256, RBAC + OIDC SSO,
 in-tenant AI, residency, audit, retention). Red marks the patent-core inventions: physics-residual
 detection driven by an updatable config, and simulate-before-act response with update-proof safety
 invariants.*
