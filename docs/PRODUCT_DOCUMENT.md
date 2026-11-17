@@ -46,7 +46,7 @@ engine that is updatable as data, not code.
 |---|---|---|---|
 | 1 | **Sources** | PLC, RTU, HMI, SCADA, SIS, OT sensors, IIoT/IoT, IT, cloud, 3rd-party tools | Captures telemetry from every domain |
 | 2 | **Collection** | NERVE-PS passive sensor (SPAN/TAP/ERSPAN/broker tap), connector plugins | Owns the wire passively; stays sensor-agnostic (also ingests Nozomi/Claroty/Dragos) |
-| 3 | **Ingestion & normalization** | 14 protocol parsers (DPI), one-schema normalizer (OCSF/ECS-aligned), enrichment | Decodes OT protocols to process variables; one schema tagged with asset + exposure |
+| 3 | **Ingestion & normalization** | 19 deep-DPI parsers + an 812-entry protocol recognition catalog (identification + device profiles), one-schema normalizer (OCSF/ECS-aligned), enrichment | Decodes OT protocols to process variables; one schema tagged with asset + exposure |
 | 4 | **NERVE Engine** (config-driven) | 6 detection engines, correlation graph, ICS kill chain, OT-ASM exposure, ATT&CK-ICS coverage | Detects, correlates into incidents, scores by criticality, maps the attack path |
 | 5 | **Agentic AI** | Autonomous investigation, predictive next-move, NLQ, threat-informed defense, explainable MLOps | Investigates on its own in-tenant; hands a person a decision |
 | 6 | **OT-safe response (SOAR)** | Safety tiers 0–3, pre-action digital-twin simulation, controller-write ban, human-in-the-loop | Acts automatically only where it is safe |

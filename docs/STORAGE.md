@@ -11,10 +11,28 @@ across backends; only the data tier changes.
 | `memory` | demo / PoC (default) — in-process, nothing persisted | default |
 | `sql` | **production** — PostgreSQL (SQLite for dev/test) | `DATABASE_URL` |
 | `opensearch` | search tier — OpenSearch/Elasticsearch | `OPENSEARCH_URL` |
+| `tiered` | **hot search + object-store cold** (v1.9) | `NERVE_HOT_STORE` + `NERVE_COLD_BUCKET` (or local dir) |
 
 Select with the `storage.backend` field in `config/nerve.config.yaml`, or the `NERVE_STORE` env var
 (env wins). The SQL backend uses **SQLAlchemy**, so the same code runs on PostgreSQL in production and
 SQLite in development — one DSN switches between them.
+
+### Tiered (hot + cold)
+The `tiered` backend wraps a hot search tier (OpenSearch or SQL) with an immutable **object-store cold
+tier** (`ColdArchive`: S3/MinIO via boto3, or a local object directory). Every analysis is written to
+both; a rollover policy ages runs out of the hot tier by **count and age**, while the cold tier keeps
+gzip-compressed, write-once snapshots for the full retention horizon and restores them on demand
+(read-through). Endpoints: `GET /api/store/archive`, `POST /api/store/archive/restore`.
+
+```yaml
+storage:
+  backend: tiered
+  hot: opensearch            # or sql
+  cold: { bucket: nerve-cold, endpoint: https://minio:9000, prefix: nerve/cold }  # omit bucket → local dir
+  policy: { max_hot_runs: 50, max_hot_age_days: 7 }
+```
+Env overrides: `NERVE_HOT_STORE`, `NERVE_COLD_BUCKET`, `NERVE_COLD_ENDPOINT`, `NERVE_COLD_PREFIX`,
+`NERVE_COLD_PATH`, `NERVE_HOT_MAX_RUNS`, `NERVE_HOT_MAX_AGE_DAYS`.
 
 ```yaml
 # config/nerve.config.yaml

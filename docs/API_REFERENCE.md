@@ -133,3 +133,46 @@ stream** (`/api/stream`, `type:"segmentation"`) at startup and on each collectio
 so they appear on the incident timeline alongside engine detections.
 
 See `docs/SEGMENTATION.md` for the concept and finding categories.
+
+## Protocol recognition catalog (v1.10)
+Two-tier model — **deep DPI** (full function-code decode) + **identification** (recognised by
+port/ethertype/signature) + **device/vendor profiles**. Counted the way CPS vendors count "1,000+"
+(protocols + variants + device profiles); the deep-DPI count is reported separately.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/protocols` | Catalog list; filters `tier` ∈ deep·identify, `domain`, `q` (search), `limit` |
+| GET | `/api/protocols/summary` | Headline counts: deep-DPI vs recognized, by-domain, vendor count |
+
+`/api/version` also returns the tiered counts under `protocols`. Current catalog: **812 recognized**
+— 19 deep-DPI + 326 identified + 467 device profiles, across 221 vendors. Defined in
+`config/engine/protocol_catalog.yaml`.
+
+## Threat-intel feeds (v1.9)
+Live STIX 2.x / TAXII 2.1 / MISP loaders into the intel scheduler. Air-gapped-safe (push content in);
+indicators dedup-merge into runtime IoC matching with actor attribution.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/intel` | Indicators, actors, coverage, scheduler stats |
+| GET | `/api/intel/feeds` | Configured feeds + per-feed load status |
+| POST | `/api/intel/feeds/load` | `{"type":"stix\|taxii\|misp","name":"…","content":"…"}` — load a pushed export (admin) |
+
+## Sensor telemetry — NERVE-PS collector (v1.9)
+Endpoint the native passive sensor (`sensor/nerve-ps`) forwards decoded OT telemetry to; each line
+streams through the engine onto the live console.
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/ingest/telemetry` | `{"lines":"<newline-separated NERVE telemetry>","sensor":"nerve-ps"}` (responder) |
+
+## Tiered storage archive (v1.9)
+Hot search tier + immutable object-store cold tier (`storage.backend: tiered`). Runs age out of the
+hot tier by count/age; the cold tier retains them for the full horizon and restores on demand.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/store/archive` | Cold-tier manifest (runs retained beyond the hot window) |
+| POST | `/api/store/archive/restore` | `{"run_id":"…"}` — restore an archived run into the hot tier (admin) |
+
+See `docs/STORAGE.md` for backends and tiering, `docs/NERVE_PASSIVE_SENSOR_SPEC.md` for the sensor.
