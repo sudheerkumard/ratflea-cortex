@@ -376,6 +376,7 @@ PHYSICS = {}      # process-aware physics models (from config/engine/physics.yam
 INTEL = {}        # threat-intel indicators + actor map (from config/intel/indicators.yaml)
 SEGMENTATION = {} # segmentation assurance policy (from config/segmentation/policy.yaml)
 PROTOCOLS = {}    # OT protocol function-code registry (from config/engine/protocols.yaml)
+PROTOCOL_CATALOG = {}  # protocol recognition catalog (from config/engine/protocol_catalog.yaml)
 BASELINES = {}    # learned-good baselines for first-seen (from config/engine/baselines.yaml)
 FIELD_MAP = {}    # real decoder/syslog field normalization (from config/engine/field_map.yaml)
 
@@ -383,11 +384,12 @@ FIELD_MAP = {}    # real decoder/syslog field normalization (from config/engine/
 def apply_config():
     """Re-point engine data at the loaded config. Called at import and on reload."""
     global RULES, PLAYBOOKS, TIER_RULE, COMPLIANCE, CONTROLS, SCENARIOS, SAMPLE_LOGS
-    global PHYSICS, INTEL, SEGMENTATION, PROTOCOLS, BASELINES, FIELD_MAP
+    global PHYSICS, INTEL, SEGMENTATION, PROTOCOLS, PROTOCOL_CATALOG, BASELINES, FIELD_MAP
     PHYSICS = getattr(_ncfg, "PHYSICS", {}) or {}
     INTEL = getattr(_ncfg, "INTEL", {}) or {}
     SEGMENTATION = getattr(_ncfg, "SEGMENTATION", {}) or {}
     PROTOCOLS = getattr(_ncfg, "PROTOCOLS", {}) or {}
+    PROTOCOL_CATALOG = getattr(_ncfg, "PROTOCOL_CATALOG", {}) or {}
     BASELINES = getattr(_ncfg, "BASELINES", {}) or {}
     FIELD_MAP = getattr(_ncfg, "FIELD_MAP", {}) or {}
     if _ncfg.RULES:

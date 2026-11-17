@@ -9,9 +9,10 @@ industrial environment: safety. Its defining idea is simple to state and hard to
 a human or an AI can extend continuously, wrapped by a set of safety guarantees that <strong>no update can
 weaken.</strong> This paper explains how that works, where the platform is strong, and — just as important —
 what it does not do.</p>
-<p>This edition reflects the platform at <strong>version 1.9.0</strong>: the native <strong>NERVE-PS passive
-sensor</strong> (GA), live <strong>STIX/TAXII &amp; MISP</strong> threat-intel feed loaders, <strong>hot +
-object-store cold storage tiering</strong>, config-driven physics models, sensor-agnostic ingestion,
+<p>This edition reflects the platform at <strong>version 1.10.0</strong>: a two-tier <strong>protocol
+recognition catalog</strong> (812 recognized — 19 deep-DPI + identification + device profiles), the native
+<strong>NERVE-PS passive sensor</strong> (GA), live <strong>STIX/TAXII &amp; MISP</strong> threat-intel feed
+loaders, <strong>hot + object-store cold storage tiering</strong>, config-driven physics models, sensor-agnostic ingestion,
 natural-language hunting, guided onboarding, mapped compliance evidence, production-grade observability and
 <strong>Segmentation Assurance</strong> — all
 shipped and tested. We have tried to write the document we would want to receive as a buyer: evidence before
@@ -175,6 +176,20 @@ The configuration plane is the single source of truth: schema-validated, LLM-upd
 single edit, and — critically — carrying the protected safety invariants described in Chapter 5. The
 data-security plane enforces TLS and encryption at rest, role-based access, rate limiting, data residency and
 a tamper-evident audit across every layer.
+
+### Protocol coverage — a two-tier model, honestly counted
+
+<p class="principle">Principle — depth where it matters, breadth everywhere, and an honest number for each.</p>
+
+NERVE Cortex recognises protocols the way the leading platforms actually count them: in two tiers. A curated
+**deep-DPI** set of **19 protocols** is decoded all the way to the process variable — function code, register,
+object, service — which is what lets the physics and sequence engines reason about intent. A much larger
+**identification** tier recognises and classifies a further **326 protocols and variants** by port, ethertype
+and signature (name, vendor, domain, risk), and **467 device/vendor profiles** fingerprint real product
+families. Counted together — as the market's headline "1,000+ protocols" numbers are (a leading vendor's
+figure explicitly counts "protocols and device profiles together") — NERVE recognises **812** entries across
+industrial, utility, building, process, semiconductor, medical, transport and IT/network domains. We report
+the deep-DPI number separately and plainly, because depth and breadth are not the same claim.
 
 ## 8. The incident response lifecycle
 
@@ -382,7 +397,7 @@ conversation or request a pilot, visit **www.nervesecu.co.in**.
 <b>About.</b> NERVE Cortex is a proprietary OT/IIoT/IoT security platform created by Sudheer Kumar, Security
 Architect, as part of the NERVE platform (<b>www.nervesecu.co.in</b>), delivered entirely within the
 customer's environment.<br><br>
-<i>Proprietary &amp; Confidential · NERVE Cortex · Platform v1.9.0 · 2026. Provided for evaluation. Screenshots
+<i>Proprietary &amp; Confidential · NERVE Cortex · Platform v1.10.0 · 2026. Provided for evaluation. Screenshots
 are from the live console on a demonstration dataset. Statistics are attributed to their sources and dated;
 comparative statements reflect NERVE Cortex's own assessment and are not certified third-party benchmarks.<br><br>
 <b>Trademarks &amp; data.</b> NERVE™ and NERVE Cortex™ are trademarks of Sudheer Kumar. All other vendor,

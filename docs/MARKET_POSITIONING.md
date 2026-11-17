@@ -1,10 +1,10 @@
 # NERVE Cortex™ — Market Positioning (2026)
 
 > Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
-> _As of 2026-11-17 · Platform v1.9.0 · Author: Sudheer Kumar, Security Architect._
+> _As of 2026-11-17 · Platform v1.10.0 · Author: Sudheer Kumar, Security Architect._
 >
 > An honest read of where NERVE Cortex stands against the OT/CPS security market **after** shipping
-> the v1.9.0 capabilities (native passive sensor, live STIX/TAXII/MISP loaders, hot+cold tiered
+> the v1.9–1.10 capabilities (native passive sensor, live STIX/TAXII/MISP loaders, hot+cold tiered
 > storage). Comparative statements are NERVE's own assessment from public 2026 sources, not
 > certified third-party benchmarks. Competitor names are used nominatively; no affiliation is implied.
 
@@ -35,14 +35,17 @@ on an external SIEM/SOAR for response:
 4. **Consolidation.** Dragos (Accenture), Nozomi (Mitsubishi), and others now sit under larger owners —
    raising buyer questions about independence and roadmap control.
 
-## 2. Where NERVE Cortex is now (v1.9.0)
+## 2. Where NERVE Cortex is now (v1.10.0)
 
 NERVE Cortex is a **single software platform** that unifies what the market splits across a sensor
 vendor + a SIEM + a SOAR + a threat-intel subscription:
 
-- **Detection + response on one platform** — config-driven engine (8 engines, 261 detections, 19
-  protocols, full ATT&CK-for-ICS), agentic AI investigation, and **OT-safe SOAR with code-enforced
-  safety invariants** (patent-pending). Response is native, not bolted on.
+- **Detection + response on one platform** — config-driven engine (8 engines, 261 detections, **812
+  protocols recognized / 19 deep-DPI**, full ATT&CK-for-ICS), agentic AI investigation, and **OT-safe
+  SOAR with code-enforced safety invariants** (patent-pending). Response is native, not bolted on.
+- **Two-tier protocol recognition (new in v1.10.0).** 812 recognized — 19 deep-DPI (function-code decode)
+  + 326 identified by port/ethertype/signature + 467 device/vendor profiles — counted the way the market's
+  "1,000+" numbers are, with the deep-DPI count reported separately and honestly.
 - **Own collection — NERVE-PS passive sensor (GA, new in v1.9.0).** Read-only SPAN/TAP + PCAP decode
   through a canonical OT wire decoder; forwards normalized telemetry to the collector. Removes the
   dependence on a third-party sensor to see the plant — while **staying sensor-agnostic** (Nozomi/
@@ -73,8 +76,12 @@ vendor + a SIEM + a SOAR + a threat-intel subscription:
 - **Software economics** — not a per-asset appliance empire; collection is included, not a separate line.
 
 ### Where the market still leads NERVE (the honest gaps)
-- **Protocol breadth.** NERVE decodes **19** protocols end-to-end; Dragos claims 1,000+, Defender ~300,
-  TXOne 180+. NERVE covers the high-value ICS protocols deeply, but breadth is a real gap.
+- **Protocol breadth — now largely closed, honestly.** NERVE recognises **812** protocols/variants/device
+  profiles via a two-tier catalog (**19 deep-DPI** to the process variable + **326** identified by
+  port/ethertype/signature + **467** device/vendor profiles) — counted the way the market's "1,000+"
+  figures are (Nozomi explicitly counts "protocols and device profiles together"). The remaining honest
+  distinction is **deep-DPI depth**: incumbents decode more protocols all the way down; NERVE's deep tier
+  is a curated 19 (expanding). So we no longer trail on *recognition* breadth, only on deep-decode count.
 - **Original adversary intelligence.** NERVE **consumes** feeds; it does not yet **produce** tracked-group
   research the way Dragos WorldView / Claroty Team82 do. (On the Next roadmap.)
 - **Wireless + endpoint sensing.** No wireless/spectrum monitoring (Nozomi Guardian Air) and no OT
@@ -99,11 +106,11 @@ rather than one buying primarily for maximal protocol breadth, wireless sensing,
 
 ## 5. What this implies for the roadmap
 
-The v1.9.0 work converts three former "Next" intentions into shipped capabilities. The remaining
+The recent v1.9–1.10 work converts three former "Next" intentions into shipped capabilities. The remaining
 honest priorities, in order, narrow the real gaps above:
 
 1. **SSO/OIDC + SCIM + per-tenant RBAC** (enterprise identity — deferred by product owner, next up).
-2. **Protocol breadth** — expand the wire decoder and detection content beyond 19.
+2. **Deep-DPI depth** — grow the 19-protocol function-code decode tier (recognition breadth now at 812).
 3. **Original adversary intelligence** to complement consumed feeds.
 4. **Sensor fleet management + hardware reference build** for NERVE-PS at scale.
 
@@ -116,6 +123,6 @@ honest priorities, in order, narrow the real gaps above:
 - Nozomi Networks — Threat Intelligence & Arc — https://www.nozominetworks.com/platform/threat-intelligence
 - Dragos — Platform & Integrations — https://www.dragos.com/integrations
 
-_Proprietary & Confidential · NERVE Cortex™ · v1.9.0 · 2026. NERVE™ and NERVE Cortex™ are trademarks of
+_Proprietary & Confidential · NERVE Cortex™ · v1.10.0 · 2026. NERVE™ and NERVE Cortex™ are trademarks of
 Sudheer Kumar. All other vendor and product names are trademarks of their respective owners, used
 nominatively; no affiliation or endorsement is implied._

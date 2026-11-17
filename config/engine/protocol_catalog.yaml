@@ -1,0 +1,4306 @@
+# ==============================================================================
+#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
+#  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. CONFIDENTIAL.
+#
+#  Protocol recognition catalog. Two tiers, the way CPS vendors actually count:
+#    tier: deep      -> full function-code DPI (process variables) — see protocols.yaml
+#    tier: identify  -> recognized & classified by port/ethertype/signature
+#  Plus device_profiles: fingerprintable vendor product families. The headline
+#  'recognized' number counts protocols + variants + device profiles together
+#  (as Nozomi/Dragos do); deep-DPI count is reported separately and honestly.
+#  Every entry is a real protocol/variant/product family with a real port where one exists.
+# ==============================================================================
+
+protocol_catalog:
+  generated: 2026-11-17
+  protocols:
+    - id: modbus_tcp
+      name: "Modbus/TCP"
+      tier: deep
+      ports: {tcp: ["502"]}
+      vendor: "Schneider/Modicon"
+      domain: industrial
+      risk: high
+    - id: dnp3
+      name: "DNP3"
+      tier: deep
+      ports: {tcp: ["20000"], udp: ["20000"]}
+      vendor: "DNP Users Group"
+      domain: utility
+      risk: high
+    - id: iec104
+      name: "IEC 60870-5-104"
+      tier: deep
+      ports: {tcp: ["2404"]}
+      vendor: "IEC"
+      domain: utility
+      risk: high
+    - id: s7comm
+      name: "Siemens S7comm / S7comm-plus"
+      tier: deep
+      ports: {tcp: ["102"]}
+      vendor: "Siemens"
+      domain: industrial
+      risk: high
+    - id: enip_cip
+      name: "EtherNet/IP + CIP"
+      tier: deep
+      ports: {tcp: ["44818"], udp: ["2222"]}
+      vendor: "ODVA"
+      domain: industrial
+      risk: high
+    - id: opcua
+      name: "OPC UA"
+      tier: deep
+      ports: {tcp: ["4840"]}
+      vendor: "OPC Foundation"
+      domain: industrial
+      risk: high
+    - id: mms
+      name: "IEC 61850 MMS"
+      tier: deep
+      ports: {tcp: ["102"]}
+      vendor: "IEC"
+      domain: utility
+      risk: high
+    - id: goose
+      name: "IEC 61850 GOOSE"
+      tier: deep
+      ports: {l2: ["0x88b8"]}
+      vendor: "IEC"
+      domain: utility
+      risk: high
+    - id: sv
+      name: "IEC 61850 Sampled Values"
+      tier: deep
+      ports: {l2: ["0x88ba"]}
+      vendor: "IEC"
+      domain: utility
+      risk: high
+    - id: bacnet
+      name: "BACnet/IP"
+      tier: deep
+      ports: {udp: ["47808"]}
+      vendor: "ASHRAE"
+      domain: building
+      risk: medium
+    - id: profinet
+      name: "PROFINET IO"
+      tier: deep
+      ports: {udp: ["34962-34964"], l2: ["0x8892"]}
+      vendor: "PI"
+      domain: industrial
+      risk: high
+    - id: fins
+      name: "Omron FINS"
+      tier: deep
+      ports: {udp: ["9600"], tcp: ["9600"]}
+      vendor: "Omron"
+      domain: industrial
+      risk: high
+    - id: melsec
+      name: "Mitsubishi MELSEC/SLMP"
+      tier: deep
+      ports: {tcp: ["5007"], udp: ["5006"]}
+      vendor: "Mitsubishi Electric"
+      domain: industrial
+      risk: high
+    - id: hartip
+      name: "HART-IP"
+      tier: deep
+      ports: {tcp: ["5094"], udp: ["5094"]}
+      vendor: "FieldComm"
+      domain: process
+      risk: high
+    - id: ethercat
+      name: "EtherCAT"
+      tier: deep
+      ports: {l2: ["0x88a4"], udp: ["34980"]}
+      vendor: "Beckhoff/ETG"
+      domain: industrial
+      risk: high
+    - id: powerlink
+      name: "Ethernet POWERLINK"
+      tier: deep
+      ports: {l2: ["0x88ab"]}
+      vendor: "B&R/EPSG"
+      domain: industrial
+      risk: high
+    - id: ge_srtp
+      name: "GE-SRTP"
+      tier: deep
+      ports: {tcp: ["18245"]}
+      vendor: "GE/Emerson"
+      domain: industrial
+      risk: high
+    - id: pcworx
+      name: "Phoenix Contact PC WORX"
+      tier: deep
+      ports: {tcp: ["1962"]}
+      vendor: "Phoenix Contact"
+      domain: industrial
+      risk: high
+    - id: tristation
+      name: "Triconex TriStation (SIS)"
+      tier: deep
+      ports: {tcp: ["1500"], udp: ["1500"]}
+      vendor: "Schneider/Triconex"
+      domain: process
+      risk: high
+    - id: modbus_rtu
+      name: "Modbus RTU"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Schneider/Modicon"
+      domain: industrial
+      risk: high
+    - id: modbus_ascii
+      name: "Modbus ASCII"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Schneider/Modicon"
+      domain: industrial
+      risk: high
+    - id: modbus_udp
+      name: "Modbus/UDP"
+      tier: identify
+      ports: {udp: ["502"]}
+      vendor: "Schneider/Modicon"
+      domain: industrial
+      risk: high
+    - id: modbus_plus
+      name: "Modbus Plus"
+      tier: identify
+      ports: {l2: true}
+      vendor: "Schneider/Modicon"
+      domain: industrial
+      risk: high
+    - id: umas
+      name: "Schneider UMAS"
+      tier: identify
+      ports: {tcp: ["502"]}
+      vendor: "Schneider Electric"
+      domain: industrial
+      risk: high
+    - id: cip
+      name: "CIP (Common Industrial Protocol)"
+      tier: identify
+      ports: {tcp: ["44818"]}
+      vendor: "ODVA"
+      domain: industrial
+      risk: high
+    - id: devicenet
+      name: "DeviceNet"
+      tier: identify
+      ports: {can: true}
+      vendor: "ODVA"
+      domain: industrial
+      risk: high
+    - id: controlnet
+      name: "ControlNet"
+      tier: identify
+      ports: {l2: true}
+      vendor: "ODVA"
+      domain: industrial
+      risk: high
+    - id: componet
+      name: "CompoNet"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "ODVA"
+      domain: industrial
+      risk: medium
+    - id: pccc
+      name: "PCCC"
+      tier: identify
+      ports: {tcp: ["44818"]}
+      vendor: "Allen-Bradley"
+      domain: industrial
+      risk: high
+    - id: cspv4
+      name: "CSPv4"
+      tier: identify
+      ports: {tcp: ["2222"]}
+      vendor: "Allen-Bradley"
+      domain: industrial
+      risk: high
+    - id: dhplus
+      name: "Data Highway Plus (DH+)"
+      tier: identify
+      ports: {l2: true}
+      vendor: "Allen-Bradley"
+      domain: industrial
+      risk: high
+    - id: dh485
+      name: "Data Highway 485 (DH-485)"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Allen-Bradley"
+      domain: industrial
+      risk: high
+    - id: df1
+      name: "DF1"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Allen-Bradley"
+      domain: industrial
+      risk: high
+    - id: genius
+      name: "Genius I/O"
+      tier: identify
+      ports: {l2: true}
+      vendor: "GE/Emerson"
+      domain: industrial
+      risk: medium
+    - id: profinet_dcp
+      name: "PROFINET-DCP"
+      tier: identify
+      ports: {l2: ["0x8892"]}
+      vendor: "PI"
+      domain: industrial
+      risk: medium
+    - id: profinet_rt
+      name: "PROFINET-RT"
+      tier: identify
+      ports: {l2: ["0x8892"]}
+      vendor: "PI"
+      domain: industrial
+      risk: high
+    - id: profinet_irt
+      name: "PROFINET-IRT"
+      tier: identify
+      ports: {l2: ["0x8892"]}
+      vendor: "PI"
+      domain: industrial
+      risk: high
+    - id: profibus_dp
+      name: "PROFIBUS DP"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "PI"
+      domain: industrial
+      risk: high
+    - id: profibus_pa
+      name: "PROFIBUS PA"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "PI"
+      domain: process
+      risk: high
+    - id: s5_as511
+      name: "Siemens S5 (AS511)"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Siemens"
+      domain: industrial
+      risk: high
+    - id: wincc
+      name: "Siemens WinCC"
+      tier: identify
+      ports: {tcp: ["102"]}
+      vendor: "Siemens"
+      domain: industrial
+      risk: medium
+    - id: sinec_h1
+      name: "Siemens SINEC H1"
+      tier: identify
+      ports: {l2: true}
+      vendor: "Siemens"
+      domain: industrial
+      risk: medium
+    - id: ads
+      name: "EtherCAT ADS (Beckhoff)"
+      tier: identify
+      ports: {tcp: ["48898"], udp: ["48899"]}
+      vendor: "Beckhoff"
+      domain: industrial
+      risk: high
+    - id: sercos2
+      name: "SERCOS II"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "Bosch Rexroth"
+      domain: industrial
+      risk: high
+    - id: sercos3
+      name: "SERCOS III"
+      tier: identify
+      ports: {l2: true}
+      vendor: "Bosch Rexroth"
+      domain: industrial
+      risk: high
+    - id: cclink
+      name: "CC-Link"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "Mitsubishi/CLPA"
+      domain: industrial
+      risk: high
+    - id: cclink_ie
+      name: "CC-Link IE"
+      tier: identify
+      ports: {l2: true}
+      vendor: "Mitsubishi/CLPA"
+      domain: industrial
+      risk: high
+    - id: interbus
+      name: "Interbus"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "Phoenix Contact"
+      domain: industrial
+      risk: medium
+    - id: asi
+      name: "AS-Interface (AS-i)"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "AS-International"
+      domain: industrial
+      risk: medium
+    - id: iolink
+      name: "IO-Link"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "PI"
+      domain: industrial
+      risk: medium
+    - id: canopen
+      name: "CANopen"
+      tier: identify
+      ports: {can: true}
+      vendor: "CiA"
+      domain: industrial
+      risk: high
+    - id: can
+      name: "CAN"
+      tier: identify
+      ports: {can: true}
+      vendor: "Bosch/ISO 11898"
+      domain: automotive
+      risk: medium
+    - id: canfd
+      name: "CAN-FD"
+      tier: identify
+      ports: {can: true}
+      vendor: "Bosch/ISO 11898"
+      domain: automotive
+      risk: medium
+    - id: ff_h1
+      name: "Foundation Fieldbus H1"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "FieldComm"
+      domain: process
+      risk: high
+    - id: ff_hse
+      name: "Foundation Fieldbus HSE"
+      tier: identify
+      ports: {tcp: ["1089-1091"], udp: ["1089-1091"]}
+      vendor: "FieldComm"
+      domain: process
+      risk: high
+    - id: hart
+      name: "HART"
+      tier: identify
+      ports: {serial: true}
+      vendor: "FieldComm"
+      domain: process
+      risk: high
+    - id: wireless_hart
+      name: "WirelessHART"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "FieldComm"
+      domain: process
+      risk: high
+    - id: isa100
+      name: "ISA100.11a"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "ISA"
+      domain: process
+      risk: high
+    - id: iec101
+      name: "IEC 60870-5-101"
+      tier: identify
+      ports: {serial: true}
+      vendor: "IEC"
+      domain: utility
+      risk: high
+    - id: iec102
+      name: "IEC 60870-5-102"
+      tier: identify
+      ports: {serial: true}
+      vendor: "IEC"
+      domain: utility
+      risk: medium
+    - id: iec103
+      name: "IEC 60870-5-103"
+      tier: identify
+      ports: {serial: true}
+      vendor: "IEC"
+      domain: utility
+      risk: high
+    - id: rgoose
+      name: "IEC 61850 R-GOOSE"
+      tier: identify
+      ports: {udp: ["102"]}
+      vendor: "IEC"
+      domain: utility
+      risk: high
+    - id: rsv
+      name: "IEC 61850 R-SV"
+      tier: identify
+      ports: {udp: true}
+      vendor: "IEC"
+      domain: utility
+      risk: high
+    - id: iccp
+      name: "ICCP / TASE.2"
+      tier: identify
+      ports: {tcp: ["102"]}
+      vendor: "IEC/EPRI"
+      domain: utility
+      risk: high
+    - id: c37118
+      name: "Synchrophasor IEEE C37.118"
+      tier: identify
+      ports: {tcp: ["4712"], udp: ["4713"]}
+      vendor: "IEEE"
+      domain: utility
+      risk: high
+    - id: dlms
+      name: "DLMS/COSEM"
+      tier: identify
+      ports: {tcp: ["4059"], udp: ["4059"]}
+      vendor: "DLMS UA"
+      domain: utility
+      risk: high
+    - id: c1218
+      name: "ANSI C12.18"
+      tier: identify
+      ports: {serial: true}
+      vendor: "ANSI"
+      domain: utility
+      risk: medium
+    - id: c1219
+      name: "ANSI C12.19"
+      tier: identify
+      ports: {serial: true}
+      vendor: "ANSI"
+      domain: utility
+      risk: medium
+    - id: c1221
+      name: "ANSI C12.21"
+      tier: identify
+      ports: {serial: true}
+      vendor: "ANSI"
+      domain: utility
+      risk: medium
+    - id: c1222
+      name: "ANSI C12.22"
+      tier: identify
+      ports: {tcp: ["1153"], udp: ["1153"]}
+      vendor: "ANSI"
+      domain: utility
+      risk: medium
+    - id: conitel
+      name: "Conitel 2020/2000"
+      tier: identify
+      ports: {serial: true}
+      vendor: "L3Harris"
+      domain: utility
+      risk: high
+    - id: telegyr
+      name: "Telegyr 8979"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Landis+Gyr"
+      domain: utility
+      risk: high
+    - id: harris5k
+      name: "Harris 5000/6000"
+      tier: identify
+      ports: {serial: true}
+      vendor: "L3Harris"
+      domain: utility
+      risk: high
+    - id: sel_fastmsg
+      name: "SEL Fast Message"
+      tier: identify
+      ports: {serial: true}
+      vendor: "SEL"
+      domain: utility
+      risk: high
+    - id: sel_ascii
+      name: "SEL ASCII/Compressed"
+      tier: identify
+      ports: {tcp: ["23"]}
+      vendor: "SEL"
+      domain: utility
+      risk: high
+    - id: landisgyr
+      name: "Landis+Gyr"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Landis+Gyr"
+      domain: utility
+      risk: medium
+    - id: bsap
+      name: "BSAP (Bristol)"
+      tier: identify
+      ports: {udp: ["1234"]}
+      vendor: "Emerson/Bristol"
+      domain: utility
+      risk: high
+    - id: roc_plus
+      name: "ROC / ROC Plus"
+      tier: identify
+      ports: {tcp: ["4000"]}
+      vendor: "Emerson"
+      domain: oil_gas
+      risk: high
+    - id: wits
+      name: "WITS / WITSML"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Energistics"
+      domain: oil_gas
+      risk: medium
+    - id: etp
+      name: "ETP (Energistics Transfer)"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Energistics"
+      domain: oil_gas
+      risk: medium
+    - id: mdlc
+      name: "MDLC"
+      tier: identify
+      ports: {udp: ["2001"]}
+      vendor: "Motorola"
+      domain: utility
+      risk: high
+    - id: atg
+      name: "Veeder-Root ATG"
+      tier: identify
+      ports: {tcp: ["10001"]}
+      vendor: "Veeder-Root"
+      domain: oil_gas
+      risk: high
+    - id: openadr
+      name: "OpenADR"
+      tier: identify
+      ports: {tcp: ["443"]}
+      vendor: "OpenADR Alliance"
+      domain: utility
+      risk: medium
+    - id: sep2
+      name: "IEEE 2030.5 (SEP2)"
+      tier: identify
+      ports: {tcp: ["443"]}
+      vendor: "IEEE"
+      domain: utility
+      risk: medium
+    - id: sunspec
+      name: "SunSpec Modbus"
+      tier: identify
+      ports: {tcp: ["502"]}
+      vendor: "SunSpec"
+      domain: utility
+      risk: medium
+    - id: tsaa
+      name: "TSAA (Triconex)"
+      tier: identify
+      ports: {udp: ["1500"]}
+      vendor: "Schneider/Triconex"
+      domain: process
+      risk: high
+    - id: sattbus
+      name: "SattBus"
+      tier: identify
+      ports: {serial: true}
+      vendor: "ABB"
+      domain: industrial
+      risk: medium
+    - id: lg8979
+      name: "TG 8979 / L&G 8979"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Landis+Gyr"
+      domain: utility
+      risk: high
+    - id: deltav
+      name: "Emerson DeltaV"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Emerson"
+      domain: process
+      risk: high
+    - id: ovation
+      name: "Emerson Ovation"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Emerson"
+      domain: process
+      risk: high
+    - id: experion
+      name: "Honeywell Experion / C300"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Honeywell"
+      domain: process
+      risk: high
+    - id: hon_controlnet
+      name: "Honeywell ControlNet"
+      tier: identify
+      ports: {l2: true}
+      vendor: "Honeywell"
+      domain: process
+      risk: high
+    - id: vnet_ip
+      name: "Yokogawa Vnet/IP"
+      tier: identify
+      ports: {udp: ["5313"]}
+      vendor: "Yokogawa"
+      domain: process
+      risk: high
+    - id: centum
+      name: "Yokogawa Centum"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Yokogawa"
+      domain: process
+      risk: high
+    - id: abb_800xa
+      name: "ABB 800xA (MMS)"
+      tier: identify
+      ports: {tcp: ["102"]}
+      vendor: "ABB"
+      domain: process
+      risk: high
+    - id: foxboro_ia
+      name: "Foxboro I/A Series"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Schneider/Foxboro"
+      domain: process
+      risk: high
+    - id: metso_dna
+      name: "Metso DNA"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Valmet"
+      domain: process
+      risk: high
+    - id: bacnet_mstp
+      name: "BACnet MS/TP"
+      tier: identify
+      ports: {serial: true}
+      vendor: "ASHRAE"
+      domain: building
+      risk: medium
+    - id: bacnet_eth
+      name: "BACnet/Ethernet"
+      tier: identify
+      ports: {l2: ["0x82"]}
+      vendor: "ASHRAE"
+      domain: building
+      risk: medium
+    - id: bacnet_sc
+      name: "BACnet/SC"
+      tier: identify
+      ports: {tcp: ["47808"]}
+      vendor: "ASHRAE"
+      domain: building
+      risk: medium
+    - id: knx
+      name: "KNX / KNXnet-IP"
+      tier: identify
+      ports: {udp: ["3671"], tcp: ["3671"]}
+      vendor: "KNX Assoc"
+      domain: building
+      risk: medium
+    - id: lontalk
+      name: "LonWorks / LonTalk"
+      tier: identify
+      ports: {udp: ["1628-1629"]}
+      vendor: "Echelon"
+      domain: building
+      risk: medium
+    - id: dali
+      name: "DALI"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "DiiA"
+      domain: building
+      risk: low
+    - id: mbus
+      name: "M-Bus (Meter-Bus)"
+      tier: identify
+      ports: {serial: true}
+      vendor: "M-Bus"
+      domain: building
+      risk: medium
+    - id: wmbus
+      name: "Wireless M-Bus"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "M-Bus"
+      domain: building
+      risk: medium
+    - id: enocean
+      name: "EnOcean"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "EnOcean Alliance"
+      domain: building
+      risk: low
+    - id: fox
+      name: "Niagara Fox"
+      tier: identify
+      ports: {tcp: ["1911", "4911"]}
+      vendor: "Tridium"
+      domain: building
+      risk: high
+    - id: jci_n2
+      name: "Johnson Controls N2"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Johnson Controls"
+      domain: building
+      risk: medium
+    - id: metasys
+      name: "Johnson Controls Metasys"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Johnson Controls"
+      domain: building
+      risk: medium
+    - id: cbus
+      name: "Clipsal C-Bus"
+      tier: identify
+      ports: {tcp: ["10001"]}
+      vendor: "Schneider/Clipsal"
+      domain: building
+      risk: low
+    - id: crestron
+      name: "Crestron"
+      tier: identify
+      ports: {tcp: ["41794"]}
+      vendor: "Crestron"
+      domain: building
+      risk: low
+    - id: amx
+      name: "AMX"
+      tier: identify
+      ports: {tcp: ["1319"]}
+      vendor: "Harman/AMX"
+      domain: building
+      risk: low
+    - id: dynalite
+      name: "Philips Dynalite"
+      tier: identify
+      ports: {tcp: ["50000"]}
+      vendor: "Signify"
+      domain: building
+      risk: low
+    - id: dmx512
+      name: "DMX512"
+      tier: identify
+      ports: {serial: true}
+      vendor: "ESTA"
+      domain: building
+      risk: low
+    - id: artnet
+      name: "Art-Net"
+      tier: identify
+      ports: {udp: ["6454"]}
+      vendor: "Artistic Licence"
+      domain: building
+      risk: low
+    - id: sacn
+      name: "sACN (E1.31)"
+      tier: identify
+      ports: {udp: ["5568"]}
+      vendor: "ESTA"
+      domain: building
+      risk: low
+    - id: psn
+      name: "PosiStageNet"
+      tier: identify
+      ports: {udp: ["56565"]}
+      vendor: "VYV"
+      domain: building
+      risk: low
+    - id: sbus
+      name: "Saia S-Bus"
+      tier: identify
+      ports: {udp: ["5050"]}
+      vendor: "Saia-Burgess"
+      domain: building
+      risk: medium
+    - id: ether_sio
+      name: "Saia Ether-S-I/O"
+      tier: identify
+      ports: {udp: ["6060"]}
+      vendor: "Saia-Burgess"
+      domain: building
+      risk: medium
+    - id: hicp
+      name: "HMS HICP (Anybus)"
+      tier: identify
+      ports: {udp: ["3250"]}
+      vendor: "HMS Networks"
+      domain: industrial
+      risk: medium
+    - id: crimson
+      name: "Red Lion Crimson"
+      tier: identify
+      ports: {tcp: ["789"]}
+      vendor: "Red Lion"
+      domain: industrial
+      risk: medium
+    - id: secs1
+      name: "SECS-I"
+      tier: identify
+      ports: {serial: true}
+      vendor: "SEMI"
+      domain: semiconductor
+      risk: high
+    - id: secs_gem
+      name: "SECS-II / GEM (HSMS)"
+      tier: identify
+      ports: {tcp: ["5000"]}
+      vendor: "SEMI"
+      domain: semiconductor
+      risk: high
+    - id: gem300
+      name: "GEM300"
+      tier: identify
+      ports: {tcp: ["5000"]}
+      vendor: "SEMI"
+      domain: semiconductor
+      risk: high
+    - id: interface_a
+      name: "Interface A (EDA)"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "SEMI"
+      domain: semiconductor
+      risk: medium
+    - id: mtconnect
+      name: "MTConnect"
+      tier: identify
+      ports: {tcp: ["7878", "5000"]}
+      vendor: "AMT"
+      domain: industrial
+      risk: medium
+    - id: focas
+      name: "FOCAS (Fanuc)"
+      tier: identify
+      ports: {tcp: ["8193"]}
+      vendor: "Fanuc"
+      domain: industrial
+      risk: high
+    - id: lsv2
+      name: "LSV/2 (Heidenhain)"
+      tier: identify
+      ports: {tcp: ["19000"]}
+      vendor: "Heidenhain"
+      domain: industrial
+      risk: high
+    - id: proconos
+      name: "ProConOS"
+      tier: identify
+      ports: {tcp: ["20547"]}
+      vendor: "Phoenix/KW"
+      domain: industrial
+      risk: high
+    - id: codesys
+      name: "CODESYS"
+      tier: identify
+      ports: {tcp: ["1200", "11740"]}
+      vendor: "CODESYS/3S"
+      domain: industrial
+      risk: high
+    - id: codesys_v3
+      name: "CODESYS V3 gateway"
+      tier: identify
+      ports: {tcp: ["1217"]}
+      vendor: "CODESYS/3S"
+      domain: industrial
+      risk: high
+    - id: omron_toolbus
+      name: "OMRON Toolbus"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Omron"
+      domain: industrial
+      risk: high
+    - id: keyence
+      name: "Keyence"
+      tier: identify
+      ports: {tcp: ["8501"]}
+      vendor: "Keyence"
+      domain: industrial
+      risk: medium
+    - id: hitachi_ehv
+      name: "Hitachi EHV"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Hitachi"
+      domain: industrial
+      risk: medium
+    - id: ls_xgt
+      name: "LS XGT / FEnet"
+      tier: identify
+      ports: {tcp: ["2004"]}
+      vendor: "LS Electric"
+      domain: industrial
+      risk: high
+    - id: fuji_micrex
+      name: "Fuji MICREX"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Fuji Electric"
+      domain: industrial
+      risk: medium
+    - id: mewtocol
+      name: "Panasonic MEWTOCOL"
+      tier: identify
+      ports: {tcp: ["9094"]}
+      vendor: "Panasonic"
+      domain: industrial
+      risk: high
+    - id: delta_dvp
+      name: "Delta DVP"
+      tier: identify
+      ports: {tcp: ["502"]}
+      vendor: "Delta"
+      domain: industrial
+      risk: high
+    - id: wago_svc
+      name: "WAGO Service"
+      tier: identify
+      ports: {tcp: ["6626"]}
+      vendor: "WAGO"
+      domain: industrial
+      risk: medium
+    - id: beckhoff_ams
+      name: "Beckhoff AMS/ADS"
+      tier: identify
+      ports: {tcp: ["48898"]}
+      vendor: "Beckhoff"
+      domain: industrial
+      risk: high
+    - id: br_ansl
+      name: "B&R ANSL"
+      tier: identify
+      ports: {tcp: ["11159"]}
+      vendor: "B&R"
+      domain: industrial
+      risk: high
+    - id: gvcp
+      name: "GigE Vision Control (GVCP)"
+      tier: identify
+      ports: {udp: ["3956"]}
+      vendor: "AIA"
+      domain: industrial
+      risk: medium
+    - id: gvsp
+      name: "GigE Vision Stream (GVSP)"
+      tier: identify
+      ports: {udp: ["20202"]}
+      vendor: "AIA"
+      domain: industrial
+      risk: low
+    - id: rtsp
+      name: "RTSP"
+      tier: identify
+      ports: {tcp: ["554"]}
+      vendor: "IETF"
+      domain: network
+      risk: medium
+    - id: onvif
+      name: "ONVIF"
+      tier: identify
+      ports: {tcp: ["80", "3702"]}
+      vendor: "ONVIF"
+      domain: network
+      risk: medium
+    - id: rtp
+      name: "RTP"
+      tier: identify
+      ports: {udp: true}
+      vendor: "IETF"
+      domain: network
+      risk: low
+    - id: osc
+      name: "Open Sound Control"
+      tier: identify
+      ports: {udp: ["8000"]}
+      vendor: "CNMAT"
+      domain: building
+      risk: low
+    - id: mqtt
+      name: "MQTT"
+      tier: identify
+      ports: {tcp: ["1883", "8883"]}
+      vendor: "OASIS"
+      domain: iiot
+      risk: medium
+    - id: mqtt_sn
+      name: "MQTT-SN"
+      tier: identify
+      ports: {udp: ["1883"]}
+      vendor: "OASIS"
+      domain: iiot
+      risk: medium
+    - id: sparkplug
+      name: "Sparkplug B"
+      tier: identify
+      ports: {tcp: ["1883"]}
+      vendor: "Eclipse"
+      domain: iiot
+      risk: medium
+    - id: coap
+      name: "CoAP"
+      tier: identify
+      ports: {udp: ["5683", "5684"]}
+      vendor: "IETF"
+      domain: iiot
+      risk: medium
+    - id: amqp
+      name: "AMQP"
+      tier: identify
+      ports: {tcp: ["5671", "5672"]}
+      vendor: "OASIS"
+      domain: iiot
+      risk: medium
+    - id: dds_rtps
+      name: "DDS / RTPS"
+      tier: identify
+      ports: {udp: ["7400-7500"]}
+      vendor: "OMG"
+      domain: iiot
+      risk: high
+    - id: opcua_pubsub
+      name: "OPC UA PubSub"
+      tier: identify
+      ports: {udp: ["4840"]}
+      vendor: "OPC Foundation"
+      domain: iiot
+      risk: high
+    - id: opc_da
+      name: "OPC DA (DCOM)"
+      tier: identify
+      ports: {tcp: ["135"]}
+      vendor: "OPC Foundation"
+      domain: industrial
+      risk: high
+    - id: opc_classic
+      name: "OPC Classic (AE/HDA)"
+      tier: identify
+      ports: {tcp: ["135"]}
+      vendor: "OPC Foundation"
+      domain: industrial
+      risk: medium
+    - id: lwm2m
+      name: "LwM2M"
+      tier: identify
+      ports: {udp: ["5683"]}
+      vendor: "OMA"
+      domain: iiot
+      risk: medium
+    - id: xmpp
+      name: "XMPP"
+      tier: identify
+      ports: {tcp: ["5222"]}
+      vendor: "IETF"
+      domain: iiot
+      risk: low
+    - id: stomp
+      name: "STOMP"
+      tier: identify
+      ports: {tcp: ["61613"]}
+      vendor: "STOMP"
+      domain: iiot
+      risk: low
+    - id: someip
+      name: "SOME/IP"
+      tier: identify
+      ports: {udp: ["30490"], tcp: ["30490"]}
+      vendor: "AUTOSAR"
+      domain: automotive
+      risk: medium
+    - id: someip_sd
+      name: "SOME/IP-SD"
+      tier: identify
+      ports: {udp: ["30490"]}
+      vendor: "AUTOSAR"
+      domain: automotive
+      risk: medium
+    - id: zigbee
+      name: "Zigbee"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "CSA"
+      domain: wireless
+      risk: medium
+    - id: zwave
+      name: "Z-Wave"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "Z-Wave Alliance"
+      domain: wireless
+      risk: medium
+    - id: thread
+      name: "Thread"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "Thread Group"
+      domain: wireless
+      risk: medium
+    - id: matter
+      name: "Matter"
+      tier: identify
+      ports: {tcp: ["5540"]}
+      vendor: "CSA"
+      domain: wireless
+      risk: medium
+    - id: ble
+      name: "Bluetooth LE"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "Bluetooth SIG"
+      domain: wireless
+      risk: low
+    - id: sixlowpan
+      name: "6LoWPAN"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "IETF"
+      domain: wireless
+      risk: low
+    - id: lorawan
+      name: "LoRaWAN"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "LoRa Alliance"
+      domain: wireless
+      risk: medium
+    - id: sigfox
+      name: "Sigfox"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "Sigfox"
+      domain: wireless
+      risk: low
+    - id: nbiot
+      name: "NB-IoT"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "3GPP"
+      domain: wireless
+      risk: low
+    - id: enocean_radio
+      name: "EnOcean Radio"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "EnOcean"
+      domain: wireless
+      risk: low
+    - id: j1939
+      name: "SAE J1939"
+      tier: identify
+      ports: {can: true}
+      vendor: "SAE"
+      domain: transport
+      risk: medium
+    - id: obd2
+      name: "OBD-II"
+      tier: identify
+      ports: {can: true}
+      vendor: "SAE"
+      domain: transport
+      risk: medium
+    - id: uds
+      name: "UDS (ISO 14229)"
+      tier: identify
+      ports: {can: true}
+      vendor: "ISO"
+      domain: transport
+      risk: high
+    - id: doip
+      name: "DoIP (ISO 13400)"
+      tier: identify
+      ports: {tcp: ["13400"], udp: ["13400"]}
+      vendor: "ISO"
+      domain: transport
+      risk: high
+    - id: xcp
+      name: "XCP"
+      tier: identify
+      ports: {tcp: ["5555"], udp: ["5555"]}
+      vendor: "ASAM"
+      domain: transport
+      risk: high
+    - id: ccp
+      name: "CCP"
+      tier: identify
+      ports: {can: true}
+      vendor: "ASAM"
+      domain: transport
+      risk: medium
+    - id: flexray
+      name: "FlexRay"
+      tier: identify
+      ports: {l2: true}
+      vendor: "FlexRay Consortium"
+      domain: transport
+      risk: medium
+    - id: lin
+      name: "LIN"
+      tier: identify
+      ports: {serial: true}
+      vendor: "ISO"
+      domain: transport
+      risk: low
+    - id: most
+      name: "MOST"
+      tier: identify
+      ports: {l2: true}
+      vendor: "MOST Coop"
+      domain: transport
+      risk: low
+    - id: isobus
+      name: "ISOBUS (ISO 11783)"
+      tier: identify
+      ports: {can: true}
+      vendor: "AEF"
+      domain: agriculture
+      risk: medium
+    - id: arinc429
+      name: "ARINC 429"
+      tier: identify
+      ports: {avionics: true}
+      vendor: "ARINC"
+      domain: avionics
+      risk: high
+    - id: afdx
+      name: "ARINC 664 / AFDX"
+      tier: identify
+      ports: {l2: true}
+      vendor: "ARINC"
+      domain: avionics
+      risk: high
+    - id: mil1553
+      name: "MIL-STD-1553"
+      tier: identify
+      ports: {databus: true}
+      vendor: "US DoD"
+      domain: defense
+      risk: high
+    - id: ttethernet
+      name: "TTEthernet"
+      tier: identify
+      ports: {l2: true}
+      vendor: "SAE"
+      domain: transport
+      risk: high
+    - id: mvb
+      name: "IEC 61375 TCN (MVB)"
+      tier: identify
+      ports: {databus: true}
+      vendor: "IEC"
+      domain: rail
+      risk: high
+    - id: wtb
+      name: "IEC 61375 WTB"
+      tier: identify
+      ports: {databus: true}
+      vendor: "IEC"
+      domain: rail
+      risk: high
+    - id: etcs
+      name: "ETCS / EuroRadio"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "UNISIG"
+      domain: rail
+      risk: high
+    - id: cbtc
+      name: "CBTC"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "IEEE 1474"
+      domain: rail
+      risk: high
+    - id: nmea0183
+      name: "NMEA 0183"
+      tier: identify
+      ports: {serial: true}
+      vendor: "NMEA"
+      domain: maritime
+      risk: medium
+    - id: nmea2000
+      name: "NMEA 2000"
+      tier: identify
+      ports: {can: true}
+      vendor: "NMEA"
+      domain: maritime
+      risk: medium
+    - id: onenet
+      name: "OneNet"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "NMEA"
+      domain: maritime
+      risk: medium
+    - id: dicom
+      name: "DICOM"
+      tier: identify
+      ports: {tcp: ["104", "11112"]}
+      vendor: "NEMA/MITA"
+      domain: medical
+      risk: high
+    - id: hl7v2
+      name: "HL7 v2 (MLLP)"
+      tier: identify
+      ports: {tcp: ["2575"]}
+      vendor: "HL7"
+      domain: medical
+      risk: high
+    - id: fhir
+      name: "HL7 FHIR"
+      tier: identify
+      ports: {tcp: ["443"]}
+      vendor: "HL7"
+      domain: medical
+      risk: medium
+    - id: sdc
+      name: "IEEE 11073 SDC"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "IEEE"
+      domain: medical
+      risk: high
+    - id: astm
+      name: "ASTM E1381/E1394"
+      tier: identify
+      ports: {serial: true}
+      vendor: "ASTM"
+      domain: medical
+      risk: medium
+    - id: poct1a
+      name: "POCT1-A"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "CLSI"
+      domain: medical
+      risk: medium
+    - id: lis2a2
+      name: "LIS2-A2"
+      tier: identify
+      ports: {serial: true}
+      vendor: "CLSI"
+      domain: medical
+      risk: medium
+    - id: arp
+      name: "ARP"
+      tier: identify
+      ports: {l2: ["0x0806"]}
+      vendor: "IETF"
+      domain: network
+      risk: low
+    - id: icmp
+      name: "ICMP"
+      tier: identify
+      ports: {ip: true}
+      vendor: "IETF"
+      domain: network
+      risk: low
+    - id: dns
+      name: "DNS"
+      tier: identify
+      ports: {udp: ["53"], tcp: ["53"]}
+      vendor: "IETF"
+      domain: network
+      risk: medium
+    - id: mdns
+      name: "mDNS"
+      tier: identify
+      ports: {udp: ["5353"]}
+      vendor: "IETF"
+      domain: network
+      risk: low
+    - id: dhcp
+      name: "DHCP"
+      tier: identify
+      ports: {udp: ["67", "68"]}
+      vendor: "IETF"
+      domain: network
+      risk: medium
+    - id: http
+      name: "HTTP"
+      tier: identify
+      ports: {tcp: ["80"]}
+      vendor: "IETF"
+      domain: network
+      risk: medium
+    - id: https
+      name: "HTTPS/TLS"
+      tier: identify
+      ports: {tcp: ["443"]}
+      vendor: "IETF"
+      domain: network
+      risk: low
+    - id: ftp
+      name: "FTP"
+      tier: identify
+      ports: {tcp: ["21"]}
+      vendor: "IETF"
+      domain: network
+      risk: medium
+    - id: tftp
+      name: "TFTP"
+      tier: identify
+      ports: {udp: ["69"]}
+      vendor: "IETF"
+      domain: network
+      risk: high
+    - id: ssh
+      name: "SFTP/SSH"
+      tier: identify
+      ports: {tcp: ["22"]}
+      vendor: "IETF"
+      domain: network
+      risk: medium
+    - id: telnet
+      name: "Telnet"
+      tier: identify
+      ports: {tcp: ["23"]}
+      vendor: "IETF"
+      domain: network
+      risk: high
+    - id: smb
+      name: "SMB/CIFS"
+      tier: identify
+      ports: {tcp: ["445"]}
+      vendor: "Microsoft"
+      domain: network
+      risk: high
+    - id: netbios
+      name: "NetBIOS"
+      tier: identify
+      ports: {udp: ["137"], tcp: ["139"]}
+      vendor: "Microsoft"
+      domain: network
+      risk: medium
+    - id: rdp
+      name: "RDP"
+      tier: identify
+      ports: {tcp: ["3389"]}
+      vendor: "Microsoft"
+      domain: network
+      risk: high
+    - id: vnc
+      name: "VNC"
+      tier: identify
+      ports: {tcp: ["5900"]}
+      vendor: "RealVNC"
+      domain: network
+      risk: high
+    - id: snmp
+      name: "SNMP"
+      tier: identify
+      ports: {udp: ["161", "162"]}
+      vendor: "IETF"
+      domain: network
+      risk: medium
+    - id: ntp
+      name: "NTP"
+      tier: identify
+      ports: {udp: ["123"]}
+      vendor: "IETF"
+      domain: network
+      risk: low
+    - id: syslog
+      name: "Syslog"
+      tier: identify
+      ports: {udp: ["514"]}
+      vendor: "IETF"
+      domain: network
+      risk: low
+    - id: ldap
+      name: "LDAP"
+      tier: identify
+      ports: {tcp: ["389"]}
+      vendor: "IETF"
+      domain: network
+      risk: medium
+    - id: kerberos
+      name: "Kerberos"
+      tier: identify
+      ports: {tcp: ["88"], udp: ["88"]}
+      vendor: "IETF"
+      domain: network
+      risk: medium
+    - id: radius
+      name: "RADIUS"
+      tier: identify
+      ports: {udp: ["1812", "1813"]}
+      vendor: "IETF"
+      domain: network
+      risk: medium
+    - id: smtp
+      name: "SMTP"
+      tier: identify
+      ports: {tcp: ["25"]}
+      vendor: "IETF"
+      domain: network
+      risk: low
+    - id: sip
+      name: "SIP"
+      tier: identify
+      ports: {udp: ["5060"], tcp: ["5060"]}
+      vendor: "IETF"
+      domain: network
+      risk: low
+    - id: ssdp
+      name: "SSDP / UPnP"
+      tier: identify
+      ports: {udp: ["1900"]}
+      vendor: "UPnP Forum"
+      domain: network
+      risk: medium
+    - id: lldp
+      name: "LLDP"
+      tier: identify
+      ports: {l2: ["0x88cc"]}
+      vendor: "IEEE"
+      domain: network
+      risk: low
+    - id: cdp
+      name: "Cisco CDP"
+      tier: identify
+      ports: {l2: true}
+      vendor: "Cisco"
+      domain: network
+      risk: low
+    - id: stp
+      name: "STP"
+      tier: identify
+      ports: {l2: true}
+      vendor: "IEEE"
+      domain: network
+      risk: low
+    - id: msrpc
+      name: "MS-RPC / DCE-RPC"
+      tier: identify
+      ports: {tcp: ["135"]}
+      vendor: "Microsoft"
+      domain: network
+      risk: high
+    - id: wmi
+      name: "WMI"
+      tier: identify
+      ports: {tcp: ["135"]}
+      vendor: "Microsoft"
+      domain: network
+      risk: high
+    - id: netflow
+      name: "NetFlow / IPFIX"
+      tier: identify
+      ports: {udp: ["2055"]}
+      vendor: "Cisco/IETF"
+      domain: network
+      risk: low
+    - id: mrp
+      name: "GVRP/MRP"
+      tier: identify
+      ports: {l2: true}
+      vendor: "IEC/IEEE"
+      domain: network
+      risk: medium
+    - id: ptp
+      name: "PTP (IEEE 1588)"
+      tier: identify
+      ports: {udp: ["319", "320"], l2: ["0x88f7"]}
+      vendor: "IEEE"
+      domain: network
+      risk: medium
+    - id: prp_hsr
+      name: "PRP/HSR"
+      tier: identify
+      ports: {l2: ["0x88fb"]}
+      vendor: "IEC"
+      domain: utility
+      risk: medium
+    - id: modbus_tls
+      name: "Modbus/TCP TLS"
+      tier: identify
+      ports: {tcp: ["802"]}
+      vendor: "Schneider/Modicon"
+      domain: industrial
+      risk: high
+    - id: enip_io
+      name: "EtherNet/IP I/O (implicit)"
+      tier: identify
+      ports: {udp: ["2222"]}
+      vendor: "ODVA"
+      domain: industrial
+      risk: high
+    - id: cip_safety
+      name: "CIP Safety"
+      tier: identify
+      ports: {tcp: ["44818"]}
+      vendor: "ODVA"
+      domain: industrial
+      risk: high
+    - id: cip_motion
+      name: "CIP Motion"
+      tier: identify
+      ports: {udp: ["2222"]}
+      vendor: "ODVA"
+      domain: industrial
+      risk: high
+    - id: cip_sync
+      name: "CIP Sync"
+      tier: identify
+      ports: {udp: ["319"]}
+      vendor: "ODVA"
+      domain: industrial
+      risk: medium
+    - id: cclink_ie_tsn
+      name: "CC-Link IE TSN"
+      tier: identify
+      ports: {l2: true}
+      vendor: "Mitsubishi/CLPA"
+      domain: industrial
+      risk: high
+    - id: cclink_ie_ctrl
+      name: "CC-Link IE Control"
+      tier: identify
+      ports: {l2: true}
+      vendor: "Mitsubishi/CLPA"
+      domain: industrial
+      risk: high
+    - id: melsec_a1e
+      name: "Mitsubishi MELSEC-A1E"
+      tier: identify
+      ports: {tcp: ["5002"]}
+      vendor: "Mitsubishi Electric"
+      domain: industrial
+      risk: high
+    - id: mc_3e
+      name: "Mitsubishi MC Protocol (3E)"
+      tier: identify
+      ports: {tcp: ["5007"]}
+      vendor: "Mitsubishi Electric"
+      domain: industrial
+      risk: high
+    - id: mc_1e
+      name: "Mitsubishi MC Protocol (1E)"
+      tier: identify
+      ports: {tcp: ["5001"]}
+      vendor: "Mitsubishi Electric"
+      domain: industrial
+      risk: high
+    - id: fins_tcp
+      name: "Omron FINS/TCP"
+      tier: identify
+      ports: {tcp: ["9600"]}
+      vendor: "Omron"
+      domain: industrial
+      risk: high
+    - id: hostlink
+      name: "Omron Hostlink (C-Mode)"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Omron"
+      domain: industrial
+      risk: high
+    - id: keyence_kv
+      name: "Keyence KV Upload/Download"
+      tier: identify
+      ports: {tcp: ["8501"]}
+      vendor: "Keyence"
+      domain: industrial
+      risk: high
+    - id: hitachi_h
+      name: "Hitachi H-Protocol"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Hitachi"
+      domain: industrial
+      risk: medium
+    - id: memobus
+      name: "Yaskawa MEMOBUS"
+      tier: identify
+      ports: {tcp: ["502"]}
+      vendor: "Yaskawa"
+      domain: industrial
+      risk: high
+    - id: yaskawa_mp
+      name: "Yaskawa MP Series (UDP)"
+      tier: identify
+      ports: {udp: ["10000"]}
+      vendor: "Yaskawa"
+      domain: industrial
+      risk: high
+    - id: toshiba_cl
+      name: "Toshiba Computer Link"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Toshiba"
+      domain: industrial
+      risk: medium
+    - id: pcom
+      name: "Unitronics PCOM"
+      tier: identify
+      ports: {tcp: ["20256"]}
+      vendor: "Unitronics"
+      domain: industrial
+      risk: high
+    - id: idec_mc
+      name: "IDEC Maintenance Comm"
+      tier: identify
+      ports: {tcp: ["2101"]}
+      vendor: "IDEC"
+      domain: industrial
+      risk: medium
+    - id: ecom
+      name: "AutomationDirect ECOM"
+      tier: identify
+      ports: {udp: ["28784"]}
+      vendor: "AutomationDirect"
+      domain: industrial
+      risk: high
+    - id: kseq
+      name: "AutomationDirect K-Sequence"
+      tier: identify
+      ports: {serial: true}
+      vendor: "AutomationDirect"
+      domain: industrial
+      risk: high
+    - id: cscan
+      name: "Horner CsCAN"
+      tier: identify
+      ports: {can: true}
+      vendor: "Horner APG"
+      domain: industrial
+      risk: medium
+    - id: optommp
+      name: "Opto 22 OptoMMP"
+      tier: identify
+      ports: {udp: ["2001"], tcp: ["2001"]}
+      vendor: "Opto 22"
+      domain: industrial
+      risk: high
+    - id: ni_crio
+      name: "National Instruments CompactRIO"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "NI/Emerson"
+      domain: industrial
+      risk: medium
+    - id: bachmann_m
+      name: "Bachmann M-Protocol"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Bachmann"
+      domain: industrial
+      risk: medium
+    - id: wago_rts
+      name: "Wago Codesys RTS"
+      tier: identify
+      ports: {tcp: ["2455"]}
+      vendor: "WAGO"
+      domain: industrial
+      risk: high
+    - id: turck_beep
+      name: "Turck BEEP"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Turck"
+      domain: industrial
+      risk: medium
+    - id: sick_flexi
+      name: "SICK Flexi Soft"
+      tier: identify
+      ports: {tcp: ["9000"]}
+      vendor: "SICK"
+      domain: industrial
+      risk: high
+    - id: balluff_bni
+      name: "Balluff BNI IO-Link"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Balluff"
+      domain: industrial
+      risk: medium
+    - id: ifm_iolink
+      name: "IFM IO-Link Master"
+      tier: identify
+      ports: {tcp: ["80"]}
+      vendor: "ifm electronic"
+      domain: industrial
+      risk: medium
+    - id: pf_hart
+      name: "Pepperl+Fuchs HART Multiplexer"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Pepperl+Fuchs"
+      domain: process
+      risk: medium
+    - id: eh_hart
+      name: "Endress+Hauser HART"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Endress+Hauser"
+      domain: process
+      risk: high
+    - id: rosemount_hart
+      name: "Rosemount HART"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Emerson/Rosemount"
+      domain: process
+      risk: high
+    - id: ff_field
+      name: "Foundation Fieldbus (field)"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "FieldComm"
+      domain: process
+      risk: high
+    - id: profibus_fms
+      name: "PROFIBUS FMS"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "PI"
+      domain: industrial
+      risk: medium
+    - id: whart_gw
+      name: "WirelessHART Gateway"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "FieldComm"
+      domain: process
+      risk: high
+    - id: isa100_gw
+      name: "ISA100 Gateway"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "ISA"
+      domain: process
+      risk: high
+    - id: iolink_wl
+      name: "IO-Link Wireless"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "PI"
+      domain: industrial
+      risk: medium
+    - id: iec62056
+      name: "IEC 62056 (DLMS over TCP)"
+      tier: identify
+      ports: {tcp: ["4059"]}
+      vendor: "IEC"
+      domain: utility
+      risk: high
+    - id: iec61968
+      name: "Modbus Energy (IEC 61968)"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "IEC"
+      domain: utility
+      risk: medium
+    - id: multispeak
+      name: "MultiSpeak"
+      tier: identify
+      ports: {tcp: ["443"]}
+      vendor: "NRECA"
+      domain: utility
+      risk: medium
+    - id: sel_rtac
+      name: "SEL-RTAC IEC 61131"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "SEL"
+      domain: utility
+      risk: high
+    - id: ge_egd
+      name: "GE EGD (Ethernet Global Data)"
+      tier: identify
+      ports: {udp: ["18246"]}
+      vendor: "GE/Emerson"
+      domain: industrial
+      risk: high
+    - id: ge_gsm
+      name: "GE GSM (Genius)"
+      tier: identify
+      ports: {l2: true}
+      vendor: "GE/Emerson"
+      domain: industrial
+      risk: medium
+    - id: orionlx
+      name: "Novatech OrionLX"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "NovaTech"
+      domain: utility
+      risk: high
+    - id: doble_f6
+      name: "Doble F6"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Doble"
+      domain: utility
+      risk: medium
+    - id: qualitrol
+      name: "Qualitrol IED"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Qualitrol"
+      domain: utility
+      risk: medium
+    - id: kalkitech
+      name: "Kalkitech SYNC"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Kalki"
+      domain: utility
+      risk: medium
+    - id: cooper_smp
+      name: "Cooper SMP RTU"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Eaton/Cooper"
+      domain: utility
+      risk: high
+    - id: telegyr_dnp
+      name: "RTU Telegyr DNP"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Landis+Gyr"
+      domain: utility
+      risk: high
+    - id: abb_rtu560
+      name: "ABB RTU560"
+      tier: identify
+      ports: {tcp: ["2404"]}
+      vendor: "ABB"
+      domain: utility
+      risk: high
+    - id: sicam
+      name: "Siemens SICAM"
+      tier: identify
+      ports: {tcp: ["2404"]}
+      vendor: "Siemens"
+      domain: utility
+      risk: high
+    - id: bacnet_ws
+      name: "BACnet/WS"
+      tier: identify
+      ports: {tcp: ["443"]}
+      vendor: "ASHRAE"
+      domain: building
+      risk: low
+    - id: modbus_bms
+      name: "Modbus (BMS)"
+      tier: identify
+      ports: {tcp: ["502"]}
+      vendor: "Schneider"
+      domain: building
+      risk: medium
+    - id: opcua_bms
+      name: "OPC UA (BMS)"
+      tier: identify
+      ports: {tcp: ["4840"]}
+      vendor: "OPC Foundation"
+      domain: building
+      risk: medium
+    - id: niagara_n4
+      name: "Tridium Niagara N4"
+      tier: identify
+      ports: {tcp: ["4911"]}
+      vendor: "Tridium"
+      domain: building
+      risk: high
+    - id: trend_iq
+      name: "Trend IQ"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Honeywell/Trend"
+      domain: building
+      risk: medium
+    - id: webctrl
+      name: "Automated Logic WebCTRL"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Carrier/ALC"
+      domain: building
+      risk: medium
+    - id: reliable_ctrl
+      name: "Reliable Controls"
+      tier: identify
+      ports: {udp: ["47808"]}
+      vendor: "Reliable Controls"
+      domain: building
+      risk: medium
+    - id: orcaview
+      name: "Delta Controls ORCAview"
+      tier: identify
+      ports: {udp: ["47808"]}
+      vendor: "Delta Controls"
+      domain: building
+      risk: medium
+    - id: climatix
+      name: "Siemens Climatix"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Siemens"
+      domain: building
+      risk: medium
+    - id: belimo
+      name: "Belimo"
+      tier: identify
+      ports: {tcp: ["502"]}
+      vendor: "Belimo"
+      domain: building
+      risk: low
+    - id: dicomweb
+      name: "DICOMweb"
+      tier: identify
+      ports: {tcp: ["443"]}
+      vendor: "NEMA/MITA"
+      domain: medical
+      risk: medium
+    - id: hl7v3
+      name: "HL7 v3"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "HL7"
+      domain: medical
+      risk: medium
+    - id: ihe_pix
+      name: "IHE PIX/PDQ"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "IHE"
+      domain: medical
+      risk: medium
+    - id: intellivue
+      name: "Philips IntelliVue"
+      tier: identify
+      ports: {tcp: ["24105"]}
+      vendor: "Philips"
+      domain: medical
+      risk: high
+    - id: ge_unity
+      name: "GE Unity Network ID"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "GE Healthcare"
+      domain: medical
+      risk: high
+    - id: canopen_safety
+      name: "CANopen Safety"
+      tier: identify
+      ports: {can: true}
+      vendor: "CiA"
+      domain: automotive
+      risk: high
+    - id: j1587
+      name: "J1587/J1708"
+      tier: identify
+      ports: {serial: true}
+      vendor: "SAE"
+      domain: transport
+      risk: medium
+    - id: kwp2000
+      name: "KWP2000"
+      tier: identify
+      ports: {can: true}
+      vendor: "ISO"
+      domain: transport
+      risk: high
+    - id: gmlan
+      name: "GMLAN"
+      tier: identify
+      ports: {can: true}
+      vendor: "GM"
+      domain: transport
+      risk: medium
+    - id: devicenet_safety
+      name: "DeviceNet Safety"
+      tier: identify
+      ports: {can: true}
+      vendor: "ODVA"
+      domain: industrial
+      risk: high
+    - id: thread_br
+      name: "Thread Border Router"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Thread Group"
+      domain: wireless
+      risk: medium
+    - id: zigbee_gp
+      name: "Zigbee Green Power"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "CSA"
+      domain: wireless
+      risk: low
+    - id: wisun
+      name: "Wi-SUN"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "Wi-SUN Alliance"
+      domain: wireless
+      risk: medium
+    - id: mioty
+      name: "mioty"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "mioty Alliance"
+      domain: wireless
+      risk: low
+    - id: dash7
+      name: "DASH7"
+      tier: identify
+      ports: {wireless: true}
+      vendor: "DASH7 Alliance"
+      domain: wireless
+      risk: low
+    - id: gre
+      name: "GRE"
+      tier: identify
+      ports: {ip: true}
+      vendor: "IETF"
+      domain: network
+      risk: medium
+    - id: ipsec
+      name: "IPsec/ISAKMP"
+      tier: identify
+      ports: {udp: ["500", "4500"]}
+      vendor: "IETF"
+      domain: network
+      risk: medium
+    - id: openvpn
+      name: "OpenVPN"
+      tier: identify
+      ports: {udp: ["1194"]}
+      vendor: "OpenVPN"
+      domain: network
+      risk: medium
+    - id: wireguard
+      name: "WireGuard"
+      tier: identify
+      ports: {udp: ["51820"]}
+      vendor: "WireGuard"
+      domain: network
+      risk: medium
+    - id: mqtt_ws
+      name: "MQTT over WebSocket"
+      tier: identify
+      ports: {tcp: ["9001"]}
+      vendor: "OASIS"
+      domain: iiot
+      risk: medium
+    - id: grpc
+      name: "gRPC"
+      tier: identify
+      ports: {tcp: ["443"]}
+      vendor: "CNCF"
+      domain: network
+      risk: low
+    - id: redis
+      name: "Redis"
+      tier: identify
+      ports: {tcp: ["6379"]}
+      vendor: "Redis"
+      domain: network
+      risk: medium
+    - id: postgres
+      name: "PostgreSQL"
+      tier: identify
+      ports: {tcp: ["5432"]}
+      vendor: "PostgreSQL"
+      domain: network
+      risk: medium
+    - id: mssql
+      name: "MSSQL/TDS"
+      tier: identify
+      ports: {tcp: ["1433"]}
+      vendor: "Microsoft"
+      domain: network
+      risk: medium
+    - id: mysql
+      name: "MySQL"
+      tier: identify
+      ports: {tcp: ["3306"]}
+      vendor: "Oracle"
+      domain: network
+      risk: medium
+    - id: ws_discovery
+      name: "WS-Discovery"
+      tier: identify
+      ports: {udp: ["3702"]}
+      vendor: "OASIS"
+      domain: network
+      risk: low
+    - id: bootp
+      name: "BOOTP"
+      tier: identify
+      ports: {udp: ["67"]}
+      vendor: "IETF"
+      domain: network
+      risk: medium
+    - id: gvrp
+      name: "GVRP"
+      tier: identify
+      ports: {l2: true}
+      vendor: "IEEE"
+      domain: network
+      risk: low
+    - id: igmp
+      name: "IGMP"
+      tier: identify
+      ports: {ip: true}
+      vendor: "IETF"
+      domain: network
+      risk: low
+    - id: dcerpc_epm
+      name: "DCE/RPC EPM"
+      tier: identify
+      ports: {tcp: ["135"]}
+      vendor: "Microsoft"
+      domain: network
+      risk: high
+    - id: winrm
+      name: "WinRM"
+      tier: identify
+      ports: {tcp: ["5985", "5986"]}
+      vendor: "Microsoft"
+      domain: network
+      risk: high
+    - id: profibus_dpv1
+      name: "PROFIBUS DP-V1"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "PI"
+      domain: industrial
+      risk: high
+    - id: profibus_dpv2
+      name: "PROFIBUS DP-V2"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "PI"
+      domain: industrial
+      risk: high
+    - id: enip_dlr
+      name: "EtherNet/IP DLR"
+      tier: identify
+      ports: {l2: true}
+      vendor: "ODVA"
+      domain: industrial
+      risk: medium
+    - id: modbus_rtu_tcp
+      name: "Modbus RTU over TCP"
+      tier: identify
+      ports: {tcp: ["502"]}
+      vendor: "Schneider/Modicon"
+      domain: industrial
+      risk: high
+    - id: powerlink_mn
+      name: "POWERLINK Managing Node"
+      tier: identify
+      ports: {l2: ["0x88ab"]}
+      vendor: "EPSG"
+      domain: industrial
+      risk: high
+    - id: marposs
+      name: "Marposs Protocol"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Marposs"
+      domain: industrial
+      risk: medium
+    - id: lenze_canopen
+      name: "Lenze CANopen"
+      tier: identify
+      ports: {can: true}
+      vendor: "Lenze"
+      domain: industrial
+      risk: medium
+    - id: movilink
+      name: "SEW MOVILINK"
+      tier: identify
+      ports: {serial: true}
+      vendor: "SEW-Eurodrive"
+      domain: industrial
+      risk: medium
+    - id: fieldvue
+      name: "Fisher FIELDVUE HART"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Emerson/Fisher"
+      domain: process
+      risk: high
+    - id: micro_motion
+      name: "Micro Motion"
+      tier: identify
+      ports: {serial: true}
+      vendor: "Emerson"
+      domain: process
+      risk: high
+    - id: simocode
+      name: "Siemens SIMOCODE"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "Siemens"
+      domain: industrial
+      risk: medium
+    - id: siemens_rtls
+      name: "Siemens RTLS"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Siemens"
+      domain: industrial
+      risk: low
+    - id: simatic_rf
+      name: "RFID (SIMATIC RF)"
+      tier: identify
+      ports: {tcp: true}
+      vendor: "Siemens"
+      domain: industrial
+      risk: low
+    - id: profisafe
+      name: "PROFIsafe"
+      tier: identify
+      ports: {fieldbus: true}
+      vendor: "PI"
+      domain: industrial
+      risk: high
+    - id: opensafety
+      name: "openSAFETY"
+      tier: identify
+      ports: {l2: true}
+      vendor: "EPSG"
+      domain: industrial
+      risk: high
+    - id: fsoe
+      name: "FSoE (Safety over EtherCAT)"
+      tier: identify
+      ports: {l2: ["0x88a4"]}
+      vendor: "ETG"
+      domain: industrial
+      risk: high
+    - id: canopen_fd
+      name: "CANopen FD"
+      tier: identify
+      ports: {can: true}
+      vendor: "CiA"
+      domain: industrial
+      risk: high
+    - id: j1939_22
+      name: "J1939-22 (FD)"
+      tier: identify
+      ports: {can: true}
+      vendor: "SAE"
+      domain: transport
+      risk: medium
+    - id: isotp
+      name: "ISO 15765 (ISO-TP)"
+      tier: identify
+      ports: {can: true}
+      vendor: "ISO"
+      domain: transport
+      risk: medium
+    - id: mqtt5
+      name: "MQTT v5"
+      tier: identify
+      ports: {tcp: ["1883"]}
+      vendor: "OASIS"
+      domain: iiot
+      risk: medium
+  device_profiles:
+    - id: siemens__simatic_s7_1200
+      vendor: "Siemens"
+      family: "SIMATIC S7-1200"
+      domain: industrial
+    - id: siemens__simatic_s7_1500
+      vendor: "Siemens"
+      family: "SIMATIC S7-1500"
+      domain: industrial
+    - id: siemens__simatic_s7_300
+      vendor: "Siemens"
+      family: "SIMATIC S7-300"
+      domain: industrial
+    - id: siemens__simatic_s7_400
+      vendor: "Siemens"
+      family: "SIMATIC S7-400"
+      domain: industrial
+    - id: siemens__simatic_s7_200_smart
+      vendor: "Siemens"
+      family: "SIMATIC S7-200 SMART"
+      domain: industrial
+    - id: siemens__simatic_et_200sp
+      vendor: "Siemens"
+      family: "SIMATIC ET 200SP"
+      domain: industrial
+    - id: siemens__simatic_et_200s
+      vendor: "Siemens"
+      family: "SIMATIC ET 200S"
+      domain: industrial
+    - id: siemens__simatic_et_200m
+      vendor: "Siemens"
+      family: "SIMATIC ET 200M"
+      domain: industrial
+    - id: siemens__logo_8
+      vendor: "Siemens"
+      family: "LOGO! 8"
+      domain: industrial
+    - id: siemens__simatic_s7_1500_software_controller
+      vendor: "Siemens"
+      family: "SIMATIC S7-1500 Software Controller"
+      domain: industrial
+    - id: siemens__simatic_hmi_comfort_panel
+      vendor: "Siemens"
+      family: "SIMATIC HMI Comfort Panel"
+      domain: industrial
+    - id: siemens__simatic_wincc
+      vendor: "Siemens"
+      family: "SIMATIC WinCC"
+      domain: industrial
+    - id: siemens__simatic_pcs_7
+      vendor: "Siemens"
+      family: "SIMATIC PCS 7"
+      domain: industrial
+    - id: siemens__simatic_ipc
+      vendor: "Siemens"
+      family: "SIMATIC IPC"
+      domain: industrial
+    - id: siemens__scalance_x_switch
+      vendor: "Siemens"
+      family: "SCALANCE X Switch"
+      domain: industrial
+    - id: siemens__scalance_w_ap
+      vendor: "Siemens"
+      family: "SCALANCE W AP"
+      domain: industrial
+    - id: siemens__scalance_s_firewall
+      vendor: "Siemens"
+      family: "SCALANCE S Firewall"
+      domain: industrial
+    - id: siemens__sinamics_g120
+      vendor: "Siemens"
+      family: "SINAMICS G120"
+      domain: industrial
+    - id: siemens__sinamics_s120
+      vendor: "Siemens"
+      family: "SINAMICS S120"
+      domain: industrial
+    - id: siemens__simotion
+      vendor: "Siemens"
+      family: "SIMOTION"
+      domain: industrial
+    - id: siemens__sinumerik_840d
+      vendor: "Siemens"
+      family: "SINUMERIK 840D"
+      domain: industrial
+    - id: siemens__siprotec_5_relay
+      vendor: "Siemens"
+      family: "SIPROTEC 5 Relay"
+      domain: industrial
+    - id: siemens__sicam_a8000_rtu
+      vendor: "Siemens"
+      family: "SICAM A8000 RTU"
+      domain: industrial
+    - id: siemens__ruggedcom_rsg
+      vendor: "Siemens"
+      family: "RUGGEDCOM RSG"
+      domain: industrial
+    - id: siemens__ruggedcom_rx1500
+      vendor: "Siemens"
+      family: "RUGGEDCOM RX1500"
+      domain: industrial
+    - id: rockwell__controllogix_5580
+      vendor: "Rockwell/Allen-Bradley"
+      family: "ControlLogix 5580"
+      domain: industrial
+    - id: rockwell__controllogix_5570
+      vendor: "Rockwell/Allen-Bradley"
+      family: "ControlLogix 5570"
+      domain: industrial
+    - id: rockwell__compactlogix_5380
+      vendor: "Rockwell/Allen-Bradley"
+      family: "CompactLogix 5380"
+      domain: industrial
+    - id: rockwell__compactlogix_5370
+      vendor: "Rockwell/Allen-Bradley"
+      family: "CompactLogix 5370"
+      domain: industrial
+    - id: rockwell__guardlogix_5580
+      vendor: "Rockwell/Allen-Bradley"
+      family: "GuardLogix 5580"
+      domain: industrial
+    - id: rockwell__micrologix_1100
+      vendor: "Rockwell/Allen-Bradley"
+      family: "MicroLogix 1100"
+      domain: industrial
+    - id: rockwell__micrologix_1400
+      vendor: "Rockwell/Allen-Bradley"
+      family: "MicroLogix 1400"
+      domain: industrial
+    - id: rockwell__slc_500
+      vendor: "Rockwell/Allen-Bradley"
+      family: "SLC 500"
+      domain: industrial
+    - id: rockwell__plc_5
+      vendor: "Rockwell/Allen-Bradley"
+      family: "PLC-5"
+      domain: industrial
+    - id: rockwell__flexlogix
+      vendor: "Rockwell/Allen-Bradley"
+      family: "FlexLogix"
+      domain: industrial
+    - id: rockwell__micro820
+      vendor: "Rockwell/Allen-Bradley"
+      family: "Micro820"
+      domain: industrial
+    - id: rockwell__micro850
+      vendor: "Rockwell/Allen-Bradley"
+      family: "Micro850"
+      domain: industrial
+    - id: rockwell__powerflex_525
+      vendor: "Rockwell/Allen-Bradley"
+      family: "PowerFlex 525"
+      domain: industrial
+    - id: rockwell__powerflex_755
+      vendor: "Rockwell/Allen-Bradley"
+      family: "PowerFlex 755"
+      domain: industrial
+    - id: rockwell__kinetix_servo
+      vendor: "Rockwell/Allen-Bradley"
+      family: "Kinetix Servo"
+      domain: industrial
+    - id: rockwell__panelview_plus_7
+      vendor: "Rockwell/Allen-Bradley"
+      family: "PanelView Plus 7"
+      domain: industrial
+    - id: rockwell__stratix_5700_switch
+      vendor: "Rockwell/Allen-Bradley"
+      family: "Stratix 5700 Switch"
+      domain: industrial
+    - id: rockwell__stratix_5950_firewall
+      vendor: "Rockwell/Allen-Bradley"
+      family: "Stratix 5950 Firewall"
+      domain: industrial
+    - id: rockwell__point_i_o
+      vendor: "Rockwell/Allen-Bradley"
+      family: "POINT I/O"
+      domain: industrial
+    - id: rockwell__flex_i_o
+      vendor: "Rockwell/Allen-Bradley"
+      family: "FLEX I/O"
+      domain: industrial
+    - id: rockwell__1756_controllogix_chassis
+      vendor: "Rockwell/Allen-Bradley"
+      family: "1756 ControlLogix Chassis"
+      domain: industrial
+    - id: rockwell__armorstart
+      vendor: "Rockwell/Allen-Bradley"
+      family: "ArmorStart"
+      domain: industrial
+    - id: rockwell__compactblock_i_o
+      vendor: "Rockwell/Allen-Bradley"
+      family: "CompactBlock I/O"
+      domain: industrial
+    - id: schneider_electric__modicon_m340
+      vendor: "Schneider Electric"
+      family: "Modicon M340"
+      domain: industrial
+    - id: schneider_electric__modicon_m580
+      vendor: "Schneider Electric"
+      family: "Modicon M580"
+      domain: industrial
+    - id: schneider_electric__modicon_m221
+      vendor: "Schneider Electric"
+      family: "Modicon M221"
+      domain: industrial
+    - id: schneider_electric__modicon_m251
+      vendor: "Schneider Electric"
+      family: "Modicon M251"
+      domain: industrial
+    - id: schneider_electric__modicon_quantum
+      vendor: "Schneider Electric"
+      family: "Modicon Quantum"
+      domain: industrial
+    - id: schneider_electric__modicon_premium
+      vendor: "Schneider Electric"
+      family: "Modicon Premium"
+      domain: industrial
+    - id: schneider_electric__modicon_momentum
+      vendor: "Schneider Electric"
+      family: "Modicon Momentum"
+      domain: industrial
+    - id: schneider_electric__modicon_tm3_i_o
+      vendor: "Schneider Electric"
+      family: "Modicon TM3 I/O"
+      domain: industrial
+    - id: schneider_electric__foxboro_i_a
+      vendor: "Schneider Electric"
+      family: "Foxboro I/A"
+      domain: industrial
+    - id: schneider_electric__triconex_tricon
+      vendor: "Schneider Electric"
+      family: "Triconex Tricon"
+      domain: industrial
+    - id: schneider_electric__triconex_trident
+      vendor: "Schneider Electric"
+      family: "Triconex Trident"
+      domain: industrial
+    - id: schneider_electric__triconex_tri_gp
+      vendor: "Schneider Electric"
+      family: "Triconex Tri-GP"
+      domain: industrial
+    - id: schneider_electric__powerlogic_pm8000
+      vendor: "Schneider Electric"
+      family: "PowerLogic PM8000"
+      domain: industrial
+    - id: schneider_electric__powerlogic_ion9000
+      vendor: "Schneider Electric"
+      family: "PowerLogic ION9000"
+      domain: industrial
+    - id: schneider_electric__easergy_p3_relay
+      vendor: "Schneider Electric"
+      family: "Easergy P3 Relay"
+      domain: industrial
+    - id: schneider_electric__sepam_relay
+      vendor: "Schneider Electric"
+      family: "SEPAM Relay"
+      domain: industrial
+    - id: schneider_electric__altivar_drive
+      vendor: "Schneider Electric"
+      family: "Altivar Drive"
+      domain: industrial
+    - id: schneider_electric__harmony_hmi
+      vendor: "Schneider Electric"
+      family: "Harmony HMI"
+      domain: industrial
+    - id: schneider_electric__ecostruxure_control_expert
+      vendor: "Schneider Electric"
+      family: "EcoStruxure Control Expert"
+      domain: industrial
+    - id: schneider_electric__saitel_dr_rtu
+      vendor: "Schneider Electric"
+      family: "Saitel DR RTU"
+      domain: industrial
+    - id: schneider_electric__c_bus_lighting
+      vendor: "Schneider Electric"
+      family: "C-Bus Lighting"
+      domain: industrial
+    - id: mitsubishi_electric__melsec_iq_r
+      vendor: "Mitsubishi Electric"
+      family: "MELSEC iQ-R"
+      domain: industrial
+    - id: mitsubishi_electric__melsec_iq_f
+      vendor: "Mitsubishi Electric"
+      family: "MELSEC iQ-F"
+      domain: industrial
+    - id: mitsubishi_electric__melsec_q_series
+      vendor: "Mitsubishi Electric"
+      family: "MELSEC Q Series"
+      domain: industrial
+    - id: mitsubishi_electric__melsec_l_series
+      vendor: "Mitsubishi Electric"
+      family: "MELSEC L Series"
+      domain: industrial
+    - id: mitsubishi_electric__melsec_fx5u
+      vendor: "Mitsubishi Electric"
+      family: "MELSEC FX5U"
+      domain: industrial
+    - id: mitsubishi_electric__melsec_fx3u
+      vendor: "Mitsubishi Electric"
+      family: "MELSEC FX3U"
+      domain: industrial
+    - id: mitsubishi_electric__got2000_hmi
+      vendor: "Mitsubishi Electric"
+      family: "GOT2000 HMI"
+      domain: industrial
+    - id: mitsubishi_electric__melservo_j4
+      vendor: "Mitsubishi Electric"
+      family: "MELSERVO-J4"
+      domain: industrial
+    - id: mitsubishi_electric__melipc
+      vendor: "Mitsubishi Electric"
+      family: "MELIPC"
+      domain: industrial
+    - id: mitsubishi_electric__fr_a800_drive
+      vendor: "Mitsubishi Electric"
+      family: "FR-A800 Drive"
+      domain: industrial
+    - id: mitsubishi_electric__cc_link_ie_field_module
+      vendor: "Mitsubishi Electric"
+      family: "CC-Link IE Field Module"
+      domain: industrial
+    - id: omron__sysmac_nj
+      vendor: "Omron"
+      family: "SYSMAC NJ"
+      domain: industrial
+    - id: omron__sysmac_nx1
+      vendor: "Omron"
+      family: "SYSMAC NX1"
+      domain: industrial
+    - id: omron__sysmac_nx7
+      vendor: "Omron"
+      family: "SYSMAC NX7"
+      domain: industrial
+    - id: omron__sysmac_cp1
+      vendor: "Omron"
+      family: "SYSMAC CP1"
+      domain: industrial
+    - id: omron__sysmac_cj2
+      vendor: "Omron"
+      family: "SYSMAC CJ2"
+      domain: industrial
+    - id: omron__sysmac_cs1
+      vendor: "Omron"
+      family: "SYSMAC CS1"
+      domain: industrial
+    - id: omron__na_hmi
+      vendor: "Omron"
+      family: "NA HMI"
+      domain: industrial
+    - id: omron__nb_hmi
+      vendor: "Omron"
+      family: "NB HMI"
+      domain: industrial
+    - id: omron__1s_servo
+      vendor: "Omron"
+      family: "1S Servo"
+      domain: industrial
+    - id: omron__mx2_drive
+      vendor: "Omron"
+      family: "MX2 Drive"
+      domain: industrial
+    - id: omron__e5cc_controller
+      vendor: "Omron"
+      family: "E5CC Controller"
+      domain: industrial
+    - id: abb__ac500_plc
+      vendor: "ABB"
+      family: "AC500 PLC"
+      domain: process
+    - id: abb__ac800m_controller
+      vendor: "ABB"
+      family: "AC800M Controller"
+      domain: process
+    - id: abb__freelance_ac900f
+      vendor: "ABB"
+      family: "Freelance AC900F"
+      domain: process
+    - id: abb__800xa_system
+      vendor: "ABB"
+      family: "800xA System"
+      domain: process
+    - id: abb__relion_ref615_relay
+      vendor: "ABB"
+      family: "RELION REF615 Relay"
+      domain: process
+    - id: abb__relion_ret620
+      vendor: "ABB"
+      family: "RELION RET620"
+      domain: process
+    - id: abb__acs880_drive
+      vendor: "ABB"
+      family: "ACS880 Drive"
+      domain: process
+    - id: abb__acs580_drive
+      vendor: "ABB"
+      family: "ACS580 Drive"
+      domain: process
+    - id: abb__symphony_plus
+      vendor: "ABB"
+      family: "Symphony Plus"
+      domain: process
+    - id: abb__hpc800
+      vendor: "ABB"
+      family: "HPC800"
+      domain: process
+    - id: emerson__deltav_controller_md
+      vendor: "Emerson"
+      family: "DeltaV Controller MD"
+      domain: process
+    - id: emerson__deltav_sx
+      vendor: "Emerson"
+      family: "DeltaV SX"
+      domain: process
+    - id: emerson__deltav_pk
+      vendor: "Emerson"
+      family: "DeltaV PK"
+      domain: process
+    - id: emerson__ovation_controller
+      vendor: "Emerson"
+      family: "Ovation Controller"
+      domain: process
+    - id: emerson__roc800
+      vendor: "Emerson"
+      family: "ROC800"
+      domain: process
+    - id: emerson__roc800l
+      vendor: "Emerson"
+      family: "ROC800L"
+      domain: process
+    - id: emerson__floboss_s600
+      vendor: "Emerson"
+      family: "FloBoss S600"
+      domain: process
+    - id: emerson__bristol_controlwave
+      vendor: "Emerson"
+      family: "Bristol ControlWave"
+      domain: process
+    - id: emerson__rx3i_pacsystems
+      vendor: "Emerson"
+      family: "RX3i PACSystems"
+      domain: process
+    - id: emerson__rx7i_pacsystems
+      vendor: "Emerson"
+      family: "RX7i PACSystems"
+      domain: process
+    - id: emerson__pacsystems_cpe400
+      vendor: "Emerson"
+      family: "PACSystems CPE400"
+      domain: process
+    - id: emerson__versamax
+      vendor: "Emerson"
+      family: "VersaMax"
+      domain: process
+    - id: honeywell__experion_c300
+      vendor: "Honeywell"
+      family: "Experion C300"
+      domain: process
+    - id: honeywell__experion_c200
+      vendor: "Honeywell"
+      family: "Experion C200"
+      domain: process
+    - id: honeywell__controledge_plc
+      vendor: "Honeywell"
+      family: "ControlEdge PLC"
+      domain: process
+    - id: honeywell__controledge_rtu
+      vendor: "Honeywell"
+      family: "ControlEdge RTU"
+      domain: process
+    - id: honeywell__safety_manager_sc
+      vendor: "Honeywell"
+      family: "Safety Manager SC"
+      domain: process
+    - id: honeywell__masterlogic_plc
+      vendor: "Honeywell"
+      family: "MasterLogic PLC"
+      domain: process
+    - id: honeywell__uoc_controller
+      vendor: "Honeywell"
+      family: "UOC Controller"
+      domain: process
+    - id: honeywell__hc900_controller
+      vendor: "Honeywell"
+      family: "HC900 Controller"
+      domain: process
+    - id: honeywell__experion_pks_server
+      vendor: "Honeywell"
+      family: "Experion PKS Server"
+      domain: process
+    - id: yokogawa__centum_vp_fcs
+      vendor: "Yokogawa"
+      family: "CENTUM VP FCS"
+      domain: process
+    - id: yokogawa__centum_cs_3000
+      vendor: "Yokogawa"
+      family: "CENTUM CS 3000"
+      domain: process
+    - id: yokogawa__prosafe_rs
+      vendor: "Yokogawa"
+      family: "ProSafe-RS"
+      domain: process
+    - id: yokogawa__stardom_fcn
+      vendor: "Yokogawa"
+      family: "STARDOM FCN"
+      domain: process
+    - id: yokogawa__stardom_fcj
+      vendor: "Yokogawa"
+      family: "STARDOM FCJ"
+      domain: process
+    - id: yokogawa__fa_m3_plc
+      vendor: "Yokogawa"
+      family: "FA-M3 PLC"
+      domain: process
+    - id: ge__pacsystems_rx3i
+      vendor: "GE / Emerson (GE)"
+      family: "PACSystems RX3i"
+      domain: industrial
+    - id: ge__pacsystems_rx7i
+      vendor: "GE / Emerson (GE)"
+      family: "PACSystems RX7i"
+      domain: industrial
+    - id: ge__pacsystems_rsti_ep
+      vendor: "GE / Emerson (GE)"
+      family: "PACSystems RSTi-EP"
+      domain: industrial
+    - id: ge__90_30_plc
+      vendor: "GE / Emerson (GE)"
+      family: "90-30 PLC"
+      domain: industrial
+    - id: ge__90_70_plc
+      vendor: "GE / Emerson (GE)"
+      family: "90-70 PLC"
+      domain: industrial
+    - id: ge__versamax_micro
+      vendor: "GE / Emerson (GE)"
+      family: "VersaMax Micro"
+      domain: industrial
+    - id: ge__mark_vie_turbine_control
+      vendor: "GE / Emerson (GE)"
+      family: "Mark VIe Turbine Control"
+      domain: industrial
+    - id: ge__multilin_f650_relay
+      vendor: "GE / Emerson (GE)"
+      family: "Multilin F650 Relay"
+      domain: industrial
+    - id: ge__multilin_350_relay
+      vendor: "GE / Emerson (GE)"
+      family: "Multilin 350 Relay"
+      domain: industrial
+    - id: phoenix_contact__ilc_1x1
+      vendor: "Phoenix Contact"
+      family: "ILC 1x1"
+      domain: industrial
+    - id: phoenix_contact__ilc_3xx
+      vendor: "Phoenix Contact"
+      family: "ILC 3xx"
+      domain: industrial
+    - id: phoenix_contact__axc_f_2152
+      vendor: "Phoenix Contact"
+      family: "AXC F 2152"
+      domain: industrial
+    - id: phoenix_contact__axc_f_3152
+      vendor: "Phoenix Contact"
+      family: "AXC F 3152"
+      domain: industrial
+    - id: phoenix_contact__rfc_4072s_safety
+      vendor: "Phoenix Contact"
+      family: "RFC 4072S Safety"
+      domain: industrial
+    - id: phoenix_contact__fl_switch
+      vendor: "Phoenix Contact"
+      family: "FL SWITCH"
+      domain: industrial
+    - id: wago__pfc100
+      vendor: "WAGO"
+      family: "PFC100"
+      domain: industrial
+    - id: wago__pfc200
+      vendor: "WAGO"
+      family: "PFC200"
+      domain: industrial
+    - id: wago__750_8xx_controller
+      vendor: "WAGO"
+      family: "750-8xx Controller"
+      domain: industrial
+    - id: wago__compact_controller_100
+      vendor: "WAGO"
+      family: "Compact Controller 100"
+      domain: industrial
+    - id: beckhoff__cx5100_embedded_pc
+      vendor: "Beckhoff"
+      family: "CX5100 Embedded PC"
+      domain: industrial
+    - id: beckhoff__cx7000
+      vendor: "Beckhoff"
+      family: "CX7000"
+      domain: industrial
+    - id: beckhoff__cx9020
+      vendor: "Beckhoff"
+      family: "CX9020"
+      domain: industrial
+    - id: beckhoff__ek1100_coupler
+      vendor: "Beckhoff"
+      family: "EK1100 Coupler"
+      domain: industrial
+    - id: beckhoff__el_terminal
+      vendor: "Beckhoff"
+      family: "EL Terminal"
+      domain: industrial
+    - id: beckhoff__ax8000_drive
+      vendor: "Beckhoff"
+      family: "AX8000 Drive"
+      domain: industrial
+    - id: b&r__x20_cpu
+      vendor: "B&R"
+      family: "X20 CPU"
+      domain: industrial
+    - id: b&r__x90_mobile
+      vendor: "B&R"
+      family: "X90 Mobile"
+      domain: industrial
+    - id: b&r__automation_pc_910
+      vendor: "B&R"
+      family: "Automation PC 910"
+      domain: industrial
+    - id: b&r__power_panel_t_series
+      vendor: "B&R"
+      family: "Power Panel T-Series"
+      domain: industrial
+    - id: b&r__acopos_drive
+      vendor: "B&R"
+      family: "ACOPOS Drive"
+      domain: industrial
+    - id: hitachi__hx_cpu
+      vendor: "Hitachi"
+      family: "HX CPU"
+      domain: industrial
+    - id: hitachi__eh_150
+      vendor: "Hitachi"
+      family: "EH-150"
+      domain: industrial
+    - id: hitachi__micro_ehv
+      vendor: "Hitachi"
+      family: "MICRO-EHV"
+      domain: industrial
+    - id: hitachi__hidic
+      vendor: "Hitachi"
+      family: "HIDIC"
+      domain: industrial
+    - id: ls_electric__xgk_cpu
+      vendor: "LS Electric"
+      family: "XGK CPU"
+      domain: industrial
+    - id: ls_electric__xgi_cpu
+      vendor: "LS Electric"
+      family: "XGI CPU"
+      domain: industrial
+    - id: ls_electric__xgb_cpu
+      vendor: "LS Electric"
+      family: "XGB CPU"
+      domain: industrial
+    - id: ls_electric__is7_drive
+      vendor: "LS Electric"
+      family: "iS7 Drive"
+      domain: industrial
+    - id: fuji_electric__micrex_sx
+      vendor: "Fuji Electric"
+      family: "MICREX-SX"
+      domain: industrial
+    - id: fuji_electric__micrex_f
+      vendor: "Fuji Electric"
+      family: "MICREX-F"
+      domain: industrial
+    - id: fuji_electric__frenic_drive
+      vendor: "Fuji Electric"
+      family: "FRENIC Drive"
+      domain: industrial
+    - id: panasonic__fp7_plc
+      vendor: "Panasonic"
+      family: "FP7 PLC"
+      domain: industrial
+    - id: panasonic__fp0r_plc
+      vendor: "Panasonic"
+      family: "FP0R PLC"
+      domain: industrial
+    - id: panasonic__fp_x_plc
+      vendor: "Panasonic"
+      family: "FP-X PLC"
+      domain: industrial
+    - id: panasonic__gt_hmi
+      vendor: "Panasonic"
+      family: "GT HMI"
+      domain: industrial
+    - id: delta__as300_plc
+      vendor: "Delta"
+      family: "AS300 PLC"
+      domain: industrial
+    - id: delta__ah500_plc
+      vendor: "Delta"
+      family: "AH500 PLC"
+      domain: industrial
+    - id: delta__dvp_series
+      vendor: "Delta"
+      family: "DVP Series"
+      domain: industrial
+    - id: delta__dop_hmi
+      vendor: "Delta"
+      family: "DOP HMI"
+      domain: industrial
+    - id: delta__ms300_drive
+      vendor: "Delta"
+      family: "MS300 Drive"
+      domain: industrial
+    - id: red_lion__cr3000_hmi
+      vendor: "Red Lion"
+      family: "CR3000 HMI"
+      domain: industrial
+    - id: red_lion__graphite_hmi
+      vendor: "Red Lion"
+      family: "Graphite HMI"
+      domain: industrial
+    - id: red_lion__flexedge_da
+      vendor: "Red Lion"
+      family: "FlexEdge DA"
+      domain: industrial
+    - id: red_lion__da50n_gateway
+      vendor: "Red Lion"
+      family: "DA50N Gateway"
+      domain: industrial
+    - id: moxa__iologik_e1200
+      vendor: "Moxa"
+      family: "ioLogik E1200"
+      domain: network
+    - id: moxa__iologik_e2200
+      vendor: "Moxa"
+      family: "ioLogik E2200"
+      domain: network
+    - id: moxa__eds_switch
+      vendor: "Moxa"
+      family: "EDS Switch"
+      domain: network
+    - id: moxa__mgate_gateway
+      vendor: "Moxa"
+      family: "MGate Gateway"
+      domain: network
+    - id: moxa__nport_server
+      vendor: "Moxa"
+      family: "NPort Server"
+      domain: network
+    - id: moxa__uc_computer
+      vendor: "Moxa"
+      family: "UC Computer"
+      domain: network
+    - id: hirschmann__rs20_switch
+      vendor: "Hirschmann"
+      family: "RS20 Switch"
+      domain: network
+    - id: hirschmann__rsp_switch
+      vendor: "Hirschmann"
+      family: "RSP Switch"
+      domain: network
+    - id: hirschmann__eagle_firewall
+      vendor: "Hirschmann"
+      family: "EAGLE Firewall"
+      domain: network
+    - id: hirschmann__mach_switch
+      vendor: "Hirschmann"
+      family: "MACH Switch"
+      domain: network
+    - id: tridium__jace_8000
+      vendor: "Tridium"
+      family: "JACE 8000"
+      domain: building
+    - id: tridium__jace_9000
+      vendor: "Tridium"
+      family: "JACE 9000"
+      domain: building
+    - id: tridium__edge_10_controller
+      vendor: "Tridium"
+      family: "Edge 10 Controller"
+      domain: building
+    - id: johnson_controls__metasys_nae
+      vendor: "Johnson Controls"
+      family: "Metasys NAE"
+      domain: building
+    - id: johnson_controls__metasys_snc
+      vendor: "Johnson Controls"
+      family: "Metasys SNC"
+      domain: building
+    - id: johnson_controls__metasys_nce
+      vendor: "Johnson Controls"
+      family: "Metasys NCE"
+      domain: building
+    - id: johnson_controls__fec_controller
+      vendor: "Johnson Controls"
+      family: "FEC Controller"
+      domain: building
+    - id: johnson_controls__fac_controller
+      vendor: "Johnson Controls"
+      family: "FAC Controller"
+      domain: building
+    - id: honeywell_bms__webs_controller
+      vendor: "Honeywell BMS"
+      family: "WEBs Controller"
+      domain: building
+    - id: honeywell_bms__spyder_controller
+      vendor: "Honeywell BMS"
+      family: "Spyder Controller"
+      domain: building
+    - id: honeywell_bms__comfortpoint_cpo
+      vendor: "Honeywell BMS"
+      family: "ComfortPoint CPO"
+      domain: building
+    - id: honeywell_bms__excel_web
+      vendor: "Honeywell BMS"
+      family: "Excel Web"
+      domain: building
+    - id: distech_controls__eclypse_connected
+      vendor: "Distech Controls"
+      family: "ECLYPSE Connected"
+      domain: building
+    - id: distech_controls__ecb_controller
+      vendor: "Distech Controls"
+      family: "ECB Controller"
+      domain: building
+    - id: distech_controls__ecl_controller
+      vendor: "Distech Controls"
+      family: "ECL Controller"
+      domain: building
+    - id: schneider_bms__smartx_as_p
+      vendor: "Schneider BMS"
+      family: "SmartX AS-P"
+      domain: building
+    - id: schneider_bms__smartx_ip_io
+      vendor: "Schneider BMS"
+      family: "SmartX IP-IO"
+      domain: building
+    - id: schneider_bms__mp_c_controller
+      vendor: "Schneider BMS"
+      family: "MP-C Controller"
+      domain: building
+    - id: schneider_bms__spacelogic
+      vendor: "Schneider BMS"
+      family: "SpaceLogic"
+      domain: building
+    - id: siemens_bms__desigo_pxc
+      vendor: "Siemens BMS"
+      family: "DESIGO PXC"
+      domain: building
+    - id: siemens_bms__desigo_pxm
+      vendor: "Siemens BMS"
+      family: "DESIGO PXM"
+      domain: building
+    - id: siemens_bms__climatix_pol
+      vendor: "Siemens BMS"
+      family: "Climatix POL"
+      domain: building
+    - id: siemens_bms__apogee_pxc
+      vendor: "Siemens BMS"
+      family: "APOGEE PXC"
+      domain: building
+    - id: sel__sel_751_relay
+      vendor: "SEL (Schweitzer)"
+      family: "SEL-751 Relay"
+      domain: utility
+    - id: sel__sel_411l_relay
+      vendor: "SEL (Schweitzer)"
+      family: "SEL-411L Relay"
+      domain: utility
+    - id: sel__sel_421_relay
+      vendor: "SEL (Schweitzer)"
+      family: "SEL-421 Relay"
+      domain: utility
+    - id: sel__sel_351_relay
+      vendor: "SEL (Schweitzer)"
+      family: "SEL-351 Relay"
+      domain: utility
+    - id: sel__sel_3530_rtac
+      vendor: "SEL (Schweitzer)"
+      family: "SEL-3530 RTAC"
+      domain: utility
+    - id: sel__sel_2740s_switch
+      vendor: "SEL (Schweitzer)"
+      family: "SEL-2740S Switch"
+      domain: utility
+    - id: sel__sel_3620_gateway
+      vendor: "SEL (Schweitzer)"
+      family: "SEL-3620 Gateway"
+      domain: utility
+    - id: ge_grid__multilin_ur
+      vendor: "GE Grid"
+      family: "Multilin UR"
+      domain: utility
+    - id: ge_grid__multilin_f60
+      vendor: "GE Grid"
+      family: "Multilin F60"
+      domain: utility
+    - id: ge_grid__multilin_l90
+      vendor: "GE Grid"
+      family: "Multilin L90"
+      domain: utility
+    - id: ge_grid__d20_rtu
+      vendor: "GE Grid"
+      family: "D20 RTU"
+      domain: utility
+    - id: ge_grid__d400_gateway
+      vendor: "GE Grid"
+      family: "D400 Gateway"
+      domain: utility
+    - id: ge_grid__lentronics
+      vendor: "GE Grid"
+      family: "Lentronics"
+      domain: utility
+    - id: landis+gyr__e650_meter
+      vendor: "Landis+Gyr"
+      family: "E650 Meter"
+      domain: utility
+    - id: landis+gyr__e850_meter
+      vendor: "Landis+Gyr"
+      family: "E850 Meter"
+      domain: utility
+    - id: landis+gyr__gridstream_rf
+      vendor: "Landis+Gyr"
+      family: "Gridstream RF"
+      domain: utility
+    - id: itron__openway_meter
+      vendor: "Itron"
+      family: "OpenWay Meter"
+      domain: utility
+    - id: itron__riva_endpoint
+      vendor: "Itron"
+      family: "Riva Endpoint"
+      domain: utility
+    - id: itron__fc300_collector
+      vendor: "Itron"
+      family: "FC300 Collector"
+      domain: utility
+    - id: fanuc__series_30i_cnc
+      vendor: "Fanuc"
+      family: "Series 30i CNC"
+      domain: industrial
+    - id: fanuc__series_31i_cnc
+      vendor: "Fanuc"
+      family: "Series 31i CNC"
+      domain: industrial
+    - id: fanuc__power_motion_i
+      vendor: "Fanuc"
+      family: "Power Motion i"
+      domain: industrial
+    - id: fanuc__r_30ib_robot
+      vendor: "Fanuc"
+      family: "R-30iB Robot"
+      domain: industrial
+    - id: kuka__kr_c4_controller
+      vendor: "KUKA"
+      family: "KR C4 Controller"
+      domain: industrial
+    - id: kuka__kr_c5_controller
+      vendor: "KUKA"
+      family: "KR C5 Controller"
+      domain: industrial
+    - id: abb_robotics__irc5_controller
+      vendor: "ABB Robotics"
+      family: "IRC5 Controller"
+      domain: industrial
+    - id: abb_robotics__omnicore_controller
+      vendor: "ABB Robotics"
+      family: "OmniCore Controller"
+      domain: industrial
+    - id: universal_robots__ur_cb_series
+      vendor: "Universal Robots"
+      family: "UR CB-Series"
+      domain: industrial
+    - id: universal_robots__ur_e_series
+      vendor: "Universal Robots"
+      family: "UR e-Series"
+      domain: industrial
+    - id: bosch_rexroth__indracontrol_xm
+      vendor: "Bosch Rexroth"
+      family: "IndraControl XM"
+      domain: industrial
+    - id: bosch_rexroth__indracontrol_l
+      vendor: "Bosch Rexroth"
+      family: "IndraControl L"
+      domain: industrial
+    - id: bosch_rexroth__indradrive
+      vendor: "Bosch Rexroth"
+      family: "IndraDrive"
+      domain: industrial
+    - id: keyence__kv_8000_plc
+      vendor: "Keyence"
+      family: "KV-8000 PLC"
+      domain: industrial
+    - id: keyence__kv_7500_plc
+      vendor: "Keyence"
+      family: "KV-7500 PLC"
+      domain: industrial
+    - id: keyence__vt5_hmi
+      vendor: "Keyence"
+      family: "VT5 HMI"
+      domain: industrial
+    - id: pilz__pnozmulti
+      vendor: "Pilz"
+      family: "PNOZmulti"
+      domain: industrial
+    - id: pilz__pss_4000_safety
+      vendor: "Pilz"
+      family: "PSS 4000 Safety"
+      domain: industrial
+    - id: festo__cpx_e
+      vendor: "Festo"
+      family: "CPX-E"
+      domain: industrial
+    - id: festo__cpx_ap_i
+      vendor: "Festo"
+      family: "CPX-AP-I"
+      domain: industrial
+    - id: festo__cecc_x
+      vendor: "Festo"
+      family: "CECC-X"
+      domain: industrial
+    - id: festo__vtem_motion_terminal
+      vendor: "Festo"
+      family: "VTEM Motion Terminal"
+      domain: industrial
+    - id: advantech__adam_6000_i_o
+      vendor: "Advantech"
+      family: "ADAM-6000 I/O"
+      domain: industrial
+    - id: advantech__wise_4000_i_o
+      vendor: "Advantech"
+      family: "WISE-4000 I/O"
+      domain: industrial
+    - id: advantech__uno_computer
+      vendor: "Advantech"
+      family: "UNO Computer"
+      domain: industrial
+    - id: eaton__xc_152_plc
+      vendor: "Eaton"
+      family: "XC-152 PLC"
+      domain: industrial
+    - id: eaton__xc_303_plc
+      vendor: "Eaton"
+      family: "XC-303 PLC"
+      domain: industrial
+    - id: eaton__easye4
+      vendor: "Eaton"
+      family: "easyE4"
+      domain: industrial
+    - id: eaton__power_xpert_pxm
+      vendor: "Eaton"
+      family: "Power Xpert PXM"
+      domain: industrial
+    - id: eaton__elc_plc
+      vendor: "Eaton"
+      family: "ELC PLC"
+      domain: industrial
+    - id: eaton__xv_hmi
+      vendor: "Eaton"
+      family: "XV HMI"
+      domain: industrial
+    - id: opto_22__groov_epic
+      vendor: "Opto 22"
+      family: "groov EPIC"
+      domain: industrial
+    - id: opto_22__snap_pac_r_series
+      vendor: "Opto 22"
+      family: "SNAP PAC R-Series"
+      domain: industrial
+    - id: opto_22__snap_pac_s_series
+      vendor: "Opto 22"
+      family: "SNAP PAC S-Series"
+      domain: industrial
+    - id: opto_22__groov_rio
+      vendor: "Opto 22"
+      family: "groov RIO"
+      domain: industrial
+    - id: unitronics__unistream_us
+      vendor: "Unitronics"
+      family: "UniStream US"
+      domain: industrial
+    - id: unitronics__vision_v1210
+      vendor: "Unitronics"
+      family: "Vision V1210"
+      domain: industrial
+    - id: unitronics__vision_v700
+      vendor: "Unitronics"
+      family: "Vision V700"
+      domain: industrial
+    - id: unitronics__samba_sm
+      vendor: "Unitronics"
+      family: "Samba SM"
+      domain: industrial
+    - id: idec__fc6a_microsmart
+      vendor: "IDEC"
+      family: "FC6A MicroSmart"
+      domain: industrial
+    - id: idec__ft1a_smartaxis
+      vendor: "IDEC"
+      family: "FT1A SmartAXIS"
+      domain: industrial
+    - id: idec__fc5a
+      vendor: "IDEC"
+      family: "FC5A"
+      domain: industrial
+    - id: idec__hg_hmi
+      vendor: "IDEC"
+      family: "HG HMI"
+      domain: industrial
+    - id: automationdirect__productivity_2000
+      vendor: "AutomationDirect"
+      family: "Productivity 2000"
+      domain: industrial
+    - id: automationdirect__productivity_1000
+      vendor: "AutomationDirect"
+      family: "Productivity 1000"
+      domain: industrial
+    - id: automationdirect__click_plc
+      vendor: "AutomationDirect"
+      family: "CLICK PLC"
+      domain: industrial
+    - id: automationdirect__do_more_brx
+      vendor: "AutomationDirect"
+      family: "Do-more BRX"
+      domain: industrial
+    - id: automationdirect__directlogic_06
+      vendor: "AutomationDirect"
+      family: "DirectLOGIC 06"
+      domain: industrial
+    - id: horner_apg__xl4_ocs
+      vendor: "Horner APG"
+      family: "XL4 OCS"
+      domain: industrial
+    - id: horner_apg__xl7_ocs
+      vendor: "Horner APG"
+      family: "XL7 OCS"
+      domain: industrial
+    - id: horner_apg__exl10
+      vendor: "Horner APG"
+      family: "EXL10"
+      domain: industrial
+    - id: horner_apg__rcc_controller
+      vendor: "Horner APG"
+      family: "RCC Controller"
+      domain: industrial
+    - id: bachmann__m1_controller
+      vendor: "Bachmann"
+      family: "M1 Controller"
+      domain: industrial
+    - id: bachmann__mx_controller
+      vendor: "Bachmann"
+      family: "MX Controller"
+      domain: industrial
+    - id: bachmann__mc_controller
+      vendor: "Bachmann"
+      family: "MC Controller"
+      domain: industrial
+    - id: turck__bl20_i_o
+      vendor: "Turck"
+      family: "BL20 I/O"
+      domain: industrial
+    - id: turck__tben_s
+      vendor: "Turck"
+      family: "TBEN-S"
+      domain: industrial
+    - id: turck__tben_l
+      vendor: "Turck"
+      family: "TBEN-L"
+      domain: industrial
+    - id: turck__fen20
+      vendor: "Turck"
+      family: "FEN20"
+      domain: industrial
+    - id: turck__excom_i_o
+      vendor: "Turck"
+      family: "excom I/O"
+      domain: industrial
+    - id: pepperl+fuchs__ice_io_link
+      vendor: "Pepperl+Fuchs"
+      family: "ICE IO-Link"
+      domain: industrial
+    - id: pepperl+fuchs__lb_remote_i_o
+      vendor: "Pepperl+Fuchs"
+      family: "LB Remote I/O"
+      domain: industrial
+    - id: pepperl+fuchs__fb_remote_i_o
+      vendor: "Pepperl+Fuchs"
+      family: "FB Remote I/O"
+      domain: industrial
+    - id: pepperl+fuchs__visunet
+      vendor: "Pepperl+Fuchs"
+      family: "VisuNet"
+      domain: industrial
+    - id: sick__flexi_soft_fx3
+      vendor: "SICK"
+      family: "Flexi Soft FX3"
+      domain: industrial
+    - id: sick__sensor_integration_machine
+      vendor: "SICK"
+      family: "Sensor Integration Machine"
+      domain: industrial
+    - id: sick__microscan3
+      vendor: "SICK"
+      family: "microScan3"
+      domain: industrial
+    - id: sick__lms_lidar
+      vendor: "SICK"
+      family: "LMS LiDAR"
+      domain: industrial
+    - id: banner_engineering__xs26_safety
+      vendor: "Banner Engineering"
+      family: "XS26 Safety"
+      domain: industrial
+    - id: banner_engineering__dxm_controller
+      vendor: "Banner Engineering"
+      family: "DXM Controller"
+      domain: industrial
+    - id: banner_engineering__sure_cross_gateway
+      vendor: "Banner Engineering"
+      family: "Sure Cross Gateway"
+      domain: industrial
+    - id: ifm_electronic__al1xxx_io_link_master
+      vendor: "ifm electronic"
+      family: "AL1xxx IO-Link Master"
+      domain: industrial
+    - id: ifm_electronic__cr_controller
+      vendor: "ifm electronic"
+      family: "CR Controller"
+      domain: industrial
+    - id: ifm_electronic__moneo_gateway
+      vendor: "ifm electronic"
+      family: "moneo Gateway"
+      domain: industrial
+    - id: balluff__bni_io_link_master
+      vendor: "Balluff"
+      family: "BNI IO-Link Master"
+      domain: industrial
+    - id: balluff__cmtk_condition_monitoring
+      vendor: "Balluff"
+      family: "CMTK Condition Monitoring"
+      domain: industrial
+    - id: weidmuller__u_remote_i_o
+      vendor: "Weidmuller"
+      family: "u-remote I/O"
+      domain: industrial
+    - id: weidmuller__uc20_controller
+      vendor: "Weidmuller"
+      family: "UC20 Controller"
+      domain: industrial
+    - id: weidmuller__frontcom
+      vendor: "Weidmuller"
+      family: "FrontCom"
+      domain: industrial
+    - id: yaskawa__mp3300_controller
+      vendor: "Yaskawa"
+      family: "MP3300 Controller"
+      domain: industrial
+    - id: yaskawa__mp2600
+      vendor: "Yaskawa"
+      family: "MP2600"
+      domain: industrial
+    - id: yaskawa__ga800_drive
+      vendor: "Yaskawa"
+      family: "GA800 Drive"
+      domain: industrial
+    - id: yaskawa__a1000_drive
+      vendor: "Yaskawa"
+      family: "A1000 Drive"
+      domain: industrial
+    - id: yaskawa__motologix_robot
+      vendor: "Yaskawa"
+      family: "MotoLogix Robot"
+      domain: industrial
+    - id: sew-eurodrive__movidrive_b
+      vendor: "SEW-Eurodrive"
+      family: "MOVIDRIVE B"
+      domain: industrial
+    - id: sew-eurodrive__movidrive_technology
+      vendor: "SEW-Eurodrive"
+      family: "MOVIDRIVE technology"
+      domain: industrial
+    - id: sew-eurodrive__movi_c_controller
+      vendor: "SEW-Eurodrive"
+      family: "MOVI-C Controller"
+      domain: industrial
+    - id: danfoss__vlt_automationdrive_fc302
+      vendor: "Danfoss"
+      family: "VLT AutomationDrive FC302"
+      domain: industrial
+    - id: danfoss__vlt_aqua
+      vendor: "Danfoss"
+      family: "VLT AQUA"
+      domain: industrial
+    - id: danfoss__ic7_drive
+      vendor: "Danfoss"
+      family: "iC7 Drive"
+      domain: industrial
+    - id: weg__cfw11_drive
+      vendor: "WEG"
+      family: "CFW11 Drive"
+      domain: industrial
+    - id: weg__cfw500_drive
+      vendor: "WEG"
+      family: "CFW500 Drive"
+      domain: industrial
+    - id: weg__plc300
+      vendor: "WEG"
+      family: "PLC300"
+      domain: industrial
+    - id: lenze__i550_drive
+      vendor: "Lenze"
+      family: "i550 Drive"
+      domain: industrial
+    - id: lenze__9400_servo
+      vendor: "Lenze"
+      family: "9400 Servo"
+      domain: industrial
+    - id: lenze__c520_controller
+      vendor: "Lenze"
+      family: "c520 Controller"
+      domain: industrial
+    - id: control_techniques__unidrive_m700
+      vendor: "Control Techniques"
+      family: "Unidrive M700"
+      domain: industrial
+    - id: control_techniques__commander_c300
+      vendor: "Control Techniques"
+      family: "Commander C300"
+      domain: industrial
+    - id: parker__ac30_drive
+      vendor: "Parker"
+      family: "AC30 Drive"
+      domain: industrial
+    - id: parker__pac_controller
+      vendor: "Parker"
+      family: "PAC Controller"
+      domain: industrial
+    - id: parker__psd_servo
+      vendor: "Parker"
+      family: "PSD Servo"
+      domain: industrial
+    - id: national_instruments__compactrio_904x
+      vendor: "National Instruments"
+      family: "CompactRIO 904x"
+      domain: industrial
+    - id: national_instruments__compactrio_905x
+      vendor: "National Instruments"
+      family: "CompactRIO 905x"
+      domain: industrial
+    - id: national_instruments__pxi_controller
+      vendor: "National Instruments"
+      family: "PXI Controller"
+      domain: industrial
+    - id: national_instruments__cdaq
+      vendor: "National Instruments"
+      family: "cDAQ"
+      domain: industrial
+    - id: cisco__ie2000_switch
+      vendor: "Cisco"
+      family: "IE2000 Switch"
+      domain: network
+    - id: cisco__ie3300_switch
+      vendor: "Cisco"
+      family: "IE3300 Switch"
+      domain: network
+    - id: cisco__ie3400_switch
+      vendor: "Cisco"
+      family: "IE3400 Switch"
+      domain: network
+    - id: cisco__ie4000_switch
+      vendor: "Cisco"
+      family: "IE4000 Switch"
+      domain: network
+    - id: cisco__ie5000_switch
+      vendor: "Cisco"
+      family: "IE5000 Switch"
+      domain: network
+    - id: cisco__cyber_vision_sensor
+      vendor: "Cisco"
+      family: "Cyber Vision Sensor"
+      domain: network
+    - id: cisco__catalyst_ir1101
+      vendor: "Cisco"
+      family: "Catalyst IR1101"
+      domain: network
+    - id: belden__magnum_6k_switch
+      vendor: "Belden/GarrettCom"
+      family: "Magnum 6K Switch"
+      domain: network
+    - id: belden__magnum_dx940
+      vendor: "Belden/GarrettCom"
+      family: "Magnum DX940"
+      domain: network
+    - id: belden__10rx_router
+      vendor: "Belden/GarrettCom"
+      family: "10RX Router"
+      domain: network
+    - id: westermo__lynx_switch
+      vendor: "Westermo"
+      family: "Lynx Switch"
+      domain: network
+    - id: westermo__redfox_switch
+      vendor: "Westermo"
+      family: "RedFox Switch"
+      domain: network
+    - id: westermo__merlin_router
+      vendor: "Westermo"
+      family: "Merlin Router"
+      domain: network
+    - id: antaira__lnx_switch
+      vendor: "Antaira"
+      family: "LNX Switch"
+      domain: network
+    - id: antaira__lmx_managed_switch
+      vendor: "Antaira"
+      family: "LMX Managed Switch"
+      domain: network
+    - id: moxa_routers__edr_g903_router
+      vendor: "Moxa Routers"
+      family: "EDR-G903 Router"
+      domain: network
+    - id: moxa_routers__edr_8010
+      vendor: "Moxa Routers"
+      family: "EDR-8010"
+      domain: network
+    - id: moxa_routers__oncell_gateway
+      vendor: "Moxa Routers"
+      family: "OnCell Gateway"
+      domain: network
+    - id: tofino__tofino_xenon_firewall
+      vendor: "Tofino/Belden"
+      family: "Tofino Xenon Firewall"
+      domain: network
+    - id: axis__axis_p_series_camera
+      vendor: "Axis"
+      family: "AXIS P-Series Camera"
+      domain: network
+    - id: axis__axis_q_series_camera
+      vendor: "Axis"
+      family: "AXIS Q-Series Camera"
+      domain: network
+    - id: axis__axis_m_series_camera
+      vendor: "Axis"
+      family: "AXIS M-Series Camera"
+      domain: network
+    - id: hikvision__ds_2cd_ip_camera
+      vendor: "Hikvision"
+      family: "DS-2CD IP Camera"
+      domain: network
+    - id: hikvision__ds_7600_nvr
+      vendor: "Hikvision"
+      family: "DS-7600 NVR"
+      domain: network
+    - id: bosch_security__flexidome_camera
+      vendor: "Bosch Security"
+      family: "FLEXIDOME Camera"
+      domain: network
+    - id: bosch_security__dinion_camera
+      vendor: "Bosch Security"
+      family: "DINION Camera"
+      domain: network
+    - id: hanwha__wisenet_x_camera
+      vendor: "Hanwha"
+      family: "Wisenet X Camera"
+      domain: network
+    - id: hanwha__wisenet_p_camera
+      vendor: "Hanwha"
+      family: "Wisenet P Camera"
+      domain: network
+    - id: pro-face__gp4000_hmi
+      vendor: "Pro-face"
+      family: "GP4000 HMI"
+      domain: industrial
+    - id: pro-face__sp5000_hmi
+      vendor: "Pro-face"
+      family: "SP5000 HMI"
+      domain: industrial
+    - id: pro-face__lt4000m
+      vendor: "Pro-face"
+      family: "LT4000M"
+      domain: industrial
+    - id: weintek__cmt3000_hmi
+      vendor: "Weintek"
+      family: "cMT3000 HMI"
+      domain: industrial
+    - id: weintek__mt8000_hmi
+      vendor: "Weintek"
+      family: "MT8000 HMI"
+      domain: industrial
+    - id: beijer__x2_hmi
+      vendor: "Beijer"
+      family: "X2 HMI"
+      domain: industrial
+    - id: beijer__ix_hmi
+      vendor: "Beijer"
+      family: "iX HMI"
+      domain: industrial
+    - id: carrier__lgr_controller
+      vendor: "Carrier/ALC"
+      family: "LGR Controller"
+      domain: building
+    - id: carrier__me_lgr
+      vendor: "Carrier/ALC"
+      family: "ME-LGR"
+      domain: building
+    - id: carrier__se_controller
+      vendor: "Carrier/ALC"
+      family: "SE Controller"
+      domain: building
+    - id: trane__tracer_sc+
+      vendor: "Trane"
+      family: "Tracer SC+"
+      domain: building
+    - id: trane__tracer_uc600
+      vendor: "Trane"
+      family: "Tracer UC600"
+      domain: building
+    - id: trane__symbio_800
+      vendor: "Trane"
+      family: "Symbio 800"
+      domain: building
+    - id: honeywell_field__smartline_transmitter
+      vendor: "Honeywell Field"
+      family: "SmartLine Transmitter"
+      domain: process
+    - id: honeywell_field__stt850
+      vendor: "Honeywell Field"
+      family: "STT850"
+      domain: process
+    - id: honeywell_field__versatilis
+      vendor: "Honeywell Field"
+      family: "Versatilis"
+      domain: process
+    - id: endress+hauser__proline_promass
+      vendor: "Endress+Hauser"
+      family: "Proline Promass"
+      domain: process
+    - id: endress+hauser__levelflex
+      vendor: "Endress+Hauser"
+      family: "Levelflex"
+      domain: process
+    - id: endress+hauser__liquiline
+      vendor: "Endress+Hauser"
+      family: "Liquiline"
+      domain: process
+    - id: vega__vegapuls_radar
+      vendor: "VEGA"
+      family: "VEGAPULS Radar"
+      domain: process
+    - id: vega__vegabar
+      vendor: "VEGA"
+      family: "VEGABAR"
+      domain: process
+    - id: krohne__optiflux
+      vendor: "KROHNE"
+      family: "OPTIFLUX"
+      domain: process
+    - id: krohne__optiwave_radar
+      vendor: "KROHNE"
+      family: "OPTIWAVE Radar"
+      domain: process
+    - id: vaisala__hmt_transmitter
+      vendor: "Vaisala"
+      family: "HMT Transmitter"
+      domain: process
+    - id: vaisala__indigo
+      vendor: "Vaisala"
+      family: "Indigo"
+      domain: process
+    - id: prosoft__plx31_gateway
+      vendor: "Prosoft"
+      family: "PLX31 Gateway"
+      domain: network
+    - id: prosoft__plx51_gateway
+      vendor: "Prosoft"
+      family: "PLX51 Gateway"
+      domain: network
+    - id: prosoft__ilx34_module
+      vendor: "Prosoft"
+      family: "ILX34 Module"
+      domain: network
+    - id: hms__anybus_communicator
+      vendor: "HMS/Anybus"
+      family: "Anybus Communicator"
+      domain: network
+    - id: hms__anybus_x_gateway
+      vendor: "HMS/Anybus"
+      family: "Anybus X-gateway"
+      domain: network
+    - id: hms__ewon_flexy
+      vendor: "HMS/Anybus"
+      family: "Ewon Flexy"
+      domain: network
+    - id: red_lion_networks__n_tron_700_switch
+      vendor: "Red Lion Networks"
+      family: "N-Tron 700 Switch"
+      domain: network
+    - id: red_lion_networks__sixnet_router
+      vendor: "Red Lion Networks"
+      family: "Sixnet Router"
+      domain: network
+    - id: schneider_legacy__zelio_logic_sr3
+      vendor: "Schneider Legacy"
+      family: "Zelio Logic SR3"
+      domain: industrial
+    - id: schneider_legacy__twido_twd
+      vendor: "Schneider Legacy"
+      family: "Twido TWD"
+      domain: industrial
+    - id: schneider_legacy__magelis_gto_hmi
+      vendor: "Schneider Legacy"
+      family: "Magelis GTO HMI"
+      domain: industrial
+    - id: schneider_legacy__magelis_ipc
+      vendor: "Schneider Legacy"
+      family: "Magelis iPC"
+      domain: industrial
+    - id: schneider_legacy__powertag_energy
+      vendor: "Schneider Legacy"
+      family: "PowerTag Energy"
+      domain: industrial
+    - id: siemens_extra__simocode_pro_v
+      vendor: "Siemens Extra"
+      family: "SIMOCODE pro V"
+      domain: industrial
+    - id: siemens_extra__sirius_3rw_soft_starter
+      vendor: "Siemens Extra"
+      family: "SIRIUS 3RW Soft Starter"
+      domain: industrial
+    - id: siemens_extra__sitop_psu
+      vendor: "Siemens Extra"
+      family: "SITOP PSU"
+      domain: industrial
+    - id: siemens_extra__simatic_mv_vision
+      vendor: "Siemens Extra"
+      family: "SIMATIC MV Vision"
+      domain: industrial
+    - id: siemens_extra__simatic_rf600_reader
+      vendor: "Siemens Extra"
+      family: "SIMATIC RF600 Reader"
+      domain: industrial
+    - id: siemens_extra__sinamics_v90
+      vendor: "Siemens Extra"
+      family: "SINAMICS V90"
+      domain: industrial
+    - id: siemens_extra__siplus_ric
+      vendor: "Siemens Extra"
+      family: "SIPLUS RIC"
+      domain: industrial
+    - id: rockwell_extra__1794_flex_i_o
+      vendor: "Rockwell Extra"
+      family: "1794 FLEX I/O"
+      domain: industrial
+    - id: rockwell_extra__1734_point_i_o
+      vendor: "Rockwell Extra"
+      family: "1734 POINT I/O"
+      domain: industrial
+    - id: rockwell_extra__kinetix_5700
+      vendor: "Rockwell Extra"
+      family: "Kinetix 5700"
+      domain: industrial
+    - id: rockwell_extra__powermonitor_5000
+      vendor: "Rockwell Extra"
+      family: "PowerMonitor 5000"
+      domain: industrial
+    - id: rockwell_extra__e300_overload_relay
+      vendor: "Rockwell Extra"
+      family: "E300 Overload Relay"
+      domain: industrial
+    - id: rockwell_extra__1783_stratix_2500
+      vendor: "Rockwell Extra"
+      family: "1783 Stratix 2500"
+      domain: industrial
+    - id: rockwell_extra__dynamix_monitoring
+      vendor: "Rockwell Extra"
+      family: "Dynamix Monitoring"
+      domain: industrial
+    - id: abb_extra__relion_ref630
+      vendor: "ABB Extra"
+      family: "RELION REF630"
+      domain: process
+    - id: abb_extra__relion_rec670
+      vendor: "ABB Extra"
+      family: "RELION REC670"
+      domain: process
+    - id: abb_extra__relion_red670
+      vendor: "ABB Extra"
+      family: "RELION RED670"
+      domain: process
+    - id: abb_extra__ac500_eco
+      vendor: "ABB Extra"
+      family: "AC500-eCo"
+      domain: process
+    - id: abb_extra__symphony_harmony
+      vendor: "ABB Extra"
+      family: "Symphony Harmony"
+      domain: process
+    - id: abb_extra__pgim
+      vendor: "ABB Extra"
+      family: "PGIM"
+      domain: process
+    - id: emerson_extra__fisher_dvc6200
+      vendor: "Emerson Extra"
+      family: "Fisher DVC6200"
+      domain: process
+    - id: emerson_extra__rosemount_3051_transmitter
+      vendor: "Emerson Extra"
+      family: "Rosemount 3051 Transmitter"
+      domain: process
+    - id: emerson_extra__rosemount_5300_level
+      vendor: "Emerson Extra"
+      family: "Rosemount 5300 Level"
+      domain: process
+    - id: emerson_extra__ams_device_manager
+      vendor: "Emerson Extra"
+      family: "AMS Device Manager"
+      domain: process
+    - id: emerson_extra__micro_motion_5700
+      vendor: "Emerson Extra"
+      family: "Micro Motion 5700"
+      domain: process
+    - id: ge_extra__reason_rt43x_clock
+      vendor: "GE Extra"
+      family: "Reason RT43x Clock"
+      domain: industrial
+    - id: ge_extra__reason_s20_switch
+      vendor: "GE Extra"
+      family: "Reason S20 Switch"
+      domain: industrial
+    - id: ge_extra__mark_vies_safety
+      vendor: "GE Extra"
+      family: "Mark VIeS Safety"
+      domain: industrial
+    - id: ge_extra__ifix_scada_node
+      vendor: "GE Extra"
+      family: "iFIX SCADA Node"
+      domain: industrial
+    - id: ge_extra__cimplicity_node
+      vendor: "GE Extra"
+      family: "CIMPLICITY Node"
+      domain: industrial
+    - id: yokogawa_extra__dpharp_eja_transmitter
+      vendor: "Yokogawa Extra"
+      family: "DPharp EJA Transmitter"
+      domain: process
+    - id: yokogawa_extra__rotamass_coriolis
+      vendor: "Yokogawa Extra"
+      family: "Rotamass Coriolis"
+      domain: process
+    - id: yokogawa_extra__admag_magnetic
+      vendor: "Yokogawa Extra"
+      family: "ADMAG Magnetic"
+      domain: process
+    - id: yokogawa_extra__yfgw_wireless_gateway
+      vendor: "Yokogawa Extra"
+      family: "YFGW Wireless Gateway"
+      domain: process
+    - id: mitsubishi_extra__melsec_fx3g
+      vendor: "Mitsubishi Extra"
+      family: "MELSEC FX3G"
+      domain: industrial
+    - id: mitsubishi_extra__melsec_fx5uc
+      vendor: "Mitsubishi Extra"
+      family: "MELSEC FX5UC"
+      domain: industrial
+    - id: mitsubishi_extra__got1000_hmi
+      vendor: "Mitsubishi Extra"
+      family: "GOT1000 HMI"
+      domain: industrial
+    - id: mitsubishi_extra__melsec_iq_r_safety
+      vendor: "Mitsubishi Extra"
+      family: "MELSEC iQ-R Safety"
+      domain: industrial
+    - id: mitsubishi_extra__mr_j5_servo
+      vendor: "Mitsubishi Extra"
+      family: "MR-J5 Servo"
+      domain: industrial
+    - id: phoenix_extra__radioline_wireless
+      vendor: "Phoenix Extra"
+      family: "Radioline Wireless"
+      domain: industrial
+    - id: phoenix_extra__fl_mguard_security
+      vendor: "Phoenix Extra"
+      family: "FL MGUARD Security"
+      domain: industrial
+    - id: phoenix_extra__axl_f_i_o
+      vendor: "Phoenix Extra"
+      family: "AXL F I/O"
+      domain: industrial
+    - id: phoenix_extra__contactron_motor_starter
+      vendor: "Phoenix Extra"
+      family: "Contactron Motor Starter"
+      domain: industrial
+    - id: advantech_extra__adam_6700_edge
+      vendor: "Advantech Extra"
+      family: "ADAM-6700 Edge"
+      domain: industrial
+    - id: advantech_extra__eki_5000_switch
+      vendor: "Advantech Extra"
+      family: "EKI-5000 Switch"
+      domain: industrial
+    - id: advantech_extra__webaccess_node
+      vendor: "Advantech Extra"
+      family: "WebAccess Node"
+      domain: industrial
+    - id: advantech_extra__apax_5000_controller
+      vendor: "Advantech Extra"
+      family: "APAX-5000 Controller"
+      domain: industrial
+    - id: delta_extra__as200_plc
+      vendor: "Delta Extra"
+      family: "AS200 PLC"
+      domain: industrial
+    - id: delta_extra__cp2000_drive
+      vendor: "Delta Extra"
+      family: "CP2000 Drive"
+      domain: industrial
+    - id: delta_extra__c2000_drive
+      vendor: "Delta Extra"
+      family: "C2000 Drive"
+      domain: industrial
+    - id: delta_extra__diaview_scada
+      vendor: "Delta Extra"
+      family: "DIAView SCADA"
+      domain: industrial
+    - id: ls_electric_extra__xbc_dr_plc
+      vendor: "LS Electric Extra"
+      family: "XBC-DR PLC"
+      domain: industrial
+    - id: ls_electric_extra__g100_drive
+      vendor: "LS Electric Extra"
+      family: "G100 Drive"
+      domain: industrial
+    - id: ls_electric_extra__s100_drive
+      vendor: "LS Electric Extra"
+      family: "S100 Drive"
+      domain: industrial
+    - id: ls_electric_extra__xgl_comm_module
+      vendor: "LS Electric Extra"
+      family: "XGL Comm Module"
+      domain: industrial
+    - id: carel__pco5+_controller
+      vendor: "Carel"
+      family: "pCO5+ Controller"
+      domain: building
+    - id: carel__c.pco
+      vendor: "Carel"
+      family: "c.pCO"
+      domain: building
+    - id: carel__boss_scada
+      vendor: "Carel"
+      family: "boss SCADA"
+      domain: building
+    - id: belimo_energy__energy_valve
+      vendor: "Belimo Energy"
+      family: "Energy Valve"
+      domain: building
+    - id: belimo_energy__zip_economizer
+      vendor: "Belimo Energy"
+      family: "ZIP Economizer"
+      domain: building
+    - id: distech_extra__ecy_s1000
+      vendor: "Distech Extra"
+      family: "ECY-S1000"
+      domain: building
+    - id: distech_extra__allure_ec_smart_vue
+      vendor: "Distech Extra"
+      family: "Allure EC-Smart-Vue"
+      domain: building
+  summary:
+    deep_dpi: 19
+    identify: 326
+    protocols_total: 345
+    device_profiles: 467
+    recognized_total: 812

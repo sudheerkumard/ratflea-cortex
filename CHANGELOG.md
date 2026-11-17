@@ -2,6 +2,25 @@
 
 All notable changes to this product. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
 
+## [1.10.0] — 2026-11-17
+### Added — protocol recognition catalog (deep-DPI + identification tiers, 800+ recognized)
+- **Two-tier protocol model** (`config/engine/protocol_catalog.yaml`, `backend/app/catalog.py`) — the
+  way CPS vendors actually count "1,000+ protocols": **deep DPI** (19, full function-code decode to
+  process variables) + **identification** (326 protocols/variants recognized & classified by
+  port/ethertype/signature) + **467 device/vendor profiles** (fingerprintable product families).
+  **Recognized total: 812** (protocols + variants + device profiles, counted as Nozomi/Dragos do —
+  Nozomi's headline counts "protocols AND device profiles together"). Deep-DPI count reported
+  separately and honestly. Every entry is a real protocol/variant/product family with a real port;
+  data anchored to public sources (awesome-industrial-protocols, Wikipedia automation-protocols list,
+  vendor protocol-support lists) — no fabricated entries.
+- **Catalog access** — O(1) port/ethertype → protocol identification (`catalog.identify_port`,
+  `identify_ethertype`), tiered `summary()`, `by_domain()`, `vendors()` (221 distinct vendors).
+- **API** — `GET /api/protocols` (list + `tier`/`domain`/`q` filters), `GET /api/protocols/summary`
+  (honest deep-DPI vs recognized split); `GET /api/version` now reports the tiered protocol counts.
+- Domains covered: industrial, utility, building, process, semiconductor, medical, transport,
+  automotive, maritime, avionics, rail, IIoT, wireless, and the IT/network protocols seen on OT.
+- Tests: full suite **156 passed** (+9). Version → 1.10.0.
+
 ## [1.9.0] — 2026-11-17
 ### Added — NERVE-PS passive sensor GA · live STIX/TAXII/MISP feeds · hot+cold tiered storage
 - **NERVE-PS native passive sensor (GA)** — read-only SPAN/TAP + PCAP decode via a canonical

@@ -21,7 +21,7 @@ from pydantic import BaseModel
 
 from typing import Any
 from . import (data, engine, reports, agent, nerve_config, security, store, ingest,
-               adapters, intel, hunt, onboarding, compliance_export, ops, segmentation)
+               adapters, intel, hunt, onboarding, compliance_export, ops, segmentation, catalog)
 
 ops.configure_logging()
 
@@ -145,7 +145,33 @@ def version():
             "version": app.version, "edition": nerve_config.PRODUCT.get("edition"),
             "production": ops.is_production(),
             "rules": len(data.RULES), "engines": nerve_config.ENGINE.get("detection_engines", []),
+            "protocols": catalog.summary(),
             "store": STORE.info().get("backend"), "auth_enabled": security.auth_enabled()}
+
+
+@app.get("/api/protocols")
+def protocols(tier: str = "", domain: str = "", q: str = "", limit: int = 1000):
+    """Protocol recognition catalog — the two-tier model (deep DPI + identification) plus
+    device profiles. `tier` filters deep|identify; `domain` and `q` filter the list."""
+    items = catalog.protocols()
+    if tier:
+        items = [p for p in items if p.get("tier") == tier]
+    if domain:
+        items = [p for p in items if p.get("domain") == domain]
+    if q:
+        ql = q.lower()
+        items = [p for p in items if ql in (p.get("name", "") + " " + p.get("vendor", "")).lower()]
+    return {"summary": catalog.summary(), "by_domain": catalog.by_domain(),
+            "vendors": len(catalog.vendors()), "count": len(items), "protocols": items[:limit]}
+
+
+@app.get("/api/protocols/summary")
+def protocols_summary():
+    """Honest headline counts: deep-DPI vs recognized (protocols + variants + device profiles)."""
+    return {"summary": catalog.summary(), "by_domain": catalog.by_domain(),
+            "vendors": len(catalog.vendors()),
+            "note": "Deep-DPI = full function-code decode. Recognized = protocols + variants + "
+                    "device profiles identified by port/ethertype/signature (counted as peers do)."}
 
 
 @app.get("/metrics")

@@ -36,6 +36,7 @@ invariants**, **physics-residual detection**, and **simulate-before-act** OT-saf
 | Area | Highlights |
 |---|---|
 | **Detection** | 8 engines, 261 rules, full MITRE ATT&CK for ICS, per-function-code & per-vendor, physics/process-aware |
+| **Protocol coverage** | **812 recognized** (protocols + variants + device profiles) across a two-tier model — **19 deep-DPI** (function-code decode) + 326 identified by port/ethertype/signature + 467 device profiles |
 | **Correlation** | entity graph, ICS kill chain, Purdue attack path, exposure-weighted scoring |
 | **Agentic AI** | autonomous investigation, predictive next-move, natural-language query, explainable MLOps |
 | **OT-safe SOAR** | safety tiers, digital-twin simulation, controller-write ban, human-in-the-loop |
