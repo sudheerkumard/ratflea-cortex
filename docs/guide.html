@@ -225,7 +225,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
           <span class="chip"><b>Full</b> ATT&amp;CK-for-ICS coverage</span>
           <span class="chip"><b>8</b> segmentation parsers</span>
           <span class="chip"><b>30</b> console views</span>
-          <span class="chip"><b>114</b> tests passing</span>
+          <span class="chip"><b>147</b> tests passing</span>
           <span class="chip">Config-driven · <b>add a detection = config, no code</b></span>
         </div>
       </div>
@@ -271,12 +271,12 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
     <!-- ENGINES -->
     <section class="doc" id="engines" data-k="detection engines rules physics behaviour correlation kill chain attack ics coverage exposure asm signature anomaly protocol">
       <h2>Detection engines <span class="ked">8 engines · 261 detections · one config</span></h2>
-      <p class="lead">Eight engines run over every normalized event. The library ships <b>252 detections with at least
+      <p class="lead">Eight engines run over every normalized event. The library ships <b>261 detections with at least
          one rule mapped to every ATT&amp;CK-for-ICS technique</b>, across every major OT protocol and sector. Most are
          <b>declarative</b>: a rule carries a <code>when:</code> block the engine evaluates generically — so adding a
          detection is a config change an LLM can propose, never a code release.</p>
       <div class="grid g3" style="margin-bottom:14px">
-        <div class="card"><h3>Function-code precise</h3><p>A registry of 15 protocols' function/service codes and a risk <b>class</b> (read/write/program/admin/safety). A rule matches a class of operations — any write to a controller — and still names the exact code: Modbus FC-6, DNP3 Direct Operate, CIP Set-Attribute, IEC-104 C_SC.</p></div>
+        <div class="card"><h3>Function-code precise</h3><p>A registry of 19 protocols' function/service codes and a risk <b>class</b> (read/write/program/admin/safety). A rule matches a class of operations — any write to a controller — and still names the exact code: Modbus FC-6, DNP3 Direct Operate, CIP Set-Attribute, IEC-104 C_SC.</p></div>
         <div class="card"><h3>Vendor-aware</h3><p>Packs keyed to the equipment — Siemens, Rockwell/Allen-Bradley, Schneider/Modicon, GE, Emerson, Honeywell, Yokogawa, ABB, Omron, Mitsubishi — so a detection fires for the right controller with the right semantics.</p></div>
         <div class="card"><h3>Stateful, not just single-event</h3><p>Config-driven <b>windowed thresholds</b> (scans, floods, brute force), <b>declarative sequences</b> (ordered multi-stage chains sharing an entity), and <b>first-seen baselines</b> (a flow or protocol absent from the learned-good baseline).</p></div>
       </div>
@@ -465,15 +465,15 @@ const LAYERS=[
   detail:{what:"NERVE collects directly from the wire and the control network. It is not dependent on any third-party sensor — those are an optional adapter, never a requirement.",
    comps:["NERVE-PS passive sensor (read-only)","SPAN / TAP / ERSPAN port mirroring","MQTT / OPC-UA broker taps","Direct syslog, Kafka, HTTP push (HEC-style)","Optional adapters: Nozomi, Claroty, Dragos, CEF — normalized for native re-detection"],
    why:"If a customer removes Nozomi/Claroty/Dragos entirely, NERVE still collects directly from their OT devices. The third-party tools are additive, never a dependency."}},
- {id:"ingestion",t:"INGESTION",sub:"+ normalization",step:3,items:["Protocol DPI · 14 parsers","One-schema normalizer","Enrichment · asset · exposure · intel"],
+ {id:"ingestion",t:"INGESTION",sub:"+ normalization",step:3,items:["Protocol DPI · 19 protocols","One-schema normalizer","Enrichment · asset · exposure · intel"],
   note:"Decodes OT protocols to process variables; one schema tagged with asset & exposure.",
   detail:{what:"Raw telemetry is deep-inspected, decoded from OT protocols into process variables, and normalized into one schema (OCSF/ECS-aligned) tagged with asset, exposure and intel context.",
-   comps:["Protocol DPI across 14 parsers (Modbus, DNP3, OPC-UA, MQTT, S7, EtherNet/IP…)","One-schema normalizer — OCSF/ECS-aligned","Enrichment: asset identity, exposure, threat-intel","Consistent keys so every engine reads the same event"],
+   comps:["Protocol DPI across 19 protocols (Modbus, DNP3, OPC-UA, MQTT, S7, EtherNet/IP…)","One-schema normalizer — OCSF/ECS-aligned","Enrichment: asset identity, exposure, threat-intel","Consistent keys so every engine reads the same event"],
    why:"Decoding to the process variable (not just the packet) is what lets the physics engine reason about rate-of-change and interlocks downstream."}},
- {id:"engine",t:"NERVE ENGINE",sub:"config-driven",step:4,inv:true,items:["8 engines · physics-aware","252 detections","Correlation · kill chain · path","Full ATT&CK-ICS coverage"],
+ {id:"engine",t:"NERVE ENGINE",sub:"config-driven",step:4,inv:true,items:["8 engines · physics-aware","261 detections","Correlation · kill chain · path","Full ATT&CK-ICS coverage"],
   note:"Detect · correlate into incidents · score by criticality · map the attack path.",
   detail:{what:"Eight engines run over every normalized event, correlate findings into incidents along the ICS kill chain, score them by process criticality, and map the attack path across Purdue levels.",
-   comps:["Protocol (Modbus/DNP3/IEC-104/61850/OPC-UA/CIP/S7/PROFINET/BACnet…)","Physics / process-aware","Baseline & anomaly","Boundary","Sequence","IIoT/IoT","Intel (IoC/signature)","Identity (OT access misuse)","173 declarative detections — full ATT&CK-for-ICS"],
+   comps:["Protocol (Modbus/DNP3/IEC-104/61850/OPC-UA/CIP/S7/PROFINET/BACnet…)","Physics / process-aware","Baseline & anomaly","Boundary","Sequence","IIoT/IoT","Intel (IoC/signature)","Identity (OT access misuse)","261 detections — full ATT&CK-for-ICS coverage"],
    inv:"Physics-aware detection, driven by an updatable config — not hard-coded. An LLM can propose a new detection or tune a model as a schema-validated config change, with no code release.",
    why:"Config-as-truth means the engine, console and docs all move together from one edit — and the same config carries the protected safety invariants."}},
  {id:"ai",t:"AGENTIC AI",step:5,items:["Autonomous investigation","Predictive next-move + TTI","Natural-language hunt (NLQ)","Threat-intel automation · attribution"],
