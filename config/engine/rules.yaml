@@ -4890,3 +4890,229 @@ rules:
     - proto
     set: asset_proto
   det: '{dstName} seen speaking new protocol {f.proto}'
+- id: CTX-BKF-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Beckhoff — EtherCAT FoE firmware write
+  tech:
+  - T0857
+  - T0843
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  vendor: beckhoff
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: ethercat
+    - f: func
+      eq: foe_write
+    - f: dst_vendor
+      contains: Beckhoff
+    ctx:
+    - src_not_eng
+  det: 'Beckhoff: EtherCAT FoE firmware write on {dstName} from {src}'
+- id: CTX-BKF-02
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Beckhoff — EtherCAT logical write to process image
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: manipulate
+  vendor: beckhoff
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: ethercat
+    - f: func
+      eq: lrw
+    - f: dst_vendor
+      contains: Beckhoff
+    ctx:
+    - src_not_eng
+  det: 'Beckhoff: EtherCAT process-image write on {dstName}'
+- id: CTX-BR-01
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: B&R — POWERLINK NMT command (state change)
+  tech:
+  - T0858
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: br
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: powerlink
+    - f: func
+      eq: nmt_command
+    - f: dst_vendor
+      contains: B&R
+    ctx:
+    - src_not_eng
+  det: 'B&R: POWERLINK NMT command to {dstName} from {src}'
+- id: CTX-BR-02
+  eng: Protocol
+  dom: ot
+  sev: Medium
+  name: B&R — POWERLINK async config send
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: modify
+  vendor: br
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: powerlink
+    - f: func
+      eq: asnd
+    - f: dst_vendor
+      contains: B&R
+    ctx:
+    - src_not_eng
+  det: 'B&R: POWERLINK ASnd config on {dstName}'
+- id: CTX-PHX-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Phoenix Contact — PC WORX control (run/stop)
+  tech:
+  - T0858
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: phoenix
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: pcworx
+    - f: func
+      eq: control
+    - f: dst_vendor
+      contains: Phoenix
+    ctx:
+    - src_not_eng
+  det: Phoenix PC WORX control (run/stop) on {dstName} from {src}
+- id: CTX-PHX-02
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: Phoenix Contact — PC WORX write
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: manipulate
+  vendor: phoenix
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: pcworx
+    - f: func
+      eq: write
+    - f: dst_vendor
+      contains: Phoenix
+    ctx:
+    - src_not_eng
+  det: Phoenix PC WORX write on {dstName}
+- id: CTX-WAG-01
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: WAGO — Modbus register write to PFC controller
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: manipulate
+  vendor: wago
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: modbus
+    - f: fcode
+      eq: '16'
+    - f: dst_vendor
+      contains: WAGO
+    ctx:
+    - src_not_eng
+  det: 'WAGO: Modbus write to {dstName} from {src}'
+- id: CTX-GE-03
+  eng: Protocol
+  dom: ot
+  sev: Critical
+  name: GE — SRTP controller stop (set control)
+  tech:
+  - T0858
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: execute
+  vendor: ge
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: srtp
+    - f: func
+      eq: set_control
+    - f: dst_vendor
+      contains: GE
+    ctx:
+    - src_not_eng
+  det: GE SRTP controller stop on {dstName} from {src}
+- id: CTX-GE-04
+  eng: Protocol
+  dom: ot
+  sev: High
+  name: GE — SRTP system-memory write
+  tech:
+  - T0836
+  sr:
+  - SR 2.1
+  - SR 3.4
+  pb: RX-G1
+  kc: manipulate
+  vendor: ge
+  when:
+    src: ICS
+    all:
+    - f: proto
+      eq: srtp
+    - f: func
+      eq: write_sysmem
+    - f: dst_vendor
+      contains: GE
+    ctx:
+    - src_not_eng
+  det: GE SRTP memory write on {dstName}

@@ -44,6 +44,11 @@ field_map:
     fins:     [fins, "omron fins"]
     profinet: [profinet, "profinet io"]
     goose:    ["iec 61850 goose", goose]
+    ethercat: [ethercat, "ethercat (coe)"]
+    powerlink: ["ethernet powerlink", powerlink, epl]
+    srtp:     ["ge-srtp", ge_srtp, srtp]
+    pcworx:   ["pc worx", pcworx, "pc-worx"]
+    sv:       ["iec 61850 sv", "sampled values", sv]
 
   # MELSEC decoders put the addressed register in `device` (e.g. Device: D100);
   # for that protocol only, map device -> object. (In vendor syslog `device=` is a

@@ -259,6 +259,46 @@ protocols:
       write: [Write Command, write]
       read: [Read Command, read]
     aliases: {}
+  ethercat:
+    name: EtherCAT
+    functions:
+      lrw: [Logical Read/Write, write]
+      lwr: [Logical Write, write]
+      lrd: [Logical Read, read]
+      aprw: [Auto-Inc Read/Write, write]
+      fpwr: [Configured Write, write]
+      fprd: [Configured Read, read]
+      mailbox: [Mailbox (CoE/FoE), config]
+      foe_write: [FoE Firmware Write, program]
+    aliases:
+      write: lrw
+  powerlink:
+    name: Ethernet POWERLINK
+    functions:
+      soc: [Start of Cyclic, monitor]
+      preq: [PollRequest, read]
+      pres: [PollResponse, monitor]
+      soa: [Start of Async, monitor]
+      asnd: [Async Send, config]
+      nmt_command: [NMT Command, admin]
+    aliases: {}
+  srtp:
+    name: GE-SRTP
+    functions:
+      read_sysmem: [Read System Memory, read]
+      write_sysmem: [Write System Memory, write]
+      program_change: [Program Change, program]
+      set_control: [Set Control (run/stop), admin]
+    aliases:
+      write: write_sysmem
+      stop: set_control
+  pcworx:
+    name: Phoenix Contact PC WORX
+    functions:
+      read: [Read, read]
+      write: [Write, write]
+      control: [Control (run/stop), admin]
+    aliases: {}
   tristation:
     name: Triconex TriStation (SIS)
     functions:

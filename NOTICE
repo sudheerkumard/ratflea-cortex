@@ -1,0 +1,11 @@
+NERVE Cortex(TM)
+Copyright 2026 Sudheer Kumar. Proprietary and unpublished work; patent application in preparation.
+
+NERVE(TM) and NERVE Cortex(TM) are trademarks of Sudheer Kumar. All other product,
+company, protocol and equipment names are trademarks of their respective owners and
+are used nominatively (for identification and detection-coverage description) only;
+their use implies no affiliation or endorsement. See TRADEMARKS.md.
+
+All telemetry committed to this repository is synthetic. No third-party packet captures
+are hosted or redistributed here. External OT capture corpora are referenced, not
+bundled, and are subject to their own licenses. See samples/PROVENANCE.md.

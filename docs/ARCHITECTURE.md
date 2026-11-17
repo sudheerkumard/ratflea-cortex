@@ -33,7 +33,7 @@ target is internet-facing, carries a known-exploited vulnerability, or sits on a
   sources  logs  │  main.py  ── routes ──┐                                              │
   ───────────────┼──▶ /api/ingest        │   engine.py                                  │
   WIN EDR AUTH   │                        ├─ parse()      line → common schema          │
-  FW RA DNS      │                        ├─ detect()     8 engines, 252 rules            │
+  FW RA DNS      │                        ├─ detect()     8 engines, 261 rules            │
   ICS HIST WIFI  │                        ├─ correlate()  union-find entity graph        │
   MQTT IOT       │                        ├─ kill_chain() ICS Cyber Kill Chain (2 stage) │
                  │                        └─ attack_path()Purdue-layered movement        │
@@ -64,7 +64,7 @@ target is internet-facing, carries a known-exploited vulnerability, or sits on a
    - **Identity** — OT identity & access misuse (service-account interactive logon, dormant-account
      reactivation, MFA bypass, impossible travel, credential reuse across zones).
 
-   The library ships **252 detections with ≥1 rule mapped to every ATT&CK-for-ICS technique**, across
+   The library ships **261 detections with ≥1 rule mapped to every ATT&CK-for-ICS technique**, across
    all major OT protocols (Modbus, DNP3, IEC-104/61850, OPC-UA, CIP, S7, PROFINET, BACnet, …) and
    sectors (power, water, oil & gas, manufacturing, building automation, rail, pharma/chemical,
    maritime). Most are **declarative** — a rule carries a `when:` block the engine evaluates generically,

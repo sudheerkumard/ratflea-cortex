@@ -84,7 +84,7 @@ is the *combination*, which is the subject of the patent filing:
 
 ## 5. Complete capabilities & features
 **Detection & correlation:** 8 engines (Protocol, Physics, Baseline, Boundary, Sequence, IIoT/IoT, Intel, Identity) with windowed, sequence & baseline analytics,
-252 detection rules (full ATT&CK-for-ICS, per-function-code + per-vendor), correlation entity graph, ICS Cyber Kill Chain, Purdue attack-path mapping,
+261 detection rules (full ATT&CK-for-ICS, per-function-code + per-vendor), correlation entity graph, ICS Cyber Kill Chain, Purdue attack-path mapping,
 exposure-weighted scoring, ATT&CK for ICS coverage.
 
 **Console — 28 operational views**, grouped:

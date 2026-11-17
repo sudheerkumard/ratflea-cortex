@@ -186,7 +186,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
 <body>
 <header>
   <div class="bar">
-    <div class="brand"><div class="logo">N</div> NERVE Cortex <span class="ver" id="verChip">v1.7.0</span></div>
+    <div class="brand"><div class="logo">N</div> NERVE Cortex <span class="ver" id="verChip">v1.8.0</span></div>
     <div class="grow"></div>
     <input id="search" placeholder="Search the guide…  (press /)" autocomplete="off">
     <button class="iconbtn" id="theme" title="Toggle theme">◐</button>
@@ -221,7 +221,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
            it is provably safe to act next to a live process.</p>
         <div class="tagrow">
           <span class="chip"><b>8</b> detection engines</span>
-          <span class="chip"><b>252</b> detections</span>
+          <span class="chip"><b>261</b> detections</span>
           <span class="chip"><b>Full</b> ATT&amp;CK-for-ICS coverage</span>
           <span class="chip"><b>8</b> segmentation parsers</span>
           <span class="chip"><b>30</b> console views</span>
@@ -270,7 +270,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
 
     <!-- ENGINES -->
     <section class="doc" id="engines" data-k="detection engines rules physics behaviour correlation kill chain attack ics coverage exposure asm signature anomaly protocol">
-      <h2>Detection engines <span class="ked">8 engines · 252 detections · one config</span></h2>
+      <h2>Detection engines <span class="ked">8 engines · 261 detections · one config</span></h2>
       <p class="lead">Eight engines run over every normalized event. The library ships <b>252 detections with at least
          one rule mapped to every ATT&amp;CK-for-ICS technique</b>, across every major OT protocol and sector. Most are
          <b>declarative</b>: a rule carries a <code>when:</code> block the engine evaluates generically — so adding a
@@ -398,6 +398,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
         <div class="card"><h3>Guided onboarding</h3><p>A five-step, checkable pilot sequence with a readiness score and a sensor registry — <code>nervectl onboard</code> / <code>check</code>.</p></div>
         <div class="card"><h3>Learned baselines, not shipped</h3><p>During onboarding NERVE observes a telemetry window and <b>learns</b> normal flows and <b>calibrates</b> each windowed threshold above the busiest normal window — so first-seen and rate detections fit <i>your</i> plant. On the shipped corpus the normal window drops from 28 → 2 alerts after learning while all 11 attack traces still fire. <code>nervectl baseline-learn &lt;logs&gt; --apply</code>.</p></div>
         <div class="card"><h3>Ingests real decoder &amp; syslog fields</h3><p>A field-normalization layer maps what real OT decoders and relays emit — <code>function_code</code>, <code>start_address</code>, <code>register_count</code>, <code>rosctr</code>, <code>service</code>/<code>class</code>, <code>object</code>, <code>device</code>/<code>points</code>, and BSD syslog — onto the canonical schema. Wiring a new parser is a config change. A per-protocol regression suite (<code>samples/validation/</code>) locks the mapping in across 11 protocol families.</p></div>
+        <div class="card"><h3>Validated on real PCAPs</h3><p>A decode-and-validate harness turns real OT captures into NERVE telemetry and runs the engine. Against 57 public captures, 53 decoded to the application layer and produced 171 detections — including the real <b>Industroyer2</b> IEC-104 breaker command, S7 program-download and DNP3 cold-restart. All shipped telemetry is synthetic; no third-party captures are redistributed (<code>samples/PROVENANCE.md</code>, <code>TRADEMARKS.md</code>).</p></div>
         <div class="card"><h3>Production hardening</h3><p>TLS via Caddy + PostgreSQL in <code>docker-compose.prod.yml</code>, Kubernetes manifests, Prometheus <code>/metrics</code>, and a preflight that refuses to start misconfigured under <code>NERVE_STRICT</code>.</p></div>
         <div class="card"><h3>Collection</h3><p>Own the wire: NERVE-PS passive sensor, SPAN/TAP/ERSPAN, MQTT/OPC-UA broker taps, direct syslog/Kafka/HTTP push. Third-party sensors are an optional adapter, never a dependency.</p></div>
         <div class="card"><h3>Compliance evidence</h3><p>Mapped, manifested evidence bundles (json/csv/html/md) linking controls to the detections that evidence them — <code>nervectl export-compliance</code>.</p></div>
@@ -425,8 +426,8 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
       <h2>Roadmap <span class="ked">honest: intentions, not commitments</span></h2>
       <p class="lead">What's proven today and what's planned next. Forward items are intentions, not commitments.</p>
       <div class="grid g3">
-        <div class="card"><h3><span class="badge">NOW · shipped v1.7.0</span></h3>
-          <p style="margin-top:10px">Config-driven engine with code-enforced safety invariants · 8 engines · 252 detections · per-protocol & per-vendor · agentic AI · OT-safe SOAR ·
+        <div class="card"><h3><span class="badge">NOW · shipped v1.8.0</span></h3>
+          <p style="margin-top:10px">Config-driven engine with code-enforced safety invariants · 8 engines · 261 detections · per-protocol & per-vendor · agentic AI · OT-safe SOAR ·
              threat-intel automation &amp; NLQ hunting · guided onboarding &amp; compliance export · streaming + durable PostgreSQL ·
              <b>Segmentation Assurance (all 4 phases)</b>.</p></div>
         <div class="card"><h3 style="color:var(--sky)">NEXT · in development</h3>
@@ -439,7 +440,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
 </div>
 
 <footer>
-  NERVE Cortex™ · Platform v1.7.0 · © 2026 Sudheer Kumar · Proprietary and unpublished work; patent application in preparation ·
+  NERVE Cortex™ · Platform v1.8.0 · © 2026 Sudheer Kumar · Proprietary and unpublished work; patent application in preparation ·
   <a href="https://www.nervesecu.co.in" target="_blank" rel="noopener">www.nervesecu.co.in</a>
 </footer>
 

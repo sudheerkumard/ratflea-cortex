@@ -35,7 +35,7 @@ invariants**, **physics-residual detection**, and **simulate-before-act** OT-saf
 ## Capabilities at a glance
 | Area | Highlights |
 |---|---|
-| **Detection** | 8 engines, 252 rules, full MITRE ATT&CK for ICS, per-function-code & per-vendor, physics/process-aware |
+| **Detection** | 8 engines, 261 rules, full MITRE ATT&CK for ICS, per-function-code & per-vendor, physics/process-aware |
 | **Correlation** | entity graph, ICS kill chain, Purdue attack path, exposure-weighted scoring |
 | **Agentic AI** | autonomous investigation, predictive next-move, natural-language query, explainable MLOps |
 | **OT-safe SOAR** | safety tiers, digital-twin simulation, controller-write ban, human-in-the-loop |
@@ -121,6 +121,12 @@ Python 3.12 / FastAPI (engine & API), single-file HTML+CSS+JS console (no build 
 SQLAlchemy (PostgreSQL), Docker + Kubernetes. ~5,200 LOC, 24 tests.
 
 ## License & IP
-Proprietary — all rights reserved ([LICENSE](LICENSE)). Patent-pending on the config-driven,
-LLM-updatable engine with protected safety invariants + physics-residual detection + simulate-before-act
-response. "NERVE Cortex" and "NERVE" are product marks of Sudheer Kumar.
+Proprietary — all rights reserved ([LICENSE](LICENSE)). Patent application in preparation on the
+config-driven, LLM-updatable engine with protected safety invariants + physics-residual detection +
+simulate-before-act response. "NERVE Cortex" and "NERVE" are trademarks of Sudheer Kumar.
+
+**Trademarks & third‑party data.** All other vendor, product and protocol names are trademarks of their
+respective owners, used nominatively (detection‑coverage description) with no affiliation or endorsement
+implied — see [TRADEMARKS.md](TRADEMARKS.md) / [NOTICE](NOTICE). All committed telemetry is **synthetic**;
+no third‑party packet captures are redistributed here — external corpora are referenced, not bundled, under
+their own licenses — see [samples/PROVENANCE.md](samples/PROVENANCE.md).

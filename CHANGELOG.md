@@ -2,6 +2,27 @@
 
 All notable changes to this product. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
 
+## [1.8.0] — 2026-11-17
+### Added — real-PCAP decode-and-validate + new protocols/vendors + IP compliance
+- **PCAP decode-and-validate harness** (`samples/validation/decode_pcap.py`,
+  `run_pcap_validation.py`): decodes real OT captures (scapy; ports, L2 ethertypes,
+  protocol offsets) into NERVE normalized telemetry and runs the engine. Validated
+  against **57 real captures** (conduitscope, Apache-2.0) — **53 decoded, 171
+  detections**, including the real **Industroyer2** IEC-104 breaker command
+  (`CTX-104FC-46`, C_DC), S7 program-download, DNP3 cold-restart/operate and Modbus
+  write/diagnostic classes; GOOSE heartbeats correctly stayed benign.
+  `PCAP_VALIDATION_REPORT.md` records metadata only (no packets).
+- **New protocols**: EtherCAT, Ethernet POWERLINK, GE-SRTP, Phoenix Contact PC WORX
+  added to the function-code registry and field map (19 protocols).
+- **Vendor packs**: Beckhoff (EtherCAT), B&R (POWERLINK), Phoenix Contact (PC WORX),
+  WAGO (Modbus), GE (SRTP) — **261 rules**.
+- **IP / policy compliance**: `TRADEMARKS.md` + `NOTICE` (nominative-use disclaimer),
+  `samples/PROVENANCE.md` (all committed telemetry synthetic; external PCAP corpora
+  referenced, not redistributed; per-source license findings), capture-inventory
+  schema (`samples/validation/INVENTORY_SCHEMA.md`), and `.gitignore` excluding
+  `*.pcap`/`*.pcapng`. Referenced from the README and whitepaper.
+- Tests: full suite **124 passed**. Version → 1.8.0.
+
 ## [1.7.0] — 2026-11-16
 ### Added — real decoder/syslog field ingestion + parser-validation suite
 - **Field-normalization layer** (`config/engine/field_map.yaml` + `engine` normalization):

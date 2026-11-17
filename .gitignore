@@ -4,3 +4,9 @@ __pycache__/
 .env
 *.zip
 .DS_Store
+
+# Packet captures must never be committed (synthetic telemetry only) — see samples/PROVENANCE.md
+*.pcap
+*.pcapng
+# External corpora clones (kept outside the repo)
+/ext/
