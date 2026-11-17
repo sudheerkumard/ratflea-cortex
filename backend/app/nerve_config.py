@@ -73,6 +73,7 @@ INTEL: dict = {}              # threat-intel indicators + actor TTP map (optiona
 SEGMENTATION: dict = {}       # segmentation assurance policy (optional include)
 PROTOCOLS: dict = {}          # OT protocol function-code registry (optional include)
 PROTOCOL_CATALOG: dict = {}   # protocol recognition catalog (deep+identify+device profiles)
+USERS: dict = {}              # local credential store for GUI/API login (optional include)
 FIELD_MAP: dict = {}          # real decoder/syslog field-name normalization (optional)
 BASELINES: dict = {}          # learned-good baselines for first-seen detection (optional)
 _PATHS: dict = {}             # resolved absolute paths of include files
@@ -87,7 +88,7 @@ def load() -> None:
     global ROOT, RULES, PLAYBOOKS, TIER_RULE, CONNECTORS, SCENARIOS, SAMPLE_LOGS
     global COMPLIANCE, CONTROLS, BRANDING, PRODUCT, ENGINE, SAFETY, FEATURE_FLAGS
     global LLM_UPDATE, SECURITY, STORAGE, INGESTION, PHYSICS, INTEL, SEGMENTATION
-    global PROTOCOLS, PROTOCOL_CATALOG, BASELINES, FIELD_MAP, _PATHS
+    global PROTOCOLS, PROTOCOL_CATALOG, USERS, BASELINES, FIELD_MAP, _PATHS
     with _LOCK:
         cdir = config_dir()
         root_path = os.path.join(cdir, "nerve.config.yaml")
@@ -142,6 +143,7 @@ def load() -> None:
         SEGMENTATION = _opt("segmentation", "segmentation")
         PROTOCOLS = _opt("protocols", "protocols")
         PROTOCOL_CATALOG = _opt("protocol_catalog", "protocol_catalog")
+        USERS = _opt("users", "users")
         FIELD_MAP = _opt("field_map", "field_map")
         BASELINES = _opt("baselines", "baselines")
 

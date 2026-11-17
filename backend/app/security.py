@@ -65,7 +65,10 @@ def _rate_ok(client: str) -> bool:
 ROLE_RANK = {"viewer": 1, "analyst": 2, "responder": 3, "admin": 4}
 # endpoints reachable without a key even when auth is on (branding + liveness + docs)
 _OPEN = {"/api/health", "/api/ready", "/api/version", "/metrics",
-         "/api/docs", "/api/openapi.json", "/api/redoc", "/api/config"}
+         "/api/docs", "/api/openapi.json", "/api/redoc", "/api/config",
+         # login flow must be reachable without a session
+         "/api/auth/login", "/api/auth/providers", "/api/auth/demo",
+         "/api/auth/oidc/login", "/api/auth/oidc/callback"}
 
 
 def _cfg() -> dict:
@@ -105,7 +108,15 @@ def principal(authorization: str | None, x_api_key: str | None) -> dict | None:
     if not token:
         return None
     role = _keys().get(token)
-    return {"role": role, "token_suffix": token[-4:]} if role else None
+    if role:
+        return {"role": role, "token_suffix": token[-4:], "via": "api_key"}
+    # session JWT issued by the login flow (Authorization: Bearer <jwt>)
+    if token.count(".") == 2:
+        from . import auth
+        p = auth.decode_token(token)
+        if p:
+            return p
+    return None
 
 
 def _is_open(path: str) -> bool:
@@ -166,7 +177,11 @@ def install(app) -> None:
                 return JSONResponse({"detail": "rate limit exceeded", "request_id": rid},
                                     status_code=429, headers=_sec_headers(rid))
         if auth_enabled() and not _is_open(path):
-            p = principal(request.headers.get("authorization"), request.headers.get("x-api-key"))
+            # EventSource (SSE) can't set headers, so accept a session token as ?access_token= too
+            authz = request.headers.get("authorization")
+            if not authz and request.query_params.get("access_token"):
+                authz = "Bearer " + request.query_params["access_token"]
+            p = principal(authz, request.headers.get("x-api-key"))
             if not p:
                 ops.record_request(401)
                 return JSONResponse({"detail": "missing or invalid API key", "request_id": rid},

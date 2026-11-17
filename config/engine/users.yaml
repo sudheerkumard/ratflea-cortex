@@ -1,0 +1,42 @@
+# ============================================================================
+#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
+#  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+#
+#  Local credential store for the web GUI / API login (JWT sessions).
+#  Passwords are PBKDF2-HMAC-SHA256 hashes (never plaintext).
+#
+#  >>> DEMO CREDENTIALS — CHANGE BEFORE PRODUCTION <<<
+#    admin / Nerve@Admin#2026          (role: admin)
+#    analyst / Nerve@Analyst#2026      (role: analyst)
+#    responder / Nerve@Responder#2026  (role: responder)
+#    viewer / Nerve@Viewer#2026        (role: viewer)
+#
+#  Rotate with:  ./nervectl user passwd <username>
+#  Add a user:   ./nervectl user add <username> --role <role>
+# ============================================================================
+
+users:
+  - username: admin
+    name: "Site Administrator"
+    email: admin@nerve.local
+    role: admin
+    disabled: false
+    password: pbkdf2_sha256$600000$s+KxtiDN5h6GTGSvLfGLEg==$dLPXTsN42aHSivmRVdbXw3k/f0u0X8NVxPF1qSADZok=
+  - username: analyst
+    name: "SOC Analyst"
+    email: analyst@nerve.local
+    role: analyst
+    disabled: false
+    password: pbkdf2_sha256$600000$6SxS8+TKp2etmLHU53XIzQ==$XqN1hRwfnS2zReCXPE23MIiDNyCDxYsXsSS95IRyP3o=
+  - username: responder
+    name: "Incident Responder"
+    email: responder@nerve.local
+    role: responder
+    disabled: false
+    password: pbkdf2_sha256$600000$GlGVyBW05PvGwxBeTQxGrw==$w8EtBhA7Y5tkNjTT0UOO6IFjp67Kh0YM5+oGJbpbwyU=
+  - username: viewer
+    name: "Read-Only Viewer"
+    email: viewer@nerve.local
+    role: viewer
+    disabled: false
+    password: pbkdf2_sha256$600000$ZqDBpkD6LfPLzTSLGbJ5+Q==$syoalC46NDbMtqPjgvZS/2Kw/MOfUVJaJKZuGLRggHM=

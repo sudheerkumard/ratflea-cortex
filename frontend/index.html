@@ -2294,7 +2294,33 @@ run(SAMPLE);
    Hunt views pull real data from the engine (coverage score, indicators, actor
    attribution, natural-language hunt). Standalone (file://, or no API), every
    call simply no-ops and the views fall back to the built-in demo set. */
-function apiGet(p){return fetch(p,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);}
+/* ===== session auth ===== capture a token from the SSO redirect fragment or storage,
+   attach it to every API call, and (when the backend has auth enabled) require a login. */
+const NERVE_TOKEN=(function(){try{
+  const h=new URLSearchParams(location.hash.slice(1));const st=h.get("sso_token");
+  if(st){localStorage.setItem("nerve_token",st);history.replaceState(null,"",location.pathname);}
+  return localStorage.getItem("nerve_token")||"";
+}catch(e){return "";}})();
+function authHeaders(h){h=Object.assign({},h||{});if(NERVE_TOKEN)h.Authorization="Bearer "+NERVE_TOKEN;return h;}
+function apiGet(p){return fetch(p,{cache:"no-store",headers:authHeaders()}).then(r=>r.ok?r.json():null).catch(()=>null);}
+function nerveLogout(){try{localStorage.removeItem("nerve_token");}catch(e){}location.href="/login";}
+function showSessionUser(u){const box=document.querySelector(".sitebox");if(!box||!u)return;
+  box.innerHTML='<span class="live">LIVE</span> · <b>'+(u.name||u.username||"User")+'</b> <span class="muted">('+(u.role||"viewer")+')</span>'+
+    ' · <a href="#" id="logoutLink" style="color:var(--accent)">Sign out</a><br>ATT&CK ICS <b>v19</b> · IEC 62443 · SOC 2';
+  const l=document.getElementById("logoutLink");if(l)l.onclick=e=>{e.preventDefault();nerveLogout();};}
+(async function enforceAuth(){
+  try{
+    const v=await fetch("/api/version",{cache:"no-store",headers:authHeaders()});
+    if(!v.ok)return;                         // backend erroring — don't lock the operator out
+    const ver=await v.json();
+    if(!ver.auth_enabled)return;             // open (demo) backend — no gate
+    if(NERVE_TOKEN){
+      const me=await fetch("/api/auth/me",{headers:authHeaders()});
+      if(me.ok){showSessionUser(await me.json());return;}
+    }
+    location.href="/login?next="+encodeURIComponent(location.pathname);   // auth on, no session
+  }catch(e){/* standalone demo artifact — no backend; run ungated */}
+})();
 function liveHuntResults(d){
   if(!d)return "";
   const f=d.filter||{};
@@ -2336,7 +2362,7 @@ function syncFromBackend(initial){
 /* Config-driven frontend: when served by the NERVE backend, brand + accent come
    from the proprietary /api/config (single source of truth). Standalone, the
    fetch simply no-ops and the built-in branding is used. */
-(function loadRuntimeConfig(){try{fetch("/api/config",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(cfg=>{
+(function loadRuntimeConfig(){try{fetch("/api/config",{cache:"no-store",headers:authHeaders()}).then(r=>r.ok?r.json():null).then(cfg=>{
   if(!cfg||!cfg.branding)return;const b=cfg.branding,p=cfg.product||{};
   if(b.primary_accent)document.documentElement.style.setProperty("--accent",b.primary_accent);
   const wm=document.querySelector(".brandtxt b"),sw=document.querySelector(".brandtxt>span");
@@ -2349,7 +2375,7 @@ function syncFromBackend(initial){
   if(typeof location==="undefined"||!/^https?:/.test(location.protocol)||typeof EventSource==="undefined")return;
   let n=0,a=0;
   function pill(){let el=document.getElementById("nvlive");if(!el){el=document.createElement("button");el.id="nvlive";el.style.cssText="position:fixed;right:16px;bottom:16px;z-index:80;border:1px solid var(--ok);background:var(--panel);color:var(--fg);border-radius:20px;padding:8px 14px;font:600 12px/1 var(--body);box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer;display:flex;gap:8px;align-items:center";el.innerHTML='<span style="width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 1.6s infinite"></span><span id="nvlivetxt"></span>';el.onclick=()=>{try{go("alerts");}catch(_){}};document.body.appendChild(el);}return el;}
-  const es=new EventSource("/api/stream");
+  const es=new EventSource("/api/stream"+(NERVE_TOKEN?("?access_token="+encodeURIComponent(NERVE_TOKEN)):""));
   es.onmessage=function(ev){let m;try{m=JSON.parse(ev.data);}catch(_){return;}if(!m||!m.type)return;n++;if(m.type==="alert"){a++;try{toast("● LIVE "+(m.severity||"")+": "+(m.name||"alert"));}catch(_){}}
     pill();const t=document.getElementById("nvlivetxt");if(t)t.textContent="LIVE · "+n+" streamed · "+a+" alerts";};
   es.onerror=function(){/* backend closed or no stream; keep last state */};

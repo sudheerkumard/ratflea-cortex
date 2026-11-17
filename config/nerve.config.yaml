@@ -21,7 +21,7 @@ product:
   proprietary: true
   license: proprietary
   patent_status: patent application in preparation
-  version: 1.10.0
+  version: 1.11.0
   tagline: One platform for OT, IIoT and IoT - detection, exposure and response
 
 branding:
@@ -44,6 +44,7 @@ includes:
   segmentation: segmentation/policy.yaml
   protocols:   engine/protocols.yaml
   protocol_catalog: engine/protocol_catalog.yaml
+  users:       engine/users.yaml
   baselines:   engine/baselines.yaml
   field_map:   engine/field_map.yaml
 
@@ -115,6 +116,24 @@ security:
       analyst:   [read, ask, hunt]
       responder: [read, ask, hunt, ingest, scenario, respond_tier0_1]
       admin:     [read, ask, hunt, ingest, scenario, engine_update, engine_reload]
+    # --- GUI/API login (JWT sessions). Users live in config/engine/users.yaml (hashed). ---
+    jwt_secret: ""                 # SET IN PROD via env NERVE_JWT_SECRET (never commit a real secret)
+    token_ttl_seconds: 28800       # session lifetime (8h)
+    max_failed: 5                  # failed logins before lockout
+    lockout_seconds: 900           # lockout window (15m)
+    demo_login: true               # one-click read-only demo session for customer walkthroughs
+    demo_user: { username: demo, name: "Demo (read-only)", role: viewer }
+    oidc:                          # enterprise SSO (OpenID Connect) — inert unless enabled
+      enabled: false               # set true + NERVE_OIDC_* to turn on (Entra ID, Okta, Keycloak, …)
+      label: "Single Sign-On"
+      issuer: ""                   # e.g. https://login.microsoftonline.com/<tenant>/v2.0
+      client_id: ""
+      client_secret_env: NERVE_OIDC_CLIENT_SECRET
+      redirect_uri: ""             # https://soc.customer.example/api/auth/oidc/callback
+      scopes: "openid profile email"
+      role_claim: groups           # IdP claim carrying group/role membership
+      role_map: {}                 # { "<idp-group-id>": admin, "<idp-group-id>": analyst }
+      default_role: viewer
   cors:
     allow_origins: []              # e.g. ["https://soc.customer.example"] - empty = none when auth on
   rate_limit:

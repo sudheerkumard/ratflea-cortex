@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NERVE Cortex — Sign in</title>
+<meta name="description" content="Secure sign-in to the NERVE Cortex OT security platform. Enterprise credentials, single sign-on, or a read-only demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#0d1412; --panel:#161e1c; --panel2:#1b2523; --sunk:#101716; --line:#2b3633;
+  --fg:#e9efec; --muted:#93a19c; --accent:#2f9c7a; --accent2:#2e7d4f; --accentd:#0b4e3a;
+  --crit:#e2574f; --critbg:#2a1715; --ok:#49c784;
+  --display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+:root[data-theme="light"]{
+  --bg:#eef3f1; --panel:#ffffff; --panel2:#f3f8f6; --sunk:#e5ece9; --line:#d4e0db;
+  --fg:#0f1a17; --muted:#5a6a65; --accent:#0e7a5a; --accent2:#2e7d4f; --accentd:#0b4e3a;
+  --crit:#c23b33; --critbg:#fbe9e7; --ok:#2e7d55;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);
+  display:grid;grid-template-columns:1.05fr .95fr}
+a{color:var(--accent)}
+/* left brand/value panel */
+.brandpane{position:relative;padding:48px 52px;display:flex;flex-direction:column;
+  background:radial-gradient(1000px 420px at 8% -8%,color-mix(in srgb,var(--accent) 22%,transparent),transparent),
+   linear-gradient(160deg,#0b1513,#0e241d 60%,var(--accentd));color:#eaf4ef;overflow:hidden}
+.brandrow{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px}
+.brandrow b{font:700 24px var(--display);letter-spacing:.06em}
+.brandrow span{font:600 10px var(--display);letter-spacing:.18em;text-transform:uppercase;color:#8fd3bb;display:block;margin-top:2px}
+.hero{margin-top:auto}
+.hero h1{font:700 34px/1.12 var(--display);letter-spacing:.01em;margin:0 0 14px;max-width:16ch}
+.hero p{color:#bfe0d4;max-width:46ch;margin:0 0 22px}
+.vals{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.val{display:flex;gap:11px;align-items:flex-start}
+.val .vi{width:26px;height:26px;border-radius:7px;flex:0 0 auto;display:grid;place-items:center;
+  background:rgba(255,255,255,.08);color:#9fe0c7;font-size:14px}
+.val b{font:600 14.5px var(--body);color:#eaf4ef;display:block}
+.val span{font-size:13px;color:#a9cdc0}
+.brandfoot{margin-top:34px;font:11px/1.6 var(--mono);color:#7fa99a}
+/* right login card */
+.loginpane{display:flex;align-items:center;justify-content:center;padding:40px 28px}
+.card{width:min(410px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:30px 28px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.card h2{font:700 22px var(--display);letter-spacing:.02em;margin:0 0 4px}
+.card .sub{color:var(--muted);font-size:13.5px;margin:0 0 20px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.field input{font:14.5px var(--body);padding:11px 13px;border:1px solid var(--line);border-radius:9px;
+  background:var(--sunk);color:var(--fg);outline:none;width:100%}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.pwwrap{position:relative}
+.pwtoggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;
+  color:var(--muted);cursor:pointer;font:600 11px var(--display);letter-spacing:.06em;padding:4px 7px}
+.btn{width:100%;font:600 14px var(--display);letter-spacing:.06em;text-transform:uppercase;
+  padding:12px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#06130e;cursor:pointer}
+.btn:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);filter:none}
+.sso{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:18px 0}
+.divider::before,.divider::after{content:"";height:1px;background:var(--line);flex:1}
+.err{display:none;background:var(--critbg);border:1px solid var(--crit);color:var(--crit);
+  border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:14px}
+.err.on{display:block}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 16px}
+.demo{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+.demo summary{cursor:pointer;color:var(--muted);font-size:12.5px;font-weight:600;list-style:none}
+.demo summary::-webkit-details-marker{display:none}
+.demo table{width:100%;border-collapse:collapse;font:12px var(--mono);margin-top:8px}
+.demo td{padding:3px 6px;border-bottom:1px solid var(--line);color:var(--muted)}
+.demo td b{color:var(--fg)}
+.foot{text-align:center;color:var(--muted);font-size:11.5px;margin-top:18px}
+.themebtn{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.08);border:0;color:#cfe;
+  border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:14px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;
+  border-radius:50%;vertical-align:-2px;margin-right:7px;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:820px){body{grid-template-columns:1fr}.brandpane{display:none}}
+</style>
+</head>
+<body>
+<section class="brandpane">
+  <button class="themebtn" id="theme" title="Toggle theme" aria-label="Toggle theme">◐</button>
+  <div class="brandrow">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fd0b6"/><stop offset="1" stop-color="#2f9c7a"/></linearGradient></defs><circle cx="24" cy="24" r="19" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.4"/><path d="M24 5 A19 19 0 0 1 43 24" fill="none" stroke="url(#g)" stroke-width="2.6" stroke-linecap="round"/><polygon points="24,12.5 33.5,18 33.5,30 24,35.5 14.5,30 14.5,18" fill="rgba(0,0,0,.25)" stroke="#5fd0b6" stroke-width="1.4"/><text x="24" y="28.5" text-anchor="middle" font-size="13" font-weight="800" fill="#5fd0b6" style="font-family:var(--display)">N</text></svg>
+    <div><b>NERVE Cortex</b><span>OT · IIoT · IoT security platform</span></div>
+  </div>
+  <div class="hero">
+    <h1>Detect, decide, and respond — safely, on one platform.</h1>
+    <p>Sign in to the control room: live OT detections, agentic AI investigation, and OT-safe response, all inside your environment.</p>
+    <div class="vals">
+      <div class="val"><span class="vi">🛡️</span><div><b>Enterprise SSO &amp; RBAC</b><span>OIDC single sign-on, four least-privilege roles, per-session audit.</span></div></div>
+      <div class="val"><span class="vi">🔒</span><div><b>In-tenant &amp; air-gap ready</b><span>Credentials and telemetry never leave your boundary.</span></div></div>
+      <div class="val"><span class="vi">⚡</span><div><b>812 protocols recognized</b><span>19 deep-DPI + identification + device profiles.</span></div></div>
+    </div>
+    <div class="brandfoot">Proprietary &amp; Confidential · © 2026 · www.nervesecu.co.in</div>
+  </div>
+</section>
+
+<section class="loginpane">
+  <div class="card">
+    <h2>Sign in</h2>
+    <p class="sub" id="cardsub">Use your NERVE Cortex credentials.</p>
+    <div class="err" id="err"></div>
+
+    <form id="loginForm" autocomplete="on">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pwwrap">
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" class="pwtoggle" id="pwtoggle" aria-label="Show password">SHOW</button>
+        </div>
+      </div>
+      <button class="btn" type="submit" id="submit">Sign in</button>
+    </form>
+
+    <div id="ssoBlock" style="display:none">
+      <div class="divider">or</div>
+      <button class="btn ghost sso" id="ssoBtn"><span>🔑</span><span id="ssoLabel">Single Sign-On</span></button>
+    </div>
+
+    <div id="demoBlock" style="display:none">
+      <div class="divider">just exploring?</div>
+      <button class="btn ghost" id="demoBtn">Open the demo console (read-only)</button>
+    </div>
+
+    <details class="demo" id="demoCreds">
+      <summary>Demo credentials</summary>
+      <table>
+        <tr><td><b>admin</b></td><td>Nerve@Admin#2026</td><td>full access</td></tr>
+        <tr><td><b>analyst</b></td><td>Nerve@Analyst#2026</td><td>read · hunt</td></tr>
+        <tr><td><b>viewer</b></td><td>Nerve@Viewer#2026</td><td>read-only</td></tr>
+      </table>
+    </details>
+
+    <div class="foot">Protected by rate-limiting and lockout. All sign-ins are audited.</div>
+  </div>
+</section>
+
+<script>
+const $=s=>document.querySelector(s), API="";
+// When this page is viewed as a standalone demo (no backend), the demo button opens the
+// live demo console directly. On a real server, the demo button uses /api/auth/demo.
+const DEMO_CONSOLE_URL="https://claude.ai/artifact/BdzkSmSnZ686u7kbS7LLcS";
+let STANDALONE=false;
+const root=document.documentElement;
+try{const t=localStorage.getItem("nerve-theme"); if(t) root.dataset.theme=t;}catch(e){}
+$("#theme").onclick=()=>{root.dataset.theme=root.dataset.theme==="light"?"dark":"light";try{localStorage.setItem("nerve-theme",root.dataset.theme);}catch(e){}};
+$("#pwtoggle").onclick=()=>{const p=$("#password");const s=p.type==="password";p.type=s?"text":"password";$("#pwtoggle").textContent=s?"HIDE":"SHOW";};
+
+function showErr(m){const e=$("#err");e.textContent=m;e.classList.add("on");}
+function clearErr(){$("#err").classList.remove("on");}
+function store(tok){try{localStorage.setItem("nerve_token",tok);}catch(e){}}
+function go(){const next=new URLSearchParams(location.search).get("next");location.href=next&&next.startsWith("/")?next:"/";}
+
+// SSO redirect lands back here with the token in the URL fragment
+(function captureSso(){const h=new URLSearchParams(location.hash.slice(1));const t=h.get("sso_token");if(t){store(t);history.replaceState(null,"","/login");go();}})();
+
+// If already signed in, skip the form
+(async function already(){try{const t=localStorage.getItem("nerve_token");if(!t)return;
+  const r=await fetch("/api/auth/me",{headers:{Authorization:"Bearer "+t}});if(r.ok)go();}catch(e){}})();
+
+// Render available providers (local always; SSO + demo per config)
+(async function providers(){try{
+  const r=await fetch("/api/auth/providers");if(!r.ok)return;const p=await r.json();
+  if(p.oidc&&p.oidc.enabled){$("#ssoBlock").style.display="block";$("#ssoLabel").textContent=p.oidc.label||"Single Sign-On";}
+  if(p.demo){$("#demoBlock").style.display="block";}
+}catch(e){/* standalone/demo build — no backend: offer the live demo console */
+  STANDALONE=true;$("#demoBlock").style.display="block";
+  $("#cardsub").textContent="Preview of the production sign-in. Open the demo console to explore.";
+}})();
+
+$("#loginForm").addEventListener("submit", async e=>{
+  e.preventDefault();clearErr();
+  const btn=$("#submit");btn.disabled=true;const old=btn.innerHTML;btn.innerHTML='<span class="spin"></span>Signing in…';
+  try{
+    const r=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({username:$("#username").value.trim(),password:$("#password").value})});
+    if(r.ok){const d=await r.json();store(d.token);go();return;}
+    if(r.status===429){showErr("Too many attempts — this account is temporarily locked. Try again shortly.");}
+    else if(r.status===401){showErr("Invalid username or password.");}
+    else{showErr("Sign-in failed ("+r.status+"). Check the server and try again.");}
+  }catch(err){showErr("Cannot reach the server. If you're viewing the demo build, there is no login backend.");}
+  btn.disabled=false;btn.innerHTML=old;
+});
+
+$("#ssoBtn").onclick=()=>{location.href="/api/auth/oidc/login";};
+$("#demoBtn").onclick=async()=>{clearErr();
+  if(STANDALONE){location.href=DEMO_CONSOLE_URL;return;}
+  try{
+    const r=await fetch("/api/auth/demo",{method:"POST"});
+    if(r.ok){const d=await r.json();store(d.token);go();return;}
+    showErr("Demo access is disabled on this deployment.");
+  }catch(e){location.href=DEMO_CONSOLE_URL;}};
+</script>
+</body>
+</html>

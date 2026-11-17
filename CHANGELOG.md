@@ -2,6 +2,27 @@
 
 All notable changes to this product. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
 
+## [1.11.0] — 2026-11-17
+### Added — enterprise web-GUI login (JWT sessions, RBAC, OIDC SSO, demo access)
+- **Authentication stack** (`backend/app/auth.py`): PBKDF2-HMAC-SHA256 password hashing (stdlib, no
+  external crypto dep), signed **JWT** session tokens (PyJWT/HS256), per-account failed-attempt
+  **lockout**, and a config/env **user store** (`config/engine/users.yaml`, hashed). Integrated into
+  `security.principal` so a session JWT is accepted exactly like an API key — all existing RBAC holds.
+- **Enterprise SSO** — optional **OpenID Connect** authorization-code flow (Entra ID, Okta, Keycloak…),
+  config-driven and air-gap-safe (inert unless enabled); maps an IdP group claim to a NERVE role.
+- **Auth API** — `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`,
+  `GET /api/auth/providers`, `POST /api/auth/demo`, `GET /api/auth/oidc/login` + `/callback`. SSE stream
+  accepts `?access_token=` (EventSource can't set headers). All sign-ins audited.
+- **Login web GUI** (`frontend/login.html`) — enterprise split-screen sign-in: local credentials, SSO
+  button, one-click read-only demo. Served at `/login`; the console redirects there when auth is on and
+  no session is present, attaches the Bearer token to every API call, and shows the signed-in user +
+  sign-out. Standalone/demo build stays open and ungated.
+- **CLI** — `nervectl user add|list|passwd|role|disable|enable|hash` for operator management.
+- **Deploy** — `NERVE_JWT_SECRET` (required in prod), `NERVE_DEMO_LOGIN`, and `NERVE_OIDC_*` wired into
+  `.env.example` + `deploy/docker-compose.prod.yml`. New guide: `docs/AUTHENTICATION.md` (6-step prod login).
+- Seeded demo users (admin/analyst/responder/viewer) — **change before production**.
+- Tests: full suite **165 passed** (+9). Version → 1.11.0.
+
 ## [1.10.0] — 2026-11-17
 ### Added — protocol recognition catalog (deep-DPI + identification tiers, 800+ recognized)
 - **Two-tier protocol model** (`config/engine/protocol_catalog.yaml`, `backend/app/catalog.py`) — the

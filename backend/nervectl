@@ -203,6 +203,92 @@ def cmd_export_compliance(args):
         print(text)
 
 
+_USERS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "engine", "users.yaml")
+_USERS_HEADER = """\
+# ============================================================================
+#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
+#  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+#
+#  Local credential store for the web GUI / API login (JWT sessions).
+#  Passwords are PBKDF2-HMAC-SHA256 hashes (never plaintext). Manage with:
+#    ./nervectl user add <username> --role <role>
+#    ./nervectl user passwd <username>
+#    ./nervectl user list | disable <u> | enable <u>
+#  >>> CHANGE THE SEEDED DEMO PASSWORDS BEFORE PRODUCTION <<<
+# ============================================================================
+"""
+
+
+def _load_users():
+    import yaml
+    try:
+        with open(_USERS_PATH) as fh:
+            d = yaml.safe_load(fh) or {}
+        return d.get("users", []) or []
+    except FileNotFoundError:
+        return []
+
+
+def _save_users(users):
+    lines = [_USERS_HEADER, "users:"]
+    for u in users:
+        lines.append(f"  - username: {u['username']}")
+        lines.append(f"    name: \"{u.get('name', u['username'])}\"")
+        lines.append(f"    email: {u.get('email', '')}")
+        lines.append(f"    role: {u.get('role', 'viewer')}")
+        lines.append(f"    disabled: {str(bool(u.get('disabled', False))).lower()}")
+        lines.append(f"    password: {u['password']}")
+    with open(_USERS_PATH, "w") as fh:
+        fh.write("\n".join(lines) + "\n")
+
+
+def _get_password(args):
+    if getattr(args, "password", None):
+        sys.stderr.write("warning: --password on the command line can leak via shell history\n")
+        return args.password
+    import getpass
+    p1 = getpass.getpass("New password: ")
+    if p1 != getpass.getpass("Confirm password: "):
+        print("passwords do not match", file=sys.stderr); sys.exit(1)
+    if len(p1) < 10:
+        print("password must be at least 10 characters", file=sys.stderr); sys.exit(1)
+    return p1
+
+
+def cmd_user(args):
+    from app import auth
+    users = _load_users()
+    idx = {u["username"].lower(): i for i, u in enumerate(users)}
+    action = args.action
+    if action == "list":
+        print(f"{'USERNAME':<16}{'ROLE':<12}{'DISABLED':<10}NAME")
+        for u in users:
+            print(f"{u['username']:<16}{u.get('role','viewer'):<12}{str(bool(u.get('disabled'))).lower():<10}{u.get('name','')}")
+        return
+    if action == "hash":
+        print(auth.hash_password(_get_password(args))); return
+    if action == "add":
+        if args.username.lower() in idx:
+            print(f"user '{args.username}' already exists (use passwd)", file=sys.stderr); sys.exit(1)
+        users.append({"username": args.username, "name": args.name or args.username,
+                      "email": args.email or "", "role": args.role, "disabled": False,
+                      "password": auth.hash_password(_get_password(args))})
+        _save_users(users); print(f"added user '{args.username}' (role {args.role})"); return
+    # mutate existing
+    if args.username.lower() not in idx:
+        print(f"no such user '{args.username}'", file=sys.stderr); sys.exit(1)
+    u = users[idx[args.username.lower()]]
+    if action == "passwd":
+        u["password"] = auth.hash_password(_get_password(args)); print(f"password updated for '{u['username']}'")
+    elif action == "disable":
+        u["disabled"] = True; print(f"disabled '{u['username']}'")
+    elif action == "enable":
+        u["disabled"] = False; print(f"enabled '{u['username']}'")
+    elif action == "role":
+        u["role"] = args.role; print(f"role of '{u['username']}' set to {args.role}")
+    _save_users(users)
+
+
 def main():
     ap = argparse.ArgumentParser(prog="nervectl", description="NERVE Cortex engine control")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -223,6 +309,20 @@ def main():
     pe.add_argument("--fmt", default="md", choices=["md", "markdown", "csv", "html", "json"])
     pe.add_argument("-o", "--out", default=None)
     pe.set_defaults(fn=cmd_export_compliance)
+    # user management for the GUI/API login
+    pu = sub.add_parser("user", help="manage GUI/API login users")
+    usub = pu.add_subparsers(dest="action", required=True)
+    for act in ("add", "passwd", "disable", "enable", "role"):
+        sp = usub.add_parser(act)
+        sp.add_argument("username")
+        if act in ("add", "role"):
+            sp.add_argument("--role", default="viewer", choices=["viewer", "analyst", "responder", "admin"])
+        if act in ("add", "passwd"):
+            sp.add_argument("--name", default=""); sp.add_argument("--email", default="")
+            sp.add_argument("--password", default="")
+    usub.add_parser("list")
+    ph = usub.add_parser("hash"); ph.add_argument("--password", default="")
+    pu.set_defaults(fn=cmd_user)
     args = ap.parse_args()
     args.fn(args)
 

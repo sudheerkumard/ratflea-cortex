@@ -10,18 +10,19 @@ Docs: http://localhost:8000/api/docs
 from __future__ import annotations
 import asyncio
 import os
+import secrets
 import threading
 from collections import deque
 from datetime import datetime, timezone
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from typing import Any
 from . import (data, engine, reports, agent, nerve_config, security, store, ingest,
-               adapters, intel, hunt, onboarding, compliance_export, ops, segmentation, catalog)
+               adapters, intel, hunt, onboarding, compliance_export, ops, segmentation, catalog, auth)
 
 ops.configure_logging()
 
@@ -853,6 +854,95 @@ def integrations():
     return {"count": flat, "catalog": data.INTEGRATIONS}
 
 
+# ----------------------------------------------------------------- authentication (GUI/API login)
+class LoginBody(BaseModel):
+    username: str
+    password: str
+
+
+def _client_ip(request: Request) -> str:
+    return (request.client.host if request.client else "") or "?"
+
+
+@app.get("/api/auth/providers")
+def auth_providers():
+    """What the login page should render (local form, SSO button, demo button)."""
+    return auth.providers()
+
+
+@app.post("/api/auth/login")
+def auth_login(body: LoginBody, request: Request):
+    """Exchange username + password for a signed JWT session token."""
+    try:
+        user = auth.authenticate(body.username, body.password, client=_client_ip(request))
+    except PermissionError as e:
+        raise HTTPException(status_code=429, detail=str(e))
+    if not user:
+        STORE.append_audit("auth", "login.fail", f"user={body.username[:40]}")
+        raise HTTPException(status_code=401, detail="invalid username or password")
+    tok = auth.issue_token(user, via="local")
+    STORE.append_audit(user["username"], "login.ok", f"role={user['role']}")
+    return tok
+
+
+@app.post("/api/auth/demo")
+def auth_demo():
+    """One-click read-only demo session for customer walkthroughs (if enabled)."""
+    if not auth.demo_enabled():
+        raise HTTPException(status_code=404, detail="demo login is disabled")
+    tok = auth.issue_token(auth.demo_user(), via="demo")
+    STORE.append_audit("demo", "login.demo", "role=viewer")
+    return tok
+
+
+@app.get("/api/auth/me")
+def auth_me(authorization: str = Header(None)):
+    """Return the current session's identity (decoded from the Bearer token)."""
+    tok = authorization[7:].strip() if authorization and authorization.lower().startswith("bearer ") else ""
+    p = auth.decode_token(tok) if tok else None
+    if not p:
+        raise HTTPException(status_code=401, detail="no valid session")
+    return {"username": p.get("sub"), "name": p.get("name"), "email": p.get("email"),
+            "role": p.get("role"), "via": p.get("via"),
+            "permissions": (nerve_config.SECURITY.get("auth", {}).get("rbac", {}) or {}).get(p.get("role"), [])}
+
+
+@app.post("/api/auth/logout")
+def auth_logout():
+    """Stateless logout — the client discards the token. (Short TTLs bound exposure.)"""
+    return {"ok": True}
+
+
+@app.get("/api/auth/oidc/login")
+def auth_oidc_login():
+    """Begin the enterprise SSO (OIDC) authorization-code flow."""
+    if not auth.oidc_enabled():
+        raise HTTPException(status_code=404, detail="SSO is not configured")
+    state = secrets.token_urlsafe(24)
+    url = auth.oidc_authorize_url(state)
+    resp = RedirectResponse(url, status_code=302)
+    resp.set_cookie("nerve_oidc_state", state, max_age=600, httponly=True, samesite="lax", secure=True)
+    return resp
+
+
+@app.get("/api/auth/oidc/callback")
+def auth_oidc_callback(code: str = "", state: str = "", request: Request = None):
+    """SSO callback — exchange the code, mint a NERVE session, hand it to the GUI."""
+    if not auth.oidc_enabled():
+        raise HTTPException(status_code=404, detail="SSO is not configured")
+    expect = request.cookies.get("nerve_oidc_state") if request else None
+    if not code or not state or (expect and state != expect):
+        raise HTTPException(status_code=400, detail="invalid SSO state")
+    try:
+        user = auth.oidc_exchange(code)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail=f"SSO exchange failed: {e}")
+    tok = auth.issue_token(user, via="sso")
+    STORE.append_audit(user.get("username", "sso"), "login.sso", f"role={user.get('role')}")
+    # hand the token to the GUI via URL fragment (never logged, not sent to the server)
+    return RedirectResponse(f"/login#sso_token={tok['token']}", status_code=302)
+
+
 # ----------------------------------------------------------------- static demo UI
 def _find_frontend():
     here = os.path.dirname(__file__)
@@ -869,5 +959,10 @@ if _FRONTEND:
     @app.get("/")
     def home():
         return FileResponse(os.path.join(_FRONTEND, "index.html"))
+
+    @app.get("/login")
+    def login_page():
+        p = os.path.join(_FRONTEND, "login.html")
+        return FileResponse(p) if os.path.exists(p) else FileResponse(os.path.join(_FRONTEND, "index.html"))
 
     app.mount("/app", StaticFiles(directory=_FRONTEND, html=True), name="frontend")

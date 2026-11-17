@@ -46,6 +46,7 @@ invariants**, **physics-residual detection**, and **simulate-before-act** OT-saf
 | **Threat intel** | live STIX 2.x / TAXII 2.1 / MISP feed loaders, runtime IoC matching, actor attribution (air-gapped-safe) |
 | **Collection** | **NERVE-PS** native passive sensor (GA) — SPAN/TAP + PCAP, 19 protocols; sensor-agnostic adapters (Nozomi/Claroty/Dragos/CEF) |
 | **Platform** | config-driven engine, plugin marketplace (33 connectors), hot + object-store cold storage tiering |
+| **Access** | web-GUI login — JWT sessions, 4-role RBAC, enterprise **OIDC SSO**, lockout + audit; service-account API keys ([`docs/AUTHENTICATION.md`](docs/AUTHENTICATION.md)) |
 
 ## Quickstart
 

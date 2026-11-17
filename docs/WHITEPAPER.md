@@ -9,7 +9,7 @@ industrial environment: safety. Its defining idea is simple to state and hard to
 a human or an AI can extend continuously, wrapped by a set of safety guarantees that <strong>no update can
 weaken.</strong> This paper explains how that works, where the platform is strong, and — just as important —
 what it does not do.</p>
-<p>This edition reflects the platform at <strong>version 1.10.0</strong>: a two-tier <strong>protocol
+<p>This edition reflects the platform at <strong>version 1.11.0</strong>: a two-tier <strong>protocol
 recognition catalog</strong> (812 recognized — 19 deep-DPI + identification + device profiles), the native
 <strong>NERVE-PS passive sensor</strong> (GA), live <strong>STIX/TAXII &amp; MISP</strong> threat-intel feed
 loaders, <strong>hot + object-store cold storage tiering</strong>, config-driven physics models, sensor-agnostic ingestion,
@@ -397,7 +397,7 @@ conversation or request a pilot, visit **www.nervesecu.co.in**.
 <b>About.</b> NERVE Cortex is a proprietary OT/IIoT/IoT security platform created by Sudheer Kumar, Security
 Architect, as part of the NERVE platform (<b>www.nervesecu.co.in</b>), delivered entirely within the
 customer's environment.<br><br>
-<i>Proprietary &amp; Confidential · NERVE Cortex · Platform v1.10.0 · 2026. Provided for evaluation. Screenshots
+<i>Proprietary &amp; Confidential · NERVE Cortex · Platform v1.11.0 · 2026. Provided for evaluation. Screenshots
 are from the live console on a demonstration dataset. Statistics are attributed to their sources and dated;
 comparative statements reflect NERVE Cortex's own assessment and are not certified third-party benchmarks.<br><br>
 <b>Trademarks &amp; data.</b> NERVE™ and NERVE Cortex™ are trademarks of Sudheer Kumar. All other vendor,
