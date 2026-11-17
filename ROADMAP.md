@@ -2,8 +2,11 @@
 
 > Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. Indicative, not a commitment.
 
-## Now (shipped — v1.2)
-- Config-driven engine, 6 detection engines, 62 rules, correlation + ICS kill chain + attack path.
+## Now (shipped — v1.9)
+- **NERVE-PS native passive sensor** (GA): read-only SPAN/TAP + PCAP decode via a canonical OT wire decoder (`app.wire`), 19 protocols incl. VLAN-tagged GOOSE/SV/EtherCAT/PROFINET/POWERLINK; forwards NERVE telemetry to the collector (`/api/ingest/telemetry`); runnable CLI `sensor/nerve-ps`; air-gapped side-load supported.
+- **Live STIX 2.x / TAXII 2.1 / MISP feed loaders** wired into the intel scheduler: push or fetch indicators, dedup-merge into runtime matching with actor attribution (`/api/intel/feeds/load`) — replaces the no-network default; air-gapped-safe.
+- **Tiered persistence**: OpenSearch (or SQL) hot tier + immutable object-store cold tier (S3/MinIO or local), age/size rollover policy, read-through restore (`/api/store/archive`).
+- Config-driven engine, 8 detection engines, 261 rules, 19 protocols, full ATT&CK-for-ICS universe, correlation + ICS kill chain + attack path.
 - Agentic AI (autonomous investigation, predictive next-move, NLQ), OT-safe SOAR (tiers, simulate-before-act).
 - 28-view console, coverage science, compliance (62443 / NERC CIP), CISO dashboard.
 - Security: auth + 4-role RBAC, TLS, hardened containers, data-security docs.
@@ -19,10 +22,9 @@
 - **Segmentation Assurance**: Intent × Permitted × Observed three-plane reconciliation; Palo Alto / Cisco ASA / FortiGate / Juniper SRX config parsers; rule→file→line path analysis; scheduled config collection.
 
 ## Next
-- Native **NERVE-PS passive sensor** GA (phases in the sensor spec).
 - **SSO/OIDC + SCIM** for enterprise identity; per-tenant RBAC.
-- Persistence adapters hardened for scale (OpenSearch hot + object-store cold tiering).
-- Live STIX/TAXII & MISP feed loaders wired into the intel scheduler (replace the no-network default).
+- NERVE-PS sensor fleet management (health, enrollment, config push) and hardware reference build.
+- Original adversary intelligence (tracked-group profiles) to complement consumed STIX/TAXII/MISP feeds.
 
 ## Later
 - Multi-site / **MSSP multi-tenancy** and regional collectors.

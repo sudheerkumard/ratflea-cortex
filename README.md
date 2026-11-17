@@ -42,7 +42,9 @@ invariants**, **physics-residual detection**, and **simulate-before-act** OT-saf
 | **Coverage science** | live ATT&CK-ICS %, adversary-TTP %, capability matrix vs the market |
 | **Console** | 30 operational views incl. live alerts, network map, threat hunting, CISO dashboard |
 | **Governance** | IEC 62443 & NERC CIP mapping, tamper-evident audit, RBAC, reports (JSON/MD/CSV) |
-| **Platform** | config-driven engine, plugin marketplace (33 connectors), native passive sensor |
+| **Threat intel** | live STIX 2.x / TAXII 2.1 / MISP feed loaders, runtime IoC matching, actor attribution (air-gapped-safe) |
+| **Collection** | **NERVE-PS** native passive sensor (GA) — SPAN/TAP + PCAP, 19 protocols; sensor-agnostic adapters (Nozomi/Claroty/Dragos/CEF) |
+| **Platform** | config-driven engine, plugin marketplace (33 connectors), hot + object-store cold storage tiering |
 
 ## Quickstart
 
@@ -75,9 +77,18 @@ Set the backend in [`config/nerve.config.yaml`](config/nerve.config.yaml) (`stor
 | `memory` | demo/PoC (default) | — |
 | `sql` | production | `DATABASE_URL=postgresql+psycopg://…` (PostgreSQL; SQLite for dev) |
 | `opensearch` | search tier | `OPENSEARCH_URL=https://…` |
-Persists analysis snapshots + a tamper-evident audit trail; queryable at `/api/store/*`. Falls back to
-memory if the backend is unreachable, so a deployment never hard-fails on storage. See
-[`docs/STORAGE.md`](docs/STORAGE.md).
+| `tiered` | hot search + object-store cold | `NERVE_HOT_STORE=opensearch` · `NERVE_COLD_BUCKET=…` (S3/MinIO) or local dir |
+Persists analysis snapshots + a tamper-evident audit trail; queryable at `/api/store/*`. The `tiered`
+backend ages runs out of the hot tier by count/age and keeps immutable copies in the cold tier for the
+full retention horizon, restored on demand (`/api/store/archive`). Falls back to memory if the backend is
+unreachable, so a deployment never hard-fails on storage. See [`docs/STORAGE.md`](docs/STORAGE.md).
+
+### Native passive sensor (NERVE-PS)
+```bash
+./sensor/nerve-ps capture.pcap --collector https://cortex.local/api/ingest/telemetry --api-key $NERVE_KEY
+```
+Read-only SPAN/TAP or PCAP decode to NERVE telemetry; forwards to the collector (or `--out` for
+air-gapped side-load). See [`docs/NERVE_PASSIVE_SENSOR_SPEC.md`](docs/NERVE_PASSIVE_SENSOR_SPEC.md).
 
 ## Security
 Secure by default: API-key/bearer **auth + 4-role RBAC**, TLS 1.2+, security headers, non-root read-only

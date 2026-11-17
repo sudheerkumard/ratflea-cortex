@@ -21,7 +21,7 @@ product:
   proprietary: true
   license: proprietary
   patent_status: patent application in preparation
-  version: 1.8.0
+  version: 1.9.0
   tagline: One platform for OT, IIoT and IoT - detection, exposure and response
 
 branding:
@@ -138,11 +138,23 @@ security:
 # backend: opensearch with OPENSEARCH_URL. Selection falls back to memory if the
 # chosen backend is unreachable, so a deployment never hard-fails on storage.
 storage:
-  backend: memory                # memory | sql | opensearch  (env NERVE_STORE overrides)
+  backend: memory                # memory | sql | opensearch | tiered  (env NERVE_STORE overrides)
   # dsn: postgresql+psycopg://cortex:***@db:5432/cortex   # or env DATABASE_URL
   # url: https://opensearch:9200                          # or env OPENSEARCH_URL
   retention_days: 365            # evidence retention (NERC CIP / NIS2 / IEC 62443)
   tiers: [hot, warm, cold, archive]
+  # 'tiered' = hot search tier + immutable object-store cold tier. Runs age out of
+  # the hot tier by count/age; the cold tier keeps them for the full retention
+  # horizon and serves them back on /api/store/archive/restore (read-through).
+  hot: opensearch                # hot backend: opensearch | sql   (env NERVE_HOT_STORE)
+  cold:
+    # bucket: nerve-cold          # S3/MinIO bucket (env NERVE_COLD_BUCKET); omit → local object dir
+    # endpoint: https://minio:9000   # S3-compatible endpoint (env NERVE_COLD_ENDPOINT)
+    prefix: nerve/cold           # object key prefix (env NERVE_COLD_PREFIX)
+    path: ./nerve-cold           # local object dir when no bucket (env NERVE_COLD_PATH)
+  policy:
+    max_hot_runs: 50             # keep newest N runs hot (env NERVE_HOT_MAX_RUNS)
+    max_hot_age_days: 7          # roll runs older than this to cold (env NERVE_HOT_MAX_AGE_DAYS)
 
 # ------------------------------------------------------------------ ingestion
 # Real-time streaming ingestion. 'off' (default) uses loaded scenarios; set a

@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work; patent
+application in preparation.
+
+NERVE-PS — native passive OT sensor (CLI).
+
+A read-only sensor that observes OT traffic from a SPAN/TAP interface or a capture
+file, decodes it to NERVE normalized telemetry (app.wire), and forwards it to the
+NERVE collector (/api/ingest/telemetry). It never transmits to the monitored
+network. Air-gapped deployments can emit telemetry to stdout or a file and
+side-load it.
+
+Examples:
+  # decode a capture and print NERVE telemetry (no network)
+  ./sensor/nerve-ps capture.pcap
+
+  # decode a capture and forward to a collector
+  ./sensor/nerve-ps capture.pcap --collector https://cortex.local/api/ingest/telemetry --api-key $NERVE_KEY
+
+  # live span port (requires capture privilege), 60s, forward
+  sudo ./sensor/nerve-ps --live --iface eth1 --timeout 60 --collector https://cortex.local/api/ingest/telemetry --api-key $NERVE_KEY
+"""
+import argparse
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "backend"))
+from app import sensor  # noqa: E402
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="nerve-ps", description="NERVE-PS passive OT sensor")
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("pcap", nargs="?", help="capture file to decode (PCAP/PCAPNG)")
+    src.add_argument("--live", action="store_true", help="sniff a live interface (read-only)")
+    ap.add_argument("--iface", default="", help="interface for --live (e.g. eth1)")
+    ap.add_argument("--count", type=int, default=0, help="live: stop after N packets (0 = unlimited)")
+    ap.add_argument("--timeout", type=int, default=0, help="live: stop after N seconds")
+    ap.add_argument("--bpf", default="", help="live: BPF capture filter")
+    ap.add_argument("--max", type=int, default=100000, help="file: cap packets read")
+    ap.add_argument("--collector", default=os.environ.get("NERVE_COLLECTOR", ""),
+                    help="collector URL (…/api/ingest/telemetry); omit to emit telemetry only")
+    ap.add_argument("--api-key", default=os.environ.get("NERVE_API_KEY", ""),
+                    help="API key for the collector (X-API-Key)")
+    ap.add_argument("--sensor-id", default="nerve-ps", help="sensor id reported to the collector")
+    ap.add_argument("--out", default="", help="write decoded telemetry to a file (air-gapped side-load)")
+    ap.add_argument("--quiet", action="store_true", help="do not print telemetry lines")
+    a = ap.parse_args()
+
+    if a.live and not a.iface:
+        ap.error("--live requires --iface")
+
+    stats = {"packets": 0, "decoded": 0, "forwarded": 0, "protocols": {}}
+    if a.live:
+        lines = sensor.sniff_live(a.iface, a.count, a.timeout, a.bpf, stats=stats)
+    else:
+        lines = sensor.read_pcap(a.pcap, max_packets=a.max, stats=stats)
+
+    if a.out:
+        with open(a.out, "w") as fh:
+            fh.write("\n".join(lines) + ("\n" if lines else ""))
+    if not a.quiet and not a.out:
+        for ln in lines:
+            print(ln)
+
+    if a.collector and lines:
+        sent = sensor.forward(lines, a.collector, a.api_key, stats=stats)
+        sys.stderr.write(f"[nerve-ps] forwarded {sent}/{len(lines)} telemetry lines to collector\n")
+
+    summary = {k: stats[k] for k in ("packets", "decoded", "forwarded", "protocols")}
+    sys.stderr.write("[nerve-ps] " + json.dumps(summary) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

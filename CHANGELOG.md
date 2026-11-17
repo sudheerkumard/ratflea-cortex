@@ -2,6 +2,30 @@
 
 All notable changes to this product. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
 
+## [1.9.0] — 2026-11-17
+### Added — NERVE-PS passive sensor GA · live STIX/TAXII/MISP feeds · hot+cold tiered storage
+- **NERVE-PS native passive sensor (GA)** — read-only SPAN/TAP + PCAP decode via a canonical
+  OT wire decoder (`backend/app/wire.py`) shared with the validation harness; sensor runtime
+  (`backend/app/sensor.py`: `decode_packets`/`read_pcap`/`sniff_live`/`forward`) and runnable CLI
+  `sensor/nerve-ps`. Forwards NERVE normalized telemetry to the collector
+  (`POST /api/ingest/telemetry`), closing the sensor→engine→console loop; air-gapped side-load
+  (`--out`) supported. `samples/validation/decode_pcap.py` now imports the shared decoder (single
+  source of truth).
+- **Live threat-intel feed loaders** — STIX 2.x, TAXII 2.1, and MISP parsing
+  (`backend/app/feeds.py`) wired into the intel scheduler (`backend/app/intel.py`): push or fetch
+  indicators, dedup-merge into runtime IoC matching with actor attribution; endpoints
+  `POST /api/intel/feeds/load` and `GET /api/intel/feeds`. Air-gapped-safe (push content in);
+  replaces the no-network default.
+- **Tiered persistence** — `TieredStore` (`backend/app/store.py`): OpenSearch/SQL **hot** tier +
+  immutable object-store **cold** tier (`ColdArchive`: S3/MinIO via boto3, or local object dir),
+  gzip-compressed write-once run snapshots, age/size **rollover** policy, and read-through
+  **restore**. Endpoints `GET /api/store/archive`, `POST /api/store/archive/restore`. Config
+  `storage.backend: tiered` with `hot`/`cold`/`policy` blocks.
+- **Market positioning** — `docs/MARKET_POSITIONING.md`: honest 2026 comparison against Dragos,
+  Claroty, Nozomi, Microsoft Defender for IoT, Tenable OT, Armis, TXOne (strengths + real gaps).
+- Docs/diagrams refreshed to v1.9.0 (whitepaper PDF rebuilt, roadmap + architecture diagrams,
+  ROADMAP.md, guide). Tests: full suite **147 passed** (+23). Version → 1.9.0.
+
 ## [1.8.0] — 2026-11-17
 ### Added — real-PCAP decode-and-validate + new protocols/vendors + IP compliance
 - **PCAP decode-and-validate harness** (`samples/validation/decode_pcap.py`,

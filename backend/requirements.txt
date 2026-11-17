@@ -6,6 +6,8 @@ httpx==0.28.1
 PyYAML>=6.0
 SQLAlchemy>=2.0,<3
 psycopg[binary]>=3.2        # PostgreSQL driver — storage.backend: sql (DATABASE_URL)
-# opensearch-py>=2.6        # optional — storage.backend: opensearch (OPENSEARCH_URL)
+# opensearch-py>=2.6        # optional — storage.backend: opensearch/tiered hot tier (OPENSEARCH_URL)
+# boto3>=1.34               # optional — storage.backend: tiered cold tier on S3/MinIO (NERVE_COLD_BUCKET)
+# scapy>=2.8                # optional — NERVE-PS passive sensor live/pcap decode (sensor/nerve-ps)
 # paho-mqtt>=2.1            # optional — ingestion.source: mqtt
 # kafka-python>=2.0         # optional — ingestion.source: kafka

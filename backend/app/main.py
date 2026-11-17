@@ -193,6 +193,32 @@ def store_audit(limit: int = 100):
     return STORE.audit(limit)
 
 
+@app.get("/api/store/archive")
+def store_archive(limit: int = 500):
+    """Cold-tier (object-store) archive manifest — runs retained beyond the hot window.
+    Empty on non-tiered backends."""
+    if not hasattr(STORE, "archive_list"):
+        return {"tiered": False, "archived": []}
+    runs = STORE.archive_list(limit)
+    return {"tiered": True, "count": len(runs), "archived": runs}
+
+
+class RestoreBody(BaseModel):
+    run_id: str
+
+
+@app.post("/api/store/archive/restore", dependencies=[Depends(security.require_role("admin"))])
+def store_archive_restore(body: RestoreBody):
+    """Restore an archived run from the cold tier back into the hot tier for querying."""
+    if not hasattr(STORE, "restore_run"):
+        raise HTTPException(400, "archive/restore requires the tiered storage backend")
+    manifest = STORE.restore_run(body.run_id)
+    if not manifest:
+        raise HTTPException(404, f"run {body.run_id} not found in cold archive")
+    STORE.append_audit("api", "store.archive.restore", body.run_id)
+    return {"restored": body.run_id, "manifest": manifest}
+
+
 # ----------------------------------------------------------------- live streaming API
 @app.on_event("startup")
 async def _start_streaming():
@@ -281,6 +307,27 @@ def ingest_adapter(body: AdapterBody):
     STORE.append_audit("api", f"ingest.adapter:{body.vendor.lower()}", f"{len(lines)} line(s)")
     return {"vendor": body.vendor.lower(), "normalized": len(lines),
             "lines": lines, "new_alerts": new_alerts, "stats": ingest.HUB.stats}
+
+
+class TelemetryBody(BaseModel):
+    lines: str                       # NERVE normalized telemetry (newline-separated), from app.wire
+    sensor: str = "nerve-ps"         # reporting sensor id (feed label on the live stream)
+
+
+@app.post("/api/ingest/telemetry", dependencies=[Depends(security.require_role("responder"))])
+def ingest_telemetry(body: TelemetryBody):
+    """Collector endpoint for the native NERVE-PS passive sensor. It decodes OT traffic
+    to NERVE normalized telemetry (app.wire) and forwards it here; each line streams
+    through the engine and onto the live console — closing the sensor→engine→console loop."""
+    feed = f"sensor:{(body.sensor or 'nerve-ps').strip().lower()}"
+    n = alerts = 0
+    for line in body.lines.splitlines():
+        if line.strip():
+            alerts += _ingest_line(line.strip(), feed)
+            n += 1
+    STORE.append_audit("api", f"ingest.telemetry:{feed}", f"{n} line(s)")
+    return {"sensor": (body.sensor or "nerve-ps"), "ingested": n,
+            "new_alerts": alerts, "stats": ingest.HUB.stats}
 
 
 @app.get("/api/overview")
@@ -639,8 +686,32 @@ def intel_match(body: MatchBody):
 
 @app.post("/api/intel/refresh", dependencies=[Depends(security.require_role("admin"))])
 def intel_refresh():
-    """Force one threat-intel feed-refresh cycle."""
+    """Force one threat-intel feed-refresh cycle (loads STIX/TAXII/MISP feeds)."""
     return intel.refresh_once()
+
+
+class FeedLoadBody(BaseModel):
+    type: str = "stix"               # stix | taxii | misp
+    name: str = ""                   # optional feed name
+    content: str = ""                # a STIX bundle / TAXII envelope / MISP export (JSON)
+
+
+@app.post("/api/intel/feeds/load", dependencies=[Depends(security.require_role("admin"))])
+def intel_feed_load(body: FeedLoadBody):
+    """Push a STIX 2.x bundle, TAXII 2.1 envelope, or MISP export; its indicators are
+    parsed and merged into the live intel set (air-gapped-safe — no outbound needed)."""
+    feed = {"name": body.name or body.type, "type": body.type}
+    res = intel.load_feed(feed, content=body.content or None)
+    STORE.append_audit("api", "intel.feed.load", f"{body.type}: +{res.get('added', 0)}")
+    return res
+
+
+@app.get("/api/intel/feeds")
+def intel_feeds():
+    """Configured feeds + their last-refresh status."""
+    return {"feeds": intel.feeds(), "scheduler": intel.STATS,
+            "supported_loaders": __import__("app.feeds", fromlist=["SUPPORTED"]).SUPPORTED,
+            "indicators": len(intel.indicators())}
 
 
 # ----------------------------------------------------------------- NLQ hunting

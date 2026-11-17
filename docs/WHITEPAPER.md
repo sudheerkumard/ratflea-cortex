@@ -9,9 +9,11 @@ industrial environment: safety. Its defining idea is simple to state and hard to
 a human or an AI can extend continuously, wrapped by a set of safety guarantees that <strong>no update can
 weaken.</strong> This paper explains how that works, where the platform is strong, and — just as important —
 what it does not do.</p>
-<p>This edition reflects the platform at <strong>version 1.8.0</strong>: config-driven physics models,
-sensor-agnostic ingestion, threat-intelligence automation, natural-language hunting, guided onboarding,
-mapped compliance evidence, production-grade observability and <strong>Segmentation Assurance</strong> — all
+<p>This edition reflects the platform at <strong>version 1.9.0</strong>: the native <strong>NERVE-PS passive
+sensor</strong> (GA), live <strong>STIX/TAXII &amp; MISP</strong> threat-intel feed loaders, <strong>hot +
+object-store cold storage tiering</strong>, config-driven physics models, sensor-agnostic ingestion,
+natural-language hunting, guided onboarding, mapped compliance evidence, production-grade observability and
+<strong>Segmentation Assurance</strong> — all
 shipped and tested. We have tried to write the document we would want to receive as a buyer: evidence before
 claims, sourced statistics, honest limitations, real screenshots, and diagrams that show the mechanism rather
 than a marketing shape.</p>
@@ -380,7 +382,7 @@ conversation or request a pilot, visit **www.nervesecu.co.in**.
 <b>About.</b> NERVE Cortex is a proprietary OT/IIoT/IoT security platform created by Sudheer Kumar, Security
 Architect, as part of the NERVE platform (<b>www.nervesecu.co.in</b>), delivered entirely within the
 customer's environment.<br><br>
-<i>Proprietary &amp; Confidential · NERVE Cortex · Platform v1.8.0 · 2026. Provided for evaluation. Screenshots
+<i>Proprietary &amp; Confidential · NERVE Cortex · Platform v1.9.0 · 2026. Provided for evaluation. Screenshots
 are from the live console on a demonstration dataset. Statistics are attributed to their sources and dated;
 comparative statements reflect NERVE Cortex's own assessment and are not certified third-party benchmarks.<br><br>
 <b>Trademarks &amp; data.</b> NERVE™ and NERVE Cortex™ are trademarks of Sudheer Kumar. All other vendor,

@@ -28,6 +28,7 @@ _LOCK = threading.RLock()
 STATS = {"running": False, "cycles": 0, "last_refresh": None, "feeds": {}}
 _thread = None
 _stop = threading.Event()
+_RUNTIME: list = []          # indicators loaded at runtime from STIX/TAXII/MISP feeds
 
 
 def _intel() -> dict:
@@ -35,7 +36,41 @@ def _intel() -> dict:
 
 
 def indicators() -> list:
-    return _intel().get("indicators", []) or []
+    """Config (seed) indicators plus any loaded at runtime from live feeds."""
+    return (_intel().get("indicators", []) or []) + _RUNTIME
+
+
+def ingest_indicators(inds: list) -> int:
+    """Merge feed-loaded indicators into the runtime set (dedup by type+value). Returns added."""
+    have = {(i.get("type"), i.get("value")) for i in indicators()}
+    added = 0
+    with _LOCK:
+        for ind in inds or []:
+            key = (ind.get("type"), ind.get("value"))
+            if key in have:
+                continue
+            have.add(key)
+            _RUNTIME.append(ind)
+            added += 1
+    return added
+
+
+def load_feed(feed, content=None) -> dict:
+    """Load a feed (by dict or by configured name) via the feeds module, merging its
+    indicators into the runtime set and recording the result in the scheduler stats."""
+    from . import feeds as F
+    if isinstance(feed, str):
+        feed = next((f for f in feeds() if f.get("name") == feed), {"name": feed, "type": feed})
+    res = F.load_feed(feed, content=content)
+    added = ingest_indicators(res.pop("indicators", []) if res.get("status") == "loaded" else [])
+    res["added"] = added
+    with _LOCK:
+        STATS["feeds"][feed.get("name", res.get("type", "feed"))] = {
+            "type": res.get("type"), "status": res.get("status"),
+            "loaded": res.get("loaded", 0), "added": added,
+            "last_refresh": res.get("at", datetime.now(timezone.utc).isoformat()),
+            "indicators": len(indicators())}
+    return res
 
 
 def actors() -> dict:
@@ -158,18 +193,25 @@ def snapshot(result: dict | None = None) -> dict:
 
 # --------------------------------------------------------------------------- scheduler
 def refresh_once() -> dict:
-    """One feed-refresh cycle. No-network by default (air-gapped-safe): records a
-    refresh of each configured feed. A per-deployment loader can replace this to
-    pull STIX/TAXII, CISA KEV or MISP and extend data.INTEL at runtime."""
+    """One feed-refresh cycle. For STIX/TAXII/MISP feeds the loaders run (fetching a
+    real URL when outbound is allowed, otherwise awaiting a pushed export —
+    air-gapped-safe); other feed types are recorded. New indicators merge into the
+    runtime set and start matching immediately."""
+    from . import feeds as F
     now = datetime.now(timezone.utc).isoformat()
+    added = 0
+    for fd in feeds():
+        if (fd.get("type") or "").lower() in F.SUPPORTED:
+            added += load_feed(fd).get("added", 0)
+        else:
+            with _LOCK:
+                STATS["feeds"][fd.get("name", "feed")] = {
+                    "type": fd.get("type"), "status": "recorded", "last_refresh": now,
+                    "indicators": len(indicators())}
     with _LOCK:
-        for fd in feeds():
-            STATS["feeds"][fd.get("name", "feed")] = {
-                "type": fd.get("type"), "last_refresh": now,
-                "indicators": len(indicators())}
         STATS["cycles"] += 1
         STATS["last_refresh"] = now
-    return {"refreshed": len(feeds()), "at": now}
+    return {"refreshed": len(feeds()), "added": added, "at": now}
 
 
 def _loop(interval: float):
