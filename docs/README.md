@@ -1,9 +1,10 @@
 # RAT Flea Cortex™ — Documentation
 
-> Community Edition · © 2026 Sudheer Kumar · Apache-2.0
+> Open-core · Community Edition (Apache-2.0) + Enterprise · © 2026 Sudheer Kumar
 
 **Setting it up for the first time? → [GETTING_STARTED.md](GETTING_STARTED.md)** —
-the front-door walkthrough (install, first login, hardening, deploy).
+the front-door walkthrough for **both editions** (install, first login, hardening,
+deploy), with architecture diagrams.
 
 Start with the **[Product Overview](PRODUCT_OVERVIEW.md)** (2 pages) or the full
 **[Product & Technical Document](PRODUCT_DOCUMENT.md)**.
@@ -11,13 +12,12 @@ Start with the **[Product Overview](PRODUCT_OVERVIEW.md)** (2 pages) or the full
 ### Product
 | Doc | For |
 |---|---|
+| [GETTING_STARTED.md](GETTING_STARTED.md) | First-time setup for Community **and** Enterprise |
+| [ENTERPRISE.md](ENTERPRISE.md) | Enterprise edition — what it adds, how to enable it |
 | [PRODUCT_OVERVIEW.md](PRODUCT_OVERVIEW.md) | Executives / evaluators — the 2-page story |
-| [PRODUCT_DOCUMENT.md](PRODUCT_DOCUMENT.md) | Everything: architecture, invention, capabilities, source, requirements, data security |
-| [PATENT_PACKAGE.md](PATENT_PACKAGE.md) | **Complete filing package** — specification, claims, abstract, drawings, declarations, checklist |
-| [PATENT_FILING_GUIDE.md](PATENT_FILING_GUIDE.md) | Where & how to file online (India / US / PCT), forms, fees, Section 3(k) strategy |
-| [PATENT_DISCLOSURE.md](PATENT_DISCLOSURE.md) | Invention disclosure for patent counsel (claims, enablement, source map) |
-| PDFs | `NERVE_Cortex_Patent_Package.pdf` · `NERVE_Cortex_Patent_Disclosure.pdf` (filing-ready) |
-| [img/architecture.png](img/architecture.png) · [img/method-flow.png](img/method-flow.png) | Architecture (FIG.1) & core method flow (FIG.2) diagrams |
+| [PRODUCT_DOCUMENT.md](PRODUCT_DOCUMENT.md) | Everything: architecture, capabilities, source, requirements, data security |
+| [img/architecture.png](img/architecture.png) | Platform architecture |
+| [img/editions-architecture.png](img/editions-architecture.png) · [img/deployment-topology.png](img/deployment-topology.png) | Editions (open-core) & deployment topology |
 
 ### Architecture & engineering
 | Doc | For |

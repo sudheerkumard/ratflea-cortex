@@ -32,19 +32,27 @@ and ship it in your own stack.
 
 ## Community vs Enterprise
 
-| | **Community** (this repo, Apache-2.0) | **Enterprise** (separate) |
+RAT Flea Cortex is **open-core**: Community is the full single-site platform (this repo,
+Apache-2.0); Enterprise adds scale, governance and integration **on the same install** —
+a licence switch, not a separate product. See [`docs/ENTERPRISE.md`](docs/ENTERPRISE.md).
+
+![Editions (open-core)](docs/img/editions-architecture.png)
+
+| | **Community** (Apache-2.0) | **Enterprise** |
 |---|---|---|
 | Detection engines, 261 detections, full ATT&CK-for-ICS | ✅ | ✅ |
 | 812-protocol recognition catalog · NERVE-PS passive sensor | ✅ | ✅ |
 | Agentic AI investigation · OT-safe response · Segmentation Assurance | ✅ | ✅ |
 | Web GUI with login, 4-role RBAC, OIDC SSO | ✅ | ✅ |
-| Tiered hot/cold storage · STIX/TAXII/MISP feeds | ✅ | ✅ |
-| Multi-site / MSSP multi-tenancy · SSO SCIM provisioning | — | ✅ |
-| Managed threat-intel feed · priority support & SLAs | — | ✅ |
-| Signed releases, hardened images, compliance packs | — | ✅ |
+| Tiered hot/cold storage · STIX/TAXII/MISP feeds · single-site compliance export | ✅ | ✅ |
+| **Continuous Compliance & GRC** (NERC CIP incl. CIP-015-1, IEC 62443, NIS2, TSA, India CEA/CERT-In) | 🔒 | ✅ |
+| **Central multi-site management** · HA · cross-site correlation · MSSP multi-tenancy | 🔒 | ✅ |
+| **Private AI Copilot** (tenant-grounded · air-gapped local LLM) | 🔒 | ✅ |
+| Threat-intel feed · SIEM/XDR bridge · privileged remote access · exposure & attack paths | 🔒 | ✅ |
 
-The Community Edition is fully functional for a single site. Enterprise features are distributed separately
-under their own terms.
+Community is fully functional for a single site. Enterprise features are **listed (locked)
+in the Community console** so teams can see and preview the upgrade; enable them with
+`nervectl edition set Enterprise` — no reinstall, same data and config.
 
 ## Quickstart
 
@@ -99,7 +107,8 @@ See the architecture figure in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
 ## Documentation
 
-- **[First-time setup guide](docs/GETTING_STARTED.md)** — the front-door walkthrough
+- **[First-time setup guide](docs/GETTING_STARTED.md)** — the front-door walkthrough (both editions, with diagrams)
+- **[Enterprise edition](docs/ENTERPRISE.md)** — what it adds, how to enable it
 - [Architecture](docs/ARCHITECTURE.md) · [Product overview](docs/PRODUCT_OVERVIEW.md) · [Whitepaper](docs/WHITEPAPER.md)
 - [Authentication & login](docs/AUTHENTICATION.md) · [API reference](docs/API_REFERENCE.md) · [Storage](docs/STORAGE.md)
 - [Deployment](docs/DEPLOYMENT.md) · [Streaming ingestion](docs/STREAMING.md) · [Data security](docs/DATA_SECURITY.md)
