@@ -72,6 +72,10 @@ main{padding:16px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-a
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 main{padding-top:14px}
 .stack{display:flex;flex-direction:column;gap:14px}
+.appfoot{margin-top:26px;padding:16px 4px 2px;border-top:1px solid var(--line);font:11.5px/1.7 var(--mono);color:var(--muted);text-align:center}
+.appfoot .afl1 b{color:var(--fg);font-weight:600}
+.appfoot a{color:var(--accent);text-decoration:none}
+.appfoot a:hover{text-decoration:underline}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:16px;min-width:0}
 h2{font:600 19px/1.2 var(--display);letter-spacing:.03em;margin:0;text-wrap:balance}
 h3{font:600 14px/1.3 var(--display);letter-spacing:.05em;text-transform:uppercase;margin:0;color:var(--muted)}
@@ -349,6 +353,10 @@ svg [data-tip]{cursor:pointer}
    <div class="sitebox"><span class="live">LIVE</span> · <b>Riverside W&amp;P</b> (demo)<br>ATT&CK ICS <b>v19</b> · IEC 62443 · SOC 2</div>
   </header>
   <main id="view" class="stack"></main>
+  <footer class="appfoot">
+   <div class="afl1"><b>RAT Flea Cortex</b> · Product designed and developed by Sudheer Kumar · <a href="https://github.com/sudheerkumard/nerve-cortex" target="_blank" rel="noopener noreferrer">github.com/sudheerkumard/nerve-cortex</a></div>
+   <div class="afl2">© 2026 Sudheer Kumar · Open source (<a href="https://github.com/sudheerkumard/nerve-cortex/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0</a>) · <a href="https://nervesecu.co.in" target="_blank" rel="noopener noreferrer">RAT Flea Cyber</a></div>
+  </footer>
  </div>
 </div>
 <div id="drawer"></div>
