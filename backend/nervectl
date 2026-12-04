@@ -51,6 +51,33 @@ def cmd_status(_):
           f"(controller_write={nerve_config.SAFETY.get('controller_write')})")
 
 
+def cmd_edition(args):
+    from app import editions
+    action = getattr(args, "action", None) or "show"
+    if action == "show":
+        c = editions.catalog()
+        print(f"Edition: {c['edition']}  (enterprise={c['is_enterprise']}, licensed={c['licensed']})")
+        print(f"  enterprise features: {c['counts']['unlocked']}/{c['counts']['enterprise_total']} unlocked "
+              f"· P0={c['counts']['p0']} P1={c['counts']['p1']}")
+        for f in c["features"]:
+            mark = "✓ open " if not f["locked"] else "🔒 locked"
+            print(f"  {mark} [{f['tier']}] {f['key']:<9} {f['name']}")
+        if not c["is_enterprise"]:
+            print(f"  → unlock: set product.edition: Enterprise (or NERVE_EDITION=Enterprise) · "
+                  f"{c['upgrade']['site']}")
+        return
+    if action == "set":
+        want = (args.value or "").strip().lower()
+        ed = "Enterprise" if want.startswith("ent") else "Community"
+        root = nerve_config.ROOT
+        root.setdefault("product", {})["edition"] = ed
+        import os
+        path = os.path.join(nerve_config.config_dir(), "nerve.config.yaml")
+        nerve_config._write(path, root)
+        print(f"edition set to {ed} (config updated). Restart or reload to apply.")
+        return
+
+
 def cmd_validate(_):
     errs = []
     for r in data.RULES:
@@ -295,6 +322,11 @@ def main():
     ap = argparse.ArgumentParser(prog="nervectl", description="RAT Flea Cortex engine control")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status").set_defaults(fn=cmd_status)
+    ped = sub.add_parser("edition", help="show or set the edition (Community/Enterprise)")
+    edsub = ped.add_subparsers(dest="action")
+    edsub.add_parser("show")
+    eds = edsub.add_parser("set"); eds.add_argument("value", help="Community | Enterprise")
+    ped.set_defaults(fn=cmd_edition)
     sub.add_parser("validate").set_defaults(fn=cmd_validate)
     pr = sub.add_parser("rules"); pr.add_argument("--engine"); pr.set_defaults(fn=cmd_rules)
     pa = sub.add_parser("add-rule"); pa.add_argument("file"); pa.set_defaults(fn=cmd_add_rule)

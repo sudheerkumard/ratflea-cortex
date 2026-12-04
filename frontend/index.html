@@ -76,6 +76,27 @@ main{padding-top:14px}
 .appfoot .afl1 b{color:var(--fg);font-weight:600}
 .appfoot a{color:var(--accent);text-decoration:none}
 .appfoot a:hover{text-decoration:underline}
+/* --- enterprise (open-core upsell) --- */
+.enttag{font:700 8.5px/1 var(--mono);letter-spacing:1px;color:#06202e;background:var(--accent);border-radius:4px;padding:2px 5px;margin-left:6px;vertical-align:middle}
+.navlock{margin-left:auto;font-size:10px;opacity:.75;padding-left:8px}
+#tabs button{display:flex;align-items:center}
+.entbadge{display:inline-flex;align-items:center;gap:6px;font:700 10px/1 var(--mono);letter-spacing:1px;color:#06202e;background:linear-gradient(90deg,var(--accent),var(--cx5,#4bc0a6));border-radius:5px;padding:4px 9px}
+.enthero{background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 14%,var(--panel)),var(--panel) 62%);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;padding:20px}
+.enthero h2{margin:8px 0 4px;font-size:22px}
+.lockline{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font:600 12px/1 var(--mono)}
+.valgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:720px){.valgrid{grid-template-columns:1fr}}
+.valitem{display:flex;gap:9px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.valitem .vk{flex:0 0 18px;height:18px;border-radius:5px;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px}
+.entcta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn.entbtn{background:var(--accent);color:#06202e;border:none;font-weight:700}
+.edtable{width:100%;border-collapse:collapse;font-size:13px}
+.edtable th,.edtable td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.edtable th{color:var(--muted);font:600 11px/1 var(--mono);letter-spacing:.5px;text-transform:uppercase}
+.edok{color:var(--ok);font-weight:800}
+.edlock{color:var(--muted)}
+.edrow-ent td:first-child{border-left:3px solid var(--accent)}
+.previewbar{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:10px;padding:9px 13px;font-size:12.5px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:16px;min-width:0}
 h2{font:600 19px/1.2 var(--display);letter-spacing:.03em;margin:0;text-wrap:balance}
 h3{font:600 14px/1.3 var(--display);letter-spacing:.05em;text-transform:uppercase;margin:0;color:var(--muted)}
@@ -342,6 +363,15 @@ svg [data-tip]{cursor:pointer}
    <button role="tab" data-v="reports">Reports</button>
    <button role="tab" data-v="itsm">ITSM</button>
    <button role="tab" data-v="audit">Audit</button>
+   <div class="navsec">Enterprise <span class="enttag">UPGRADE</span></div>
+   <button role="tab" data-v="editions">Editions &amp; upgrade</button>
+   <button role="tab" data-v="grc">Compliance &amp; GRC<span class="navlock" data-entlock="grc">🔒</span></button>
+   <button role="tab" data-v="fleet">Multi-site fleet<span class="navlock" data-entlock="fleet">🔒</span></button>
+   <button role="tab" data-v="copilot">Private AI copilot<span class="navlock" data-entlock="copilot">🔒</span></button>
+   <button role="tab" data-v="entti">Threat Intel (Labs)<span class="navlock" data-entlock="ti">🔒</span></button>
+   <button role="tab" data-v="siemxdr">SIEM / XDR bridge<span class="navlock" data-entlock="siemxdr">🔒</span></button>
+   <button role="tab" data-v="pra">Privileged access<span class="navlock" data-entlock="pra">🔒</span></button>
+   <button role="tab" data-v="exposure">Exposure &amp; paths<span class="navlock" data-entlock="exposure">🔒</span></button>
    <div class="navsec">Platform</div>
    <button role="tab" data-v="platform">Why RAT Flea Cortex</button>
   </nav>
@@ -2208,16 +2238,133 @@ function vAgent(){
    <form id="chatForm" class="row" style="gap:6px"><input id="chatInput" placeholder="Ask the agent…" autocomplete="off" style="flex:1;min-width:0"><button class="btn" type="submit">Send</button></form></section>`;
 }
 /* ============ RENDER + EVENTS ============ */
-const TITLES={overview:"Command center",alerts:"Live alerts — 24/7 monitoring",incidents:"Incidents",sectors:"Sector view",attack:"ATT&CK ICS map",threatintel:"Threat intelligence",coverage:"Coverage & efficacy",topology:"Network map",hunt:"Threat hunting",agent:"Cortex AI — agent desk",aiops:"AI Intelligence",automation:"Hyperautomation (Reflex)",assets:"Asset inventory",vuln:"Vulnerability & exposure",zones:"Zones & segmentation",segment:"Segmentation assurance",sra:"Secure remote access",search:"Search",rules:"Detections",data:"Data & ingestion",integrations:"Integrations & connectors",collection:"Collection & sensors",onboarding:"Pilot onboarding",tuning:"Tuning & baselines",health:"SIEM health",compliance:"Compliance",reports:"Reports & exports",itsm:"ITSM",audit:"Audit trail",platform:"Why RAT Flea Cortex"};
+/* ============ ENTERPRISE (open-core upsell) ============ */
+/* Default state = Community (everything locked) so the teasers always show —
+   including as a standalone artifact with no backend. A real Enterprise backend
+   (GET /api/editions) unlocks the live features; the Preview toggle lets anyone
+   see what the unlocked view looks like for a sales demo. */
+let ENT={edition:"Community",enterprise:false,preview:false,live:null};
+const ENT_FEATURES=[
+ {key:"grc",view:"grc",name:"Continuous Compliance & GRC",cat:"Govern",tier:"P0",
+  summary:"Always-on evidence and audit-ready reports, pre-mapped to NERC CIP (incl. CIP-015-1), IEC 62443-3-3, NIS2, TSA and India CEA/CERT-In.",
+  value:["Continuous control evidence — hashed and time-stamped","One-click audit packs for NERC CIP, IEC 62443-3-3, NIS2, TSA, India CEA/CERT-In","Live posture score per framework with exact gaps","Config & PLC-logic drift tied to the controls that need it","Scheduled distribution to email / SharePoint with sign-off"]},
+ {key:"fleet",view:"fleet",name:"Central Multi-Site Management",cat:"Operate",tier:"P0",
+  summary:"One plane over every site and sensor — hierarchical risk roll-up across the estate, built to scale to 100k+ assets.",
+  value:["Enterprise → region → site hierarchy with rolled-up risk","Fleet health: every sensor, coverage, version, backlog","Cross-site incident correlation — one campaign, many plants","High-availability, horizontally-scaled ingest & storage","Per-site data residency and delegated admin"]},
+ {key:"copilot",view:"copilot",name:"Private AI Copilot",cat:"AI SOC",tier:"P0",
+  summary:"A private, tenant-grounded AI analyst — runs on your data, with an air-gapped local-LLM option. The enterprise upgrade of Cortex AI.",
+  value:["Grounded on your own data — answers cite your assets & alerts","Air-gapped local-LLM — nothing leaves your boundary","Autonomous investigation with OT-safe remediation","Natural-language hunting across the full data lake","Per-tenant model isolation + full prompt/answer audit"]},
+ {key:"ti",view:"entti",name:"RAT Flea Labs Threat Intel",cat:"Hunt & detect",tier:"P1",
+  summary:"Curated OT adversary intelligence — named ICS threat groups, TTP/IOC packs and vuln enrichment, on top of your STIX/TAXII/MISP feeds.",
+  value:["Curated RAT Flea Labs feed — named ICS actors & campaigns","TTP packs mapped straight to live detection coverage","Vulnerability enrichment + exploit/KEV prioritisation","Sector-specific intel (power, water, rail, manufacturing)","Daily curated updates — Community keeps raw feed ingest"]},
+ {key:"siemxdr",view:"siemxdr",name:"SIEM / XDR Bridge",cat:"Integrate",tier:"P1",
+  summary:"Bi-directional connectors to Splunk, Microsoft Sentinel, Chronicle, QRadar and CrowdStrike — be the OT layer of the enterprise SOC.",
+  value:["Two-way sync of OT alerts, assets, incidents","Pre-built content packs (analytics, ATT&CK-for-ICS)","Write OT context onto IT incidents, pull IT context back","Normalised OCSF/ECS export with guaranteed delivery","Certified apps for Splunk, Sentinel, Chronicle, QRadar, CrowdStrike"]},
+ {key:"pra",view:"pra",name:"Privileged Remote Access",cat:"Operate",tier:"P1",
+  summary:"Identity-driven, VPN-less remote access to OT with MFA and full session recording — vendor & engineer access without the risk.",
+  value:["Least-privilege, time-boxed access — no flat VPN","MFA + identity-provider integration per session","Full session recording + keystroke/file-transfer audit","Just-in-time approval with an OT owner in the loop","Works for third-party vendors without network redesign"]},
+ {key:"exposure",view:"exposure",name:"Exposure & Attack Paths",cat:"Assets & exposure",tier:"P1",
+  summary:"Unify vulnerability, exposure and IT→OT attack-path analysis with business-risk prioritisation — powered by NERVE OT-ASM.",
+  value:["IT→OT attack-path mapping to the controller","Business-risk scoring — fix what matters, not just CVSS","Identity, internet-exposure & misconfig in one graph","Choke-point analysis — the few fixes that cut the most paths","Shared asset graph with NERVE OT-ASM / NERVE Scanner"]}
+];
+const ENT_HIGHLIGHTS=["812-protocol recognition + deep DPI","8 detection engines · 261 detections","Full ATT&CK-for-ICS coverage","NERVE-PS passive sensor","Segmentation Assurance","Cortex AI (agentic investigation)","STIX / TAXII / MISP intel ingest","Compliance export (single site)","OIDC SSO · 4-role RBAC","Tiered hot/cold storage"];
+/* representative data for the UNLOCKED (Enterprise) preview — mirrors the backend modules */
+const ENT_DATA={
+ grc:{overall:82,audit_ready:3,open:6,frameworks:[
+   {name:"NERC CIP",region:"North America",pct:87,status:"gaps-open"},
+   {name:"NERC CIP-015-1 (INSM)",region:"North America",pct:83,status:"gaps-open"},
+   {name:"IEC 62443-3-3",region:"Global",pct:82,status:"gaps-open"},
+   {name:"NIS2",region:"EU",pct:100,status:"audit-ready"},
+   {name:"TSA SD (pipeline/rail)",region:"US",pct:79,status:"gaps-open"},
+   {name:"India CEA / CERT-In",region:"India",pct:75,status:"gaps-open"}],
+  drift:[["PLC-BLR-01","PLC logic","Ladder block OB1 modified · no change ticket","High"],["HMI-01","config","New local admin account added","Medium"]],
+  sched:[["NERC CIP","Weekly · Mon 06:00","email","CISO"],["NIS2","Monthly · 1st","SharePoint","OT Security Lead"],["India CEA / CERT-In","Quarterly","email","Plant Manager"]],
+  evidence:[["detection","IEC 62443 SR 5.1","Controller write from non-engineering host"],["audit","CIP-004 / change control","Responder approved Tier-2 isolation"],["detection","T0886","Enterprise host reached a process (L1/L0) device"]]},
+ fleet:{sites:8,regions:3,assets:14265,sensors:116,online:113,incidents:26,critical:5,risk:67,comp:88,
+  regionsList:[["North America",[["Riverside Water & Power","Water & Power","US",15,78,1],["Lakeside Generation","Power","US",1240,64,0],["Cardinal Pipeline — Sector 4","Oil & Gas","US",870,72,1]]],["EMEA",[["Rotterdam Terminal","Oil & Gas","NL",2100,58,0],["Ruhr Steelworks","Manufacturing","DE",3300,69,1]]],["APAC / India",[["Mumbai Grid Substations (6)","Power","IN",980,61,0],["Chennai Auto Plant","Manufacturing","IN",1560,66,0],["Jamnagar Refinery — Train 2","Oil & Gas","IN",4200,70,1]]]],
+  campaigns:[["CAMP-2041","Credential-reuse across generation sites","Critical","Lakeside Generation + Riverside W&P","VOLTZITE-like"],["CAMP-2044","Modbus enumeration sweep — EMEA","High","Rotterdam + Ruhr","unattributed"]]},
+ copilot:{model:"RAT Flea Cortex LLM (OT-tuned)",deploy:"air-gapped (local)",
+  ground:["assets","alerts","incidents","vulnerabilities","threat intel","segmentation","audit trail"],
+  invest:[["INC-4104","Intrusion progressing into the control network","Critical",94,["Isolate source host from the OT conduit · Tier 2 · needs approval","Revoke the reused engineering credential · Tier 2 · needs approval","Snapshot PLC logic + process state · Tier 1 · auto"]]],
+  suggest:["What's the highest-risk site across the fleet?","Which controls are blocking NERC CIP audit-readiness?","Summarise the top incident and the safe next step","Which assets are internet-exposed and KEV-affected?"]},
+ ti:{ind:48210,actors:34,campaigns:71,actorList:[["VOLTZITE","Electric","T0859, T0886","LOLbins in energy OT; IT→OT credential pivot"],["BAUXITE","Water / Oil & Gas","T0883, T0814","Internet-exposed PLC targeting; default creds"],["GRAPHITE","Manufacturing","T0843, T0836","Firmware + logic tampering on eng workstations"]],cards:[["TC-1182","Default-credential PLC exposure — water sector","Critical"],["TC-1190","Modbus write-from-non-ENG host","High"]]},
+ siemxdr:{conn:[["Splunk","bi-directional","certified","OT app + ATT&CK-for-ICS"],["Microsoft Sentinel","bi-directional","certified","connector, rules, workbooks, SOAR"],["Google SecOps (Chronicle)","export","certified","UDM export"],["IBM QRadar","export","available","DSM + offense mapping"],["CrowdStrike Falcon","bi-directional","available","OT context on IT detections"]],sync:[1312,15400,27]},
+ pra:{active:2,today:9,sessions:[["vendor:siemens-svc","PLC-BLR-01","read-only","in 42m"],["eng:a.ng","HMI-01","config","in 1h58m"]],controls:["MFA every session","JIT approval with OT owner","Full keystroke + file-transfer audit","No flat VPN, no network redesign"]},
+ exposure:{paths:14,toCrit:4,chokes:3,top:[["Internet → CORP-LT-114 → ENG-WS-02 → PLC-BLR-01","Critical","Boiler control — safety-critical"],["VPN → Jump → HMI-01 → RTU-SUB-07","High","Substation telemetry"]],fixes:[["Enforce MFA + segmentation on ENG-WS-02",6],["Remove flat VPN route to HMI zone",4]]}
+};
+function entFeat(key){return ENT_FEATURES.find(f=>f.key===key);}
+function entUnlocked(key){return ENT.enterprise||ENT.preview;}
+function entPill(){return ENT.enterprise?'<span class="pill ok"><span class="statusdot"></span>Enterprise</span>':ENT.preview?'<span class="pill warn">Enterprise preview</span>':'<span class="pill neu">Community</span>';}
+function entCTA(){return `<div class="entcta"><button class="btn entbtn" data-entcontact>Request Enterprise</button><button class="btn ghost" data-go="editions">Compare editions</button>${ENT.enterprise?"":`<button class="btn ghost" data-entpreview>${ENT.preview?"Exit preview":"Preview this view"}</button>`}<a href="https://nervesecu.co.in" target="_blank" rel="noopener" class="muted sm" style="margin-left:auto">RAT Flea Cyber ↗</a></div>`;}
+function vEntTeaser(key){const f=entFeat(key);if(!f)return "";
+ return `<section class="enthero"><div class="row" style="gap:10px;flex-wrap:wrap"><span class="entbadge">★ ENTERPRISE · ${esc(f.tier)}</span><span class="lockline">🔒 Not included in Community</span></div>
+   <h2>${esc(f.name)}</h2><div class="muted" style="max-width:720px">${esc(f.summary)}</div>
+   <div class="valgrid">${f.value.map(v=>`<div class="valitem"><span class="vk">✓</span><span class="sm">${esc(v)}</span></div>`).join("")}</div>
+   ${entCTA()}</section>
+  <section class="panel stack"><div class="muted sm">This is exactly what the ${esc(f.name)} view looks like once Enterprise is enabled. Everything you see in Community already feeds it — upgrading is a licence switch, not a reinstall.</div></section>`;}
+function entPreviewBar(key){const f=entFeat(key);return ENT.enterprise?"":`<div class="previewbar">🔎 <b>Enterprise preview</b> — showing ${esc(f.name)} with sample data. <button class="btn sm ghost" data-entpreview>Exit preview</button> · <a href="https://nervesecu.co.in" target="_blank" rel="noopener" style="color:var(--accent)">Get Enterprise</a></div>`;}
+/* ---- Editions / compare ---- */
+function vEditions(){
+ const rowsCore=ENT_HIGHLIGHTS.map(h=>`<tr><td>${esc(h)}</td><td class="edok">✓ Included</td><td class="edok">✓ Included</td></tr>`).join("");
+ const rowsEnt=ENT_FEATURES.map(f=>`<tr class="edrow-ent"><td><b>${esc(f.name)}</b> <span class="muted sm">· ${esc(f.tier)} · ${esc(f.cat)}</span><div class="muted sm" style="margin-top:2px">${esc(f.summary)}</div></td><td class="edlock">—</td><td>${entUnlocked(f.key)?'<span class="edok">✓ Unlocked</span>':'<span class="edok">★ Enterprise</span>'} <button class="btn sm ghost" data-go="${esc(f.view)}">Open</button></td></tr>`).join("");
+ return `<section class="enthero"><div class="row" style="gap:10px;flex-wrap:wrap;justify-content:space-between"><div><span class="entbadge">EDITIONS</span><h2 style="margin-top:8px">Community is free and open. Enterprise scales it.</h2><div class="muted" style="max-width:720px">RAT Flea Cortex is open-core (Apache-2.0). Everything below in Community is yours today. Enterprise turns on the capabilities that large, multi-site and regulated operators need — a licence switch, not a reinstall. Current edition: ${entPill()}.</div></div></div>${entCTA()}</section>
+  <section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Community vs Enterprise</h2><span class="muted sm">${ENT_FEATURES.filter(f=>entUnlocked(f.key)).length} of ${ENT_FEATURES.length} enterprise features unlocked</span></div>
+   <div class="scroll"><table class="edtable"><thead><tr><th>Capability</th><th>Community</th><th>Enterprise</th></tr></thead>
+   <tbody><tr><td colspan="3" class="muted sm" style="background:var(--sunk)">Core platform — open source</td></tr>${rowsCore}
+   <tr><td colspan="3" class="muted sm" style="background:var(--sunk)">Enterprise add-ons</td></tr>${rowsEnt}</tbody></table></div>
+   <div class="note">P0 ships first (Compliance &amp; GRC, Multi-site fleet, Private AI copilot), then P1 (Threat Intel, SIEM/XDR bridge, Privileged access, Exposure &amp; paths). Contact <b>sales@nervesecu.co.in</b>.</div></section>`;}
+/* ---- GRC ---- */
+function vGrc(){if(!entUnlocked("grc"))return vEntTeaser("grc");const d=ENT_DATA.grc;
+ return `${entPreviewBar("grc")}
+  <section class="panel stack"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Compliance &amp; GRC — continuous</h2><div class="muted sm">Evidence collected as a by-product of monitoring; reports pre-mapped to every framework.</div></div><div class="row" style="gap:16px"><span class="sm"><b style="font:700 20px var(--display)">${d.overall}%</b> <span class="muted">overall posture</span></span><span class="sm"><b style="font:700 20px var(--display)">${d.audit_ready}</b> <span class="muted">audit-ready</span></span><span class="sm"><b style="font:700 20px var(--display);color:var(--high)">${d.open}</b> <span class="muted">open findings</span></span></div></div></section>
+  <section class="panel stack"><h2>Framework posture</h2><div class="scroll"><table class="edtable"><thead><tr><th>Framework</th><th>Region</th><th>Posture</th><th>Status</th></tr></thead><tbody>${d.frameworks.map(f=>`<tr><td><b>${esc(f.name)}</b></td><td class="muted sm">${esc(f.region)}</td><td style="min-width:160px"><span class="rb" style="display:inline-block;width:120px"><i style="width:${f.pct}%;background:${f.pct>=90?"var(--ok)":f.pct>=75?"var(--med)":"var(--high)"}"></i></span> <b class="mono sm">${f.pct}%</b></td><td>${f.status==="audit-ready"?'<span class="pill ok">audit-ready</span>':'<span class="pill warn">gaps open</span>'}</td></tr>`).join("")}</tbody></table></div></section>
+  <div class="grid g2"><section class="panel stack"><h2>Config / PLC-logic drift</h2><div class="muted sm">Every config and logic change checked against an approved baseline + change ticket.</div>${d.drift.map(r=>`<div class="rrow" style="align-items:flex-start"><span class="sev ${r[3]==="High"?"Critical":"Medium"}" style="flex:0 0 64px">${esc(r[3])}</span><span><b class="sm">${esc(r[0])}</b> <span class="muted sm">· ${esc(r[1])}</span><div class="muted sm">${esc(r[2])}</div></span></div>`).join("")}</section>
+   <section class="panel stack"><h2>Scheduled distribution</h2><div class="muted sm">Audit-ready reports delivered on cadence with attestation sign-off.</div>${d.sched.map(s=>`<div class="tickrow"><span class="pill neu" style="flex:0 0 auto">${esc(s[0])}</span><span class="sm">${esc(s[1])}</span><span class="tag">${esc(s[2])}</span><span class="muted sm">sign-off: ${esc(s[3])}</span></div>`).join("")}<div class="note">One-click packs for NERC CIP (incl. CIP-015-1), IEC 62443-3-3, NIS2, TSA and India CEA/CERT-In.</div></section></div>
+  <section class="panel stack"><h2>Continuous evidence stream</h2><div class="scroll"><table><thead><tr><th>Type</th><th>Control</th><th>Evidence</th><th>Hash</th></tr></thead><tbody>${d.evidence.map((e,i)=>`<tr><td><span class="tag">${esc(e[0])}</span></td><td class="mono sm">${esc(e[1])}</td><td class="sm">${esc(e[2])}</td><td class="mono sm muted">${(Math.abs(hashStr(e[2])).toString(16)+"000000000000").slice(0,12)}…</td></tr>`).join("")}</tbody></table></div></section>`;}
+function hashStr(s){let h=0;for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;}return h;}
+/* ---- Fleet ---- */
+function vFleet(){if(!entUnlocked("fleet"))return vEntTeaser("fleet");const d=ENT_DATA.fleet;
+ return `${entPreviewBar("fleet")}
+  <section class="panel stack"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h2 style="margin:0">Multi-site fleet</h2><div class="muted sm">One plane over every site and sensor — asset-weighted risk rolled up to the enterprise.</div></div><div class="row" style="gap:16px;flex-wrap:wrap"><span class="sm"><b style="font:700 20px var(--display)">${d.sites}</b> <span class="muted">sites · ${d.regions} regions</span></span><span class="sm"><b style="font:700 20px var(--display)">${d.assets.toLocaleString()}</b> <span class="muted">assets</span></span><span class="sm"><b style="font:700 20px var(--display)">${d.online}/${d.sensors}</b> <span class="muted">sensors online</span></span><span class="sm"><b style="font:700 20px var(--display);color:var(--high)">${d.critical}</b> <span class="muted">critical</span></span></div></div>
+   <div class="row" style="gap:10px;margin-top:8px"><div class="vtile"><div class="n">${d.risk}</div><div class="l">Enterprise risk</div></div><div class="vtile"><div class="n" style="color:var(--ok)">${d.comp}%</div><div class="l">Compliance (weighted)</div></div><div class="vtile"><div class="n">${d.incidents}</div><div class="l">Open incidents</div></div></div></section>
+  ${d.regionsList.map(r=>`<section class="panel stack"><h2>${esc(r[0])}</h2><div class="scroll"><table class="edtable"><thead><tr><th>Site</th><th>Sector</th><th>Assets</th><th>Risk</th><th>Critical</th></tr></thead><tbody>${r[1].map(s=>`<tr><td><b>${esc(s[0])}</b></td><td class="muted sm">${esc(s[1])} · ${esc(s[2])}</td><td class="mono sm">${s[3].toLocaleString()}</td><td style="min-width:120px"><span class="rb" style="display:inline-block;width:90px"><i style="width:${s[4]}%;background:${s[4]>=75?"var(--high)":s[4]>=60?"var(--med)":"var(--ok)"}"></i></span> <b class="mono sm">${s[4]}</b></td><td>${s[5]?'<span class="sev Critical">'+s[5]+'</span>':'<span class="muted">0</span>'}</td></tr>`).join("")}</tbody></table></div></section>`).join("")}
+  <section class="panel stack"><h2>Cross-site campaigns</h2><div class="muted sm">One adversary, correlated across plants — only visible with a fleet view.</div>${d.campaigns.map(c=>`<div class="rrow" style="align-items:flex-start"><span class="sev ${c[2]}" style="flex:0 0 72px">${esc(c[2])}</span><span><b class="sm">${esc(c[0])} · ${esc(c[1])}</b><div class="muted sm">Sites: ${esc(c[3])} · matched actor: ${esc(c[4])}</div></span></div>`).join("")}<div class="note">High availability: active/active · 3 nodes · synchronous replication · scales to 100k+ assets, with per-region data residency.</div></section>`;}
+/* ---- Copilot ---- */
+function vCopilot(){if(!entUnlocked("copilot"))return vEntTeaser("copilot");const d=ENT_DATA.copilot;
+ return `${entPreviewBar("copilot")}
+  <section class="agenthero"><div class="avatar">C</div><div style="min-width:0"><div class="row" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">Private AI Copilot</h2><span class="pill ok"><span class="statusdot"></span>${esc(d.deploy)}</span><span class="pill neu">${esc(d.model)}</span></div><div class="muted sm" style="margin-top:3px">A private analyst grounded on <b>your</b> data — it answers from your own assets, alerts, vulnerabilities and intel, runs air-gapped on a local LLM, and never sends anything outside your boundary. Every prompt and answer is audited.</div>
+   <div class="chips" style="margin-top:8px">${d.ground.map(g=>`<span class="tag">${esc(g)}</span>`).join("")}</div></div></section>
+  <section class="panel stack"><h2>Autonomous investigation</h2>${d.invest.map(iv=>`<div><div class="row" style="justify-content:space-between"><b>${esc(iv[0])} · ${esc(iv[1])}</b><span class="pill warn">${esc(iv[2])} · confidence ${iv[3]}%</span></div><div style="margin-top:8px">${iv[4].map(s=>`<div class="rrow" style="align-items:flex-start;gap:10px"><span style="flex:0 0 18px;color:var(--ok);font-weight:800">✓</span><span class="sm">${esc(s)}</span></div>`).join("")}</div></div>`).join("")}<div class="note">Guided, OT-safe remediation — each step validated on a process digital-twin before it is shown, and hard-blocked from writing to a controller.</div></section>
+  <section class="panel stack"><div class="row"><div class="cava" style="width:28px;height:28px">C</div><h2 style="margin:0">Ask the private copilot</h2></div><div class="chips">${d.suggest.map(s=>`<button class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join("")}</div><div class="note">Grounded answers cite your data. Same ask box as Cortex AI — the enterprise copilot adds private grounding, air-gap and per-tenant isolation.</div></section>`;}
+/* ---- P1 views ---- */
+function vEntTi(){if(!entUnlocked("ti"))return vEntTeaser("ti");const d=ENT_DATA.ti;
+ return `${entPreviewBar("ti")}<section class="panel stack"><div class="row" style="justify-content:space-between"><h2 style="margin:0">RAT Flea Labs Threat Intel</h2><div class="row" style="gap:16px"><span class="sm"><b style="font:700 18px var(--display)">${d.ind.toLocaleString()}</b> <span class="muted">indicators</span></span><span class="sm"><b style="font:700 18px var(--display)">${d.actors}</b> <span class="muted">actors</span></span><span class="sm"><b style="font:700 18px var(--display)">${d.campaigns}</b> <span class="muted">campaigns</span></span></div></div></section>
+  <section class="panel stack"><h2>Tracked ICS threat groups</h2>${d.actorList.map(a=>`<div class="rrow" style="align-items:flex-start"><b style="flex:0 0 100px">${esc(a[0])}</b><span><span class="tag">${esc(a[1])}</span> <span class="mono sm muted">${esc(a[2])}</span><div class="muted sm">${esc(a[3])}</div></span></div>`).join("")}</section>
+  <section class="panel stack"><h2>Threat cards → live coverage</h2>${d.cards.map(c=>`<div class="tickrow"><span class="mono sm" style="flex:0 0 72px">${esc(c[0])}</span><span class="sev ${c[2]}">${esc(c[2])}</span><span class="sm">${esc(c[1])}</span></div>`).join("")}<div class="note">Curated on top of your raw STIX/TAXII/MISP ingest, which stays in Community.</div></section>`;}
+function vSiemxdr(){if(!entUnlocked("siemxdr"))return vEntTeaser("siemxdr");const d=ENT_DATA.siemxdr;
+ return `${entPreviewBar("siemxdr")}<section class="panel stack"><h2>SIEM / XDR bridge</h2><div class="muted sm">Be the OT layer of the enterprise SOC — two-way, normalised, guaranteed delivery.</div>
+   <div class="row" style="gap:14px;margin-top:6px"><div class="vtile"><div class="n">${d.sync[0].toLocaleString()}</div><div class="l">alerts synced today</div></div><div class="vtile"><div class="n">${d.sync[1].toLocaleString()}</div><div class="l">assets synced</div></div><div class="vtile"><div class="n">${d.sync[2]}</div><div class="l">incidents linked</div></div></div></section>
+  <section class="panel stack"><div class="scroll"><table class="edtable"><thead><tr><th>Platform</th><th>Direction</th><th>Status</th><th>Content</th></tr></thead><tbody>${d.conn.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td class="muted sm">${esc(c[1])}</td><td>${c[2]==="certified"?'<span class="pill ok">certified</span>':'<span class="pill neu">available</span>'}</td><td class="sm">${esc(c[3])}</td></tr>`).join("")}</tbody></table></div></section>`;}
+function vPra(){if(!entUnlocked("pra"))return vEntTeaser("pra");const d=ENT_DATA.pra;
+ return `${entPreviewBar("pra")}<section class="panel stack"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Privileged Remote Access</h2><div class="row" style="gap:16px"><span class="sm"><b style="font:700 18px var(--display)">${d.active}</b> <span class="muted">active</span></span><span class="sm"><b style="font:700 18px var(--display)">${d.today}</b> <span class="muted">today</span></span><span class="pill ok">100% recorded</span></div></div><div class="muted sm">Identity-driven, VPN-less, least-privilege, time-boxed access to OT.</div></section>
+  <section class="panel stack"><h2>Live sessions</h2><div class="scroll"><table class="edtable"><thead><tr><th>User</th><th>Asset</th><th>Scope</th><th>MFA</th><th>Expires</th></tr></thead><tbody>${d.sessions.map(s=>`<tr><td class="mono sm">${esc(s[0])}</td><td><b>${esc(s[1])}</b></td><td><span class="tag">${esc(s[2])}</span></td><td class="edok">✓</td><td class="muted sm">${esc(s[3])}</td></tr>`).join("")}</tbody></table></div></section>
+  <section class="panel stack"><h2>Controls</h2>${d.controls.map(c=>`<div class="rrow" style="align-items:flex-start;gap:10px"><span style="flex:0 0 18px;color:var(--ok);font-weight:800">✓</span><span class="sm">${esc(c)}</span></div>`).join("")}</section>`;}
+function vExposure(){if(!entUnlocked("exposure"))return vEntTeaser("exposure");const d=ENT_DATA.exposure;
+ return `${entPreviewBar("exposure")}<section class="panel stack"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Exposure &amp; attack paths</h2><div class="row" style="gap:16px"><span class="sm"><b style="font:700 18px var(--display)">${d.paths}</b> <span class="muted">attack paths</span></span><span class="sm"><b style="font:700 18px var(--display);color:var(--high)">${d.toCrit}</b> <span class="muted">to critical assets</span></span><span class="sm"><b style="font:700 18px var(--display)">${d.chokes}</b> <span class="muted">choke points</span></span></div></div><div class="muted sm">IT→OT attack-path analysis with business-risk prioritisation — powered by NERVE OT-ASM.</div></section>
+  <section class="panel stack"><h2>Top attack paths</h2>${d.top.map(p=>`<div class="rrow" style="align-items:flex-start"><span class="sev ${p[1]}" style="flex:0 0 72px">${esc(p[1])}</span><span><b class="mono sm">${esc(p[0])}</b><div class="muted sm">${esc(p[2])}</div></span></div>`).join("")}</section>
+  <section class="panel stack"><h2>Choke-point fixes — highest leverage</h2>${d.fixes.map(f=>`<div class="rrow"><span class="sm" style="flex:1">${esc(f[0])}</span><span class="pill ok">cuts ${f[1]} paths</span></div>`).join("")}<div class="note">Shared asset graph with NERVE OT-ASM / NERVE Scanner.</div></section>`;}
+const TITLES={overview:"Command center",alerts:"Live alerts — 24/7 monitoring",incidents:"Incidents",sectors:"Sector view",attack:"ATT&CK ICS map",threatintel:"Threat intelligence",coverage:"Coverage & efficacy",topology:"Network map",hunt:"Threat hunting",agent:"Cortex AI — agent desk",aiops:"AI Intelligence",automation:"Hyperautomation (Reflex)",assets:"Asset inventory",vuln:"Vulnerability & exposure",zones:"Zones & segmentation",segment:"Segmentation assurance",sra:"Secure remote access",search:"Search",rules:"Detections",data:"Data & ingestion",integrations:"Integrations & connectors",collection:"Collection & sensors",onboarding:"Pilot onboarding",tuning:"Tuning & baselines",health:"SIEM health",compliance:"Compliance",reports:"Reports & exports",itsm:"ITSM",audit:"Audit trail",platform:"Why RAT Flea Cortex",editions:"Editions & upgrade",grc:"Compliance & GRC — Enterprise",fleet:"Multi-site fleet — Enterprise",copilot:"Private AI copilot — Enterprise",entti:"RAT Flea Labs threat intel — Enterprise",siemxdr:"SIEM / XDR bridge — Enterprise",pra:"Privileged remote access — Enterprise",exposure:"Exposure & attack paths — Enterprise"};
 function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
-  const V={overview:vOverview,alerts:vAlerts,incidents:vIncidents,sectors:vSector,assets:vAssets,search:vSearch,rules:vRules,attack:vAttack,agent:vAgent,aiops:vAiops,automation:vAutomation,compliance:vCompliance,reports:vReports,itsm:vItsm,audit:vAudit,platform:vPlatform,data:vData,vuln:vVuln,zones:vZones,segment:vSegment,sra:vSra,threatintel:vTi,coverage:vCoverage,topology:vTopology,hunt:vHunt,integrations:vIntegrations,collection:vCollection,onboarding:vOnboarding,tuning:vTuning,health:vHealth};
+  const V={overview:vOverview,alerts:vAlerts,incidents:vIncidents,sectors:vSector,assets:vAssets,search:vSearch,rules:vRules,attack:vAttack,agent:vAgent,aiops:vAiops,automation:vAutomation,compliance:vCompliance,reports:vReports,itsm:vItsm,audit:vAudit,platform:vPlatform,data:vData,vuln:vVuln,zones:vZones,segment:vSegment,sra:vSra,threatintel:vTi,coverage:vCoverage,topology:vTopology,hunt:vHunt,integrations:vIntegrations,collection:vCollection,onboarding:vOnboarding,tuning:vTuning,health:vHealth,editions:vEditions,grc:vGrc,fleet:vFleet,copilot:vCopilot,entti:vEntTi,siemxdr:vSiemxdr,pra:vPra,exposure:vExposure};
   if(V[view])document.getElementById("view").innerHTML=V[view]();
   document.getElementById("drawer").innerHTML=assetDrawer();
   document.getElementById("modal").innerHTML=exportModal();
   const vt=document.getElementById("viewTitle");if(vt)vt.textContent=TITLES[view]||"";
   const nb=document.getElementById("incbadge");if(nb){const c=(STATE.incidents||[]).filter(i=>i.sev==="Critical").length;nb.textContent=c||"";nb.style.display=c?"":"none";}
+  applyEntLocks();
 }
+function applyEntLocks(){document.querySelectorAll("[data-entlock]").forEach(el=>{const open=entUnlocked(el.dataset.entlock);el.textContent=open?"✓":"🔒";el.style.color=open?"var(--ok)":"";el.title=open?(ENT.preview?"Enterprise preview":"Enterprise · unlocked"):"Enterprise feature — locked in Community";});}
 function go(v){view=v;openInc=null;render();window.scrollTo(0,0);}
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.v);});
 /* interactive chart tooltips (delegated, survives re-render) */
@@ -2229,6 +2376,9 @@ document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.cl
 document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();searchQ=document.getElementById("quickSearch").value;go("search");});
 document.getElementById("view").addEventListener("click",e=>{
   const t=e.target;
+  const gq=t.closest("[data-go]");if(gq){go(gq.dataset.go);return;}
+  if(t.closest("[data-entpreview]")){ENT.preview=!ENT.preview;toast(ENT.preview?"Enterprise preview on — sample data":"Exited Enterprise preview");render();return;}
+  if(t.closest("[data-entcontact]")){toast("Enterprise: contact sales@nervesecu.co.in");window.open("https://nervesecu.co.in","_blank","noopener");return;}
   const inc=t.closest("[data-inc]");if(inc){view="incidents";openInc=inc.dataset.inc;render();window.scrollTo(0,0);return;}
   if(t.closest("[data-back]")){openInc=null;render();return;}
   const ap=t.closest("[data-approve]");if(ap){const [id,k,role]=ap.dataset.approve.split("|"),i=STATE.incidents.find(x=>x.id===id),s=i.steps[+k];
@@ -2363,6 +2513,13 @@ function syncFromBackend(initial){
     if(initial||(sig!==liveSig&&!busy)){liveSig=sig;LIVE.engine=true;run(raw);}
   });
 }
+(function loadEditions(){
+  apiGet("/api/editions").then(c=>{
+    if(!c||!c.edition)return;           // standalone / no backend -> Community default (teasers show)
+    ENT.edition=c.edition;ENT.enterprise=!!c.is_enterprise;ENT.live=c;
+    render();
+  });
+})();
 (function loadLive(){
   apiGet("/api/version").then(v=>{
     if(!v)return;                       // standalone (file:// or no backend) -> embedded demo

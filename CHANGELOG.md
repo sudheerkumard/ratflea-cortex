@@ -2,6 +2,27 @@
 
 All notable changes to this product. Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE).
 
+## [2.1.0] — 2026-12-04
+### Added — open-core Enterprise edition (P0 + P1) with in-console upsell
+- **Edition gating framework** (`app/editions.py`): single source of truth for Community vs Enterprise
+  entitlements. `GET /api/editions` returns the full feature catalog; Enterprise endpoints return a locked
+  teaser payload on Community so the console can show what the upgrade unlocks. Resolves edition from
+  `NERVE_EDITION` env or `product.edition`. New `nervectl edition show|set` commands.
+- **P0 Enterprise modules**:
+  - *Continuous Compliance & GRC* (`app/grc.py`, `/api/grc*`): posture scoring + continuous hashed evidence
+    + config/PLC-logic drift + scheduled distribution, pre-mapped to NERC CIP (incl. **CIP-015-1**),
+    IEC 62443-3-3, NIS2, TSA and **India CEA/CERT-In**.
+  - *Central Multi-Site Management* (`app/fleet.py`, `/api/fleet*`): enterprise→region→site hierarchy,
+    asset-weighted risk roll-up, cross-site campaign correlation, HA/scale status.
+  - *Private AI Copilot* (`app/copilot.py`, `/api/copilot*`): tenant-grounded, air-gapped local-LLM analyst
+    with autonomous investigation and OT-safe guided remediation.
+- **P1 Enterprise modules** (`app/entp1.py`, `/api/enterprise/{feature}`): RAT Flea Labs threat intel,
+  bi-directional SIEM/XDR bridge, privileged remote access, exposure & IT→OT attack paths.
+- **Console**: new *Enterprise* nav section listing every add-on with a lock badge; locked teasers show the
+  "what you get" value and CTA; an **Editions** compare page (Community vs Enterprise); a client-side
+  **Preview** toggle to demo any unlocked view without an Enterprise backend.
+- Tests: `tests/test_editions.py` (gating, catalog, posture). Full suite **172 passing**. Version → 2.1.0.
+
 ## [2.0.0] — 2026-12-04
 ### Changed — rebrand to RAT Flea Cortex + open-source Community Edition
 - **Rebrand**: NERVE Cortex → **RAT Flea Cortex**, part of the RAT Flea product line (alongside RAT Flea

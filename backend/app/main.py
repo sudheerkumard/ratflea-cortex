@@ -24,7 +24,8 @@ from pydantic import BaseModel
 
 from typing import Any
 from . import (data, engine, reports, agent, nerve_config, security, store, ingest,
-               adapters, intel, hunt, onboarding, compliance_export, ops, segmentation, catalog, auth)
+               adapters, intel, hunt, onboarding, compliance_export, ops, segmentation, catalog, auth,
+               editions, grc, fleet, copilot, entp1)
 
 ops.configure_logging()
 
@@ -474,6 +475,92 @@ def compliance_export_endpoint(framework: str = "", fmt: str = "json"):
     if media == "application/json":
         return body
     return PlainTextResponse(body if isinstance(body, str) else str(body), media_type=media)
+
+
+# ----------------------------------------------------------- editions (open-core)
+@app.get("/api/editions")
+def editions_catalog():
+    """Edition + full feature catalog. Community lists Enterprise features as locked
+    so the console can show what the upgrade unlocks."""
+    return editions.catalog()
+
+
+# ------------------------------------------------- Enterprise P0: Compliance & GRC
+@app.get("/api/grc")
+def grc_summary():
+    g = editions.gate("grc")
+    if g:
+        return g
+    return grc.summary(STATE["result"], STORE)
+
+
+@app.get("/api/grc/posture")
+def grc_posture():
+    g = editions.gate("grc")
+    return g if g else grc.posture()
+
+
+@app.get("/api/grc/evidence")
+def grc_evidence(limit: int = 40):
+    g = editions.gate("grc")
+    return g if g else grc.evidence(STATE["result"], STORE, limit)
+
+
+@app.get("/api/grc/drift")
+def grc_drift():
+    g = editions.gate("grc")
+    return g if g else grc.drift()
+
+
+@app.get("/api/grc/report")
+def grc_report(framework: str = "", fmt: str = "json"):
+    g = editions.gate("grc")
+    if g:
+        return g
+    body, media = grc.report(STATE["result"], STORE, framework or None, fmt)
+    STORE.append_audit("api", "grc.report", f"{framework or 'ALL'}:{fmt}")
+    if media == "application/json":
+        return body
+    return PlainTextResponse(body if isinstance(body, str) else str(body), media_type=media)
+
+
+# --------------------------------------------- Enterprise P0: Multi-site fleet
+@app.get("/api/fleet")
+def fleet_summary():
+    g = editions.gate("fleet")
+    return g if g else fleet.summary()
+
+
+@app.get("/api/fleet/rollup")
+def fleet_rollup():
+    g = editions.gate("fleet")
+    return g if g else fleet.rollup()
+
+
+# ----------------------------------------------- Enterprise P0: Private AI copilot
+@app.get("/api/copilot")
+def copilot_summary():
+    g = editions.gate("copilot")
+    return g if g else copilot.summary(STATE["result"])
+
+
+class CopilotAsk(BaseModel):
+    q: str = ""
+
+
+@app.post("/api/copilot/ask", dependencies=[Depends(security.require_role("analyst"))])
+def copilot_ask(body: CopilotAsk):
+    g = editions.gate("copilot")
+    return g if g else copilot.ask(body.q, STATE["result"], STATE.get("scenario"))
+
+
+# ------------------------------------------------------- Enterprise P1 features
+@app.get("/api/enterprise/{feature}")
+def enterprise_p1(feature: str):
+    if feature not in ("ti", "siemxdr", "pra", "exposure"):
+        raise HTTPException(404, "unknown enterprise feature")
+    g = editions.gate(feature)
+    return g if g else entp1.summary(feature)
 
 
 # ----------------------------------------------------------------- onboarding
