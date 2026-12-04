@@ -1,5 +1,6 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work; patent
-application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
 Operational hardening — the production-readiness layer:
   * metrics      : a dependency-free Prometheus text exposition (/metrics)
@@ -118,5 +119,5 @@ def preflight(nerve_config, security, store_obj) -> dict:
     for i in issues:
         log.error("preflight: %s", i)
     if prod and issues and os.environ.get("NERVE_STRICT", "").lower() in ("1", "true", "yes", "on"):
-        raise RuntimeError("NERVE preflight failed: " + "; ".join(issues))
+        raise RuntimeError("RAT Flea Cortex preflight failed: " + "; ".join(issues))
     return result

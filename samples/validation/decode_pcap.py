@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""NERVE Cortex — PCAP decode-and-validate harness.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — PCAP decode-and-validate harness.
 
-Decodes a real OT packet capture into NERVE normalized telemetry lines and (with
+Decodes a real OT packet capture into RAT Flea Cortex normalized telemetry lines and (with
 --analyse) runs them through the engine. This is how a real capture is validated
-end-to-end: PCAP -> decoded fields -> NERVE normalization -> detections.
+end-to-end: PCAP -> decoded fields -> RAT Flea Cortex normalization -> detections.
 
 It extracts protocol + function from the packet (ports, L2 ethertypes, protocol
 offsets; scapy dissectors for Modbus/EtherNet-IP/EtherCAT), and emits lines in the
@@ -13,7 +15,7 @@ config/engine/field_map.yaml normalizes.
 Usage:
   python3 -I samples/validation/decode_pcap.py <file.pcap> [--analyse] [--max N]
 
-NOTE: point this at captures you are licensed to use. NERVE ships NO third-party
+NOTE: point this at captures you are licensed to use. RAT Flea Cortex ships NO third-party
 captures; see samples/PROVENANCE.md.
 """
 import argparse

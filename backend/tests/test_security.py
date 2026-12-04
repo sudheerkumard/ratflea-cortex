@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
 """Auth + RBAC tests. Auth is off by default (demo); these force it on via env."""
 import importlib
 import os

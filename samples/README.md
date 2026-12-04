@@ -1,4 +1,4 @@
-# NERVE Cortex — telemetry corpus
+# RAT Flea Cortex — telemetry corpus
 
 Representative (synthetic) telemetry for demos, tests, threshold calibration and
 baseline seeding. **These are not a customer's data and not a shipped "known-good".**

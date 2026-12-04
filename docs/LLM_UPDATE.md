@@ -1,9 +1,9 @@
-# Updating the NERVE engine (people, `nervectl`, or an LLM)
+# Updating the RAT Flea Cortex engine (people, `nervectl`, or an LLM)
 
-> NERVE Cortex™ — Proprietary. © 2026 Sudheer Kumar. All rights reserved.
+> RAT Flea Cortex™ — Community Edition · © 2026 Sudheer Kumar · Apache-2.0
 
-The NERVE engine has **no hard-coded rules, playbooks, connectors or scenarios**.
-Everything it runs comes from the proprietary config tree under [`/config`](../config).
+The RAT Flea Cortex engine has **no hard-coded rules, playbooks, connectors or scenarios**.
+Everything it runs comes from the unified config tree under [`/config`](../config).
 That is deliberate: it means a future LLM (or any automation) can extend the
 platform by changing **config**, and the change flows straight into the engine —
 detection, response, the plugin marketplace and the console — with no code edit

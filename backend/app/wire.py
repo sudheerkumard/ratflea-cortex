@@ -1,5 +1,6 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work; patent
-application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
 Canonical OT wire decoder: a scapy packet -> real decoder field names
 (protocol=, function_code=, service=, …) that config/engine/field_map.yaml
@@ -95,7 +96,7 @@ def decode_packet(pkt) -> dict | None:
 
 
 def to_line(ts: str, f: dict, source: str = "ICS") -> str:
-    """Render a decoded field dict as a NERVE native telemetry line."""
+    """Render a decoded field dict as a RAT Flea Cortex native telemetry line."""
     parts = []
     for k, v in f.items():
         if v is None:

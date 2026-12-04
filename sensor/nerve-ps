@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work; patent
-application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
 NERVE-PS — native passive OT sensor (CLI).
 
 A read-only sensor that observes OT traffic from a SPAN/TAP interface or a capture
-file, decodes it to NERVE normalized telemetry (app.wire), and forwards it to the
-NERVE collector (/api/ingest/telemetry). It never transmits to the monitored
+file, decodes it to RAT Flea Cortex normalized telemetry (app.wire), and forwards it to the
+RAT Flea Cortex collector (/api/ingest/telemetry). It never transmits to the monitored
 network. Air-gapped deployments can emit telemetry to stdout or a file and
 side-load it.
 
 Examples:
-  # decode a capture and print NERVE telemetry (no network)
+  # decode a capture and print RAT Flea Cortex telemetry (no network)
   ./sensor/nerve-ps capture.pcap
 
   # decode a capture and forward to a collector

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
 """Streaming ingestion tests: HTTP push, SSE, status, and the syslog UDP source."""
 import socket
 import time

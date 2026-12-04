@@ -1,11 +1,11 @@
-# NERVE Cortex — real PCAP decode-and-validate report
+# RAT Flea Cortex — real PCAP decode-and-validate report
 
-> Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+> Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE).
 
 **Source corpus:** conduitscope tests/real_captures (Apache-2.0; github.com/jkobierczynski/conduitscope) — decoded locally, not redistributed  
-**What this is:** each row is a REAL capture decoded to NERVE normalized telemetry and run through the engine. This records metadata (sha256, protocol, decode status, detections) only — **no packet payloads and no captures are stored in this repository** (see `samples/PROVENANCE.md`).
+**What this is:** each row is a REAL capture decoded to RAT Flea Cortex normalized telemetry and run through the engine. This records metadata (sha256, protocol, decode status, detections) only — **no packet payloads and no captures are stored in this repository** (see `samples/PROVENANCE.md`).
 
-**Totals:** 57 captures · 53 decoded to app-layer · 17063 packets · 5377 NERVE events · 171 detections.
+**Totals:** 57 captures · 53 decoded to app-layer · 17063 packets · 5377 RAT Flea Cortex events · 171 detections.
 
 | Capture | sha256 (16) | status | pkts | events | protocol(s) | fclass | detections |
 |---|---|---|---|---|---|---|---|

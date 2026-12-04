@@ -1,8 +1,9 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work; patent
-application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
 Threat-intel feed loaders: STIX 2.x bundles, TAXII 2.1 collections, and MISP
-events -> NERVE indicators, merged into the intel engine at runtime by the
+events -> RAT Flea Cortex indicators, merged into the intel engine at runtime by the
 scheduler.
 
 Air-gapped-safe by design: a loader takes `content` (a STIX/MISP export the
@@ -24,7 +25,7 @@ _STIX_PATTERNS = {
     "url": re.compile(r"url:value\s*=\s*'([^']+)'"),
     "hash": re.compile(r"file:hashes\.[^=]*=\s*'([^']+)'"),
 }
-# MISP attribute type -> NERVE indicator type
+# MISP attribute type -> RAT Flea Cortex indicator type
 _MISP_TYPE = {
     "ip-dst": "ip", "ip-src": "ip", "ip-dst|port": "ip", "ip-src|port": "ip",
     "domain": "domain", "hostname": "domain", "domain|ip": "domain",
@@ -48,7 +49,7 @@ def _conf_from_score(score):
 
 
 def parse_stix(content) -> list:
-    """Parse a STIX 2.x bundle (dict or JSON string) into NERVE indicators."""
+    """Parse a STIX 2.x bundle (dict or JSON string) into RAT Flea Cortex indicators."""
     if isinstance(content, (str, bytes)):
         try:
             content = json.loads(content)
@@ -86,7 +87,7 @@ def parse_taxii(envelope) -> list:
 
 
 def parse_misp(content) -> list:
-    """Parse a MISP event/export (dict or JSON string) into NERVE indicators."""
+    """Parse a MISP event/export (dict or JSON string) into RAT Flea Cortex indicators."""
     if isinstance(content, (str, bytes)):
         try:
             content = json.loads(content)

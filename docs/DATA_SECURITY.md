@@ -1,10 +1,10 @@
-# NERVE Cortex™ — Data Security & Privacy
+# RAT Flea Cortex™ — Data Security & Privacy
 
-> Proprietary. © 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL.
-> How NERVE Cortex handles data so a customer security team can approve deployment.
+> Community Edition · © 2026 Sudheer Kumar · Apache-2.0
+> How RAT Flea Cortex handles data so a customer security team can approve deployment.
 
 ## 1. Core principle — data stays in the customer's environment
-NERVE Cortex is deployed **inside the customer's environment** (on-prem, private cloud/region, or
+RAT Flea Cortex is deployed **inside the customer's environment** (on-prem, private cloud/region, or
 air-gapped). It is **not** a multi-tenant SaaS and performs **no outbound telemetry, analytics, or
 "phone-home"**. The vendor never receives customer data. Kubernetes deployments ship with a
 **default-deny egress** NetworkPolicy, so nothing leaves the plant network unless the customer allows it.
@@ -16,12 +16,12 @@ air-gapped). It is **not** a multi-tenant SaaS and performs **no outbound teleme
 | Normalized events | one-schema events (OCSF/ECS-aligned) + enrichment | Internal | hot + cold archive |
 | Security findings | alerts, incidents, correlation, exposure, coverage | Confidential | per compliance (NERC CIP / NIS2) |
 | Asset inventory | device identity, vendor, firmware/EoL, Purdue level | Internal | current + history |
-| Configuration | rules, playbooks, connectors, **safety invariants** | Restricted (proprietary) | versioned |
+| Configuration | rules, playbooks, connectors, **safety invariants** | Restricted | versioned |
 | Audit trail | hash-chained record of every change & action | Restricted | per compliance (immutable) |
 | Secrets | API keys, TLS keys | Restricted | env / K8s Secret only |
 
 **PII minimization:** OT data is process data by nature. Where user identity appears (e.g., engineering
-workstation accounts in IT/OT correlation), it is minimized and may be tokenized; NERVE stores no
+workstation accounts in IT/OT correlation), it is minimized and may be tokenized; RAT Flea Cortex stores no
 end-customer consumer PII.
 
 ## 3. Where and how data is stored
@@ -32,10 +32,10 @@ end-customer consumer PII.
   running container.
 
 ## 4. Encryption
-- **In transit:** TLS 1.2+ at the NERVE ingress (Caddy or K8s Ingress); internal service traffic within the
+- **In transit:** TLS 1.2+ at the RAT Flea Cortex ingress (Caddy or K8s Ingress); internal service traffic within the
   cluster; NERVE-PS sensors uplink over **mTLS, outbound-only**, with **one-way data-diode support** for
   air-gapped sites. The monitored OT segment is **passive/read-only** — the sensor never transmits on it.
-- **At rest:** AES-256 via the customer's volume/database/object-store encryption. NERVE does not roll its
+- **At rest:** AES-256 via the customer's volume/database/object-store encryption. RAT Flea Cortex does not roll its
   own crypto; it relies on the platform's vetted encryption.
 
 ## 5. Access control
@@ -48,7 +48,7 @@ end-customer consumer PII.
   per-request IDs, non-root container (uid 10001), read-only root FS, dropped capabilities, no privilege
   escalation.
 - **Enterprise identity:** SSO/OIDC + SCIM on the roadmap; today, front with the customer's API gateway/
-  IdP for SSO and NERVE enforces role from the validated key.
+  IdP for SSO and RAT Flea Cortex enforces role from the validated key.
 
 ## 6. AI data governance
 - **In-tenant models:** the agentic AI runs within the customer's environment. Customer telemetry is
@@ -69,7 +69,7 @@ Deploy in any region/jurisdiction the customer chooses; data never leaves it. Re
 to meet NERC CIP, NIS2 and IEC 62443 evidence requirements.
 
 ## 9. Customer responsibilities (shared model)
-NERVE provides the secure-by-default platform; the customer provides and controls: the environment and
+RAT Flea Cortex provides the secure-by-default platform; the customer provides and controls: the environment and
 its encryption keys, the datastore, the TLS certificates (or internal CA), identity/SSO, network
 segmentation, and backup/DR of their volumes. The hardening checklist in `docs/PRODUCT_DOCUMENT.md §9`
 should be completed at deployment.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the NERVE Cortex POC locally without Docker.
+# Run the RAT Flea Cortex POC locally without Docker.
 set -euo pipefail
 cd "$(dirname "$0")/../backend"
 if [ ! -d .venv ]; then
@@ -9,5 +9,5 @@ if [ ! -d .venv ]; then
 else
   . .venv/bin/activate
 fi
-echo "NERVE Cortex -> http://localhost:${CORTEX_PORT:-8000}  (docs at /api/docs)"
+echo "RAT Flea Cortex -> http://localhost:${CORTEX_PORT:-8000}  (docs at /api/docs)"
 exec uvicorn app.main:app --host 0.0.0.0 --port "${CORTEX_PORT:-8000}"

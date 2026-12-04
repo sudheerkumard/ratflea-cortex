@@ -1,5 +1,6 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work; patent
-application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
 Protocol recognition catalog: tiered counts, port/ethertype identification, and the
 honest deep-DPI vs recognized split surfaced over the API."""

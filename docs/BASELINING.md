@@ -1,6 +1,6 @@
-# NERVE Cortex — baseline learning & threshold calibration
+# RAT Flea Cortex — baseline learning & threshold calibration
 
-> Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+> Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE).
 
 Baselines and windowed thresholds are **learned from a telemetry window during
 onboarding — not shipped by hand.** This is what lets a buyer trust the numbers: the

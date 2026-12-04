@@ -1,20 +1,21 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work; patent
-application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
 Third-party sensor adapters — ingest alerts from other OT/IoT sensors and
-normalise them into NERVE telemetry so the NERVE engine re-detects, correlates
-and scores them alongside native passive collection. This is what makes NERVE
+normalise them into RAT Flea Cortex telemetry so the RAT Flea Cortex engine re-detects, correlates
+and scores them alongside native passive collection. This is what makes RAT Flea Cortex
 sensor-agnostic: a site that already runs Nozomi, Claroty or Dragos keeps those
-probes and feeds them into NERVE for unified SIEM + SOAR.
+probes and feeds them into RAT Flea Cortex for unified SIEM + SOAR.
 
 Supported inputs:
   nozomi   - Nozomi Guardian/Vantage alert JSON
   claroty  - Claroty CTD / xDome alert JSON
   dragos   - Dragos Platform notification JSON
   cef      - ArcSight CEF line (many sensors emit this)
-  generic  - already-NERVE-shaped fields, or {source, ...}
+  generic  - already-RAT Flea Cortex-shaped fields, or {source, ...}
 
-normalize(vendor, payload) -> [raw NERVE log line, ...]
+normalize(vendor, payload) -> [raw RAT Flea Cortex log line, ...]
 The lines use the same grammar as native collection, so they flow through
 engine.parse()/detect() unchanged. Each carries feed=<vendor> provenance.
 """
@@ -23,7 +24,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, timezone
 
-# industrial protocol -> NERVE source + canonical protocol token
+# industrial protocol -> RAT Flea Cortex source + canonical protocol token
 _PROTO = {
     "modbus": "modbus", "modbus/tcp": "modbus", "mbtcp": "modbus",
     "s7": "s7comm", "s7comm": "s7comm", "s7-1500": "s7comm", "s7-300": "s7comm",
@@ -92,7 +93,7 @@ def _line(ts: str, source: str, feed: str, **fields) -> str:
 
 
 def _build(vendor, ts, proto, src, dst, func, extra: dict) -> str | None:
-    """Turn normalised fields into a NERVE line on the right source."""
+    """Turn normalised fields into a RAT Flea Cortex line on the right source."""
     cp = _proto(proto)
     if cp in _ICS_PROTOS:
         return _line(ts, "ICS", vendor, proto=cp, src=src, dst=dst, func=_func(func),
@@ -179,7 +180,7 @@ def _from_cef(line: str) -> list:
 def _from_generic(p) -> list:
     if isinstance(p, str):
         return [p] if p.strip() else []
-    if isinstance(p, dict) and p.get("source"):      # already NERVE-shaped
+    if isinstance(p, dict) and p.get("source"):      # already RAT Flea Cortex-shaped
         f = {k: v for k, v in p.items() if k not in ("source", "ts", "time")}
         return [_line(_ts(p.get("ts") or p.get("time")), p["source"], "generic", **f)]
     return _one(vendor="generic", ts=_ts(_pick(p, "ts", "time")),
@@ -202,10 +203,10 @@ SUPPORTED = sorted(_VENDORS)
 
 
 def normalize(vendor: str, payload) -> list:
-    """Normalise a third-party sensor payload into NERVE log lines.
+    """Normalise a third-party sensor payload into RAT Flea Cortex log lines.
 
     `payload` may be a dict, a list of dicts, or a raw string (CEF/syslog).
-    Returns a list of NERVE raw log lines (possibly empty).
+    Returns a list of RAT Flea Cortex raw log lines (possibly empty).
     """
     fn = _VENDORS.get((vendor or "").strip().lower())
     if not fn:

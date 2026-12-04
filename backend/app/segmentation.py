@@ -1,15 +1,16 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work; patent
-application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
-Segmentation Assurance — NERVE's own concept, not a config-only validator.
+Segmentation Assurance — RAT Flea Cortex's own concept, not a config-only validator.
 
 A configuration-only tool answers one question: *what do my firewall rules
-permit?* That is a single plane of truth. NERVE triangulates THREE and
+permit?* That is a single plane of truth. RAT Flea Cortex triangulates THREE and
 reconciles them:
 
   INTENT    — the zone-to-zone flows the design actually approves (policy.yaml)
   PERMITTED — what the device configs (firewall/router/switch) really allow
-  OBSERVED  — what traffic has actually crossed, from the live NERVE engine
+  OBSERVED  — what traffic has actually crossed, from the live RAT Flea Cortex engine
 
 Every gap between two planes is a finding with a specific, actionable meaning:
 
@@ -23,7 +24,7 @@ Every gap between two planes is a finding with a specific, actionable meaning:
 
 The three-way reconciliation is the thing a config-only validator cannot
 produce: it can tell you a path is *allowed*, but not whether it is *approved*
-or *in use*. NERVE can, because it already owns the observed plane.
+or *in use*. RAT Flea Cortex can, because it already owns the observed plane.
 """
 from __future__ import annotations
 
@@ -475,7 +476,7 @@ _STD = {
 
 # finding -> OT-safe remediation. Segmentation fixes are BOUNDARY actions at the
 # IT/OT conduit — never a controller write — so they honour the same safety
-# invariants as every NERVE response (tiered, human-gated near the process).
+# invariants as every RAT Flea Cortex response (tiered, human-gated near the process).
 _REMEDY = {
     "observed_not_intended":  ("Block {a} → {b} at the IT/OT conduit firewall and remove/tighten the permitting rule", 2),
     "inbound_to_isolated":    ("Remove the inbound permit to {b}; enforce a one-way/diode path to the safety zone", 2),
@@ -659,7 +660,7 @@ def assess(result: dict, configs: list) -> dict:
         counts[f["category"]] = counts.get(f["category"], 0) + 1
 
     rep = {
-        "product": "NERVE Cortex — Segmentation Assurance",
+        "product": "RAT Flea Cortex — Segmentation Assurance",
         "zones": [s["zone"] for s in subnets],
         "planes": {"intended": len(intended), "permitted": len(permitted),
                    "observed": len(observed), "rules_parsed": len(rules)},
@@ -688,7 +689,7 @@ _SEV = {"Critical": "critical", "High": "high", "Medium": "medium", "Low": "low"
 def timeline_events(report: dict) -> list:
     """Turn active segmentation violations into incident-timeline event dicts so
     segmentation findings flow into the same live SOC timeline as every other
-    NERVE detection — not a separate silo. Shape matches the console alert/event
+    RAT Flea Cortex detection — not a separate silo. Shape matches the console alert/event
     schema (id, at, engine, severity, technique, summary)."""
     now = datetime.now(timezone.utc).isoformat()
     evs = []

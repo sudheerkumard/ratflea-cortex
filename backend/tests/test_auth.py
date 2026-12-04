@@ -1,5 +1,6 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work; patent
-application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
 Enterprise authentication: password hashing, JWT sessions, login/lockout, demo access,
 RBAC enforcement through the security middleware (header + SSE query-token), and the

@@ -1,6 +1,6 @@
-# NERVE Cortex™ — Production Readiness
+# RAT Flea Cortex™ — Production Readiness
 
-> Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+> Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE).
 
 This is the go-live checklist for a customer deployment. The engine, console,
 configuration and safety logic are identical between PoC and production — going

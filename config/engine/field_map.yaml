@@ -1,9 +1,9 @@
 # ==============================================================================
-#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
-#  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. CONFIDENTIAL.
+#  RAT Flea Cortex — Configuration (Apache-2.0)
+#  Copyright 2026 Sudheer Kumar. Licensed under the Apache License, Version 2.0 (see LICENSE).
 #
 #  Field normalization: maps the field names REAL OT decoders and syslog emit onto
-#  NERVE's canonical schema (docs/TELEMETRY_SCHEMA.md). Wiring a parser = adding its
+#  RAT Flea Cortex's canonical schema (docs/TELEMETRY_SCHEMA.md). Wiring a parser = adding its
 #  field names here — a config change, no code release.
 #
 #  Derived from representative decoded samples across Siemens, Schneider, Rockwell,

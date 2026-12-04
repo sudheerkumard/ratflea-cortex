@@ -1,8 +1,8 @@
 # ==============================================================================
-#  NERVE Cortex(TM) - PROPRIETARY PLATFORM CONFIGURATION  (root)
-#  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. CONFIDENTIAL.
+#  RAT Flea Cortex — Platform Configuration (Apache-2.0)
+#  Copyright 2026 Sudheer Kumar. Licensed under the Apache License, Version 2.0 (see LICENSE).
 #
-#  This is the master config for the NERVE Cortex platform. It is the single
+#  This is the master config for the RAT Flea Cortex platform. It is the single
 #  source of truth: the backend engine loads it at boot and the console renders
 #  branding, feature flags and the plugin marketplace from it (GET /api/config).
 #
@@ -15,19 +15,19 @@
 # ==============================================================================
 
 product:
-  name: NERVE Cortex
-  edition: Platform
+  name: RAT Flea Cortex
+  edition: Community
   vendor: Sudheer Kumar
-  proprietary: true
-  license: proprietary
-  patent_status: patent application in preparation
-  version: 1.11.0
+  proprietary: false
+  license: Apache-2.0
+  patent_status: ""
+  version: 2.0.0
   tagline: One platform for OT, IIoT and IoT - detection, exposure and response
 
 branding:
-  logo_mark: nerve-orbit          # rotating orbit mark rendered by the console
-  primary_accent: "#7c6cf0"
-  wordmark: NERVE
+  logo_mark: ratflea-flea         # RAT Flea flea mark rendered by the console
+  primary_accent: "#18A689"
+  wordmark: RAT Flea
   sub_wordmark: Cortex
   site: Riverside Water & Power    # demo tenant; replace per customer
 
@@ -143,7 +143,7 @@ security:
     deployment_model: self-hosted  # self-hosted | air-gapped | customer-cloud | hybrid
     residency: customer-controlled # all data stays in the customer's environment/region
     classification: [public, internal, confidential, restricted]
-    encryption_in_transit: TLS1.2+ # terminated at the NERVE ingress / reverse proxy
+    encryption_in_transit: TLS1.2+ # terminated at the RAT Flea Cortex ingress / reverse proxy
     encryption_at_rest: AES-256    # provided by the customer's volume/DB layer
     pii_minimization: true         # OT telemetry is process data; PII is minimized/tokenized
     ai_data_isolation: true        # models run in-tenant; no telemetry leaves for training

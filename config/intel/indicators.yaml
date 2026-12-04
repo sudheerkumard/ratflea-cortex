@@ -1,9 +1,9 @@
 # ==============================================================================
-#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
+#  RAT Flea Cortex — Configuration (Apache-2.0)
 #  Threat intelligence — indicators of compromise (IoCs) and actor TTP mappings.
-#  Proprietary and unpublished work; patent application in preparation. CONFIDENTIAL.
+#  Copyright 2026 Sudheer Kumar. Apache-2.0 (see LICENSE).
 #
-#  NERVE auto-enriches every event and alert against this set and against any
+#  RAT Flea Cortex auto-enriches every event and alert against this set and against any
 #  feed loaded at runtime (STIX/TAXII, CISA KEV, MISP, Dragos WorldView). The
 #  actor map ties ATT&CK-for-ICS techniques to tracked industrial adversaries so
 #  a detection is immediately attributed and threat-informed-defense coverage is

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
 """Engine tests — run with:  pytest -q   (from backend/)"""
 from app import engine, data
 
@@ -91,8 +93,10 @@ def test_agent_answers():
 def test_config_is_source_of_truth():
     from app import data, nerve_config
     assert len(data.RULES) >= 60                      # rules came from /config
-    assert nerve_config.PRODUCT.get("proprietary") is True
-    assert nerve_config.BRANDING.get("wordmark") == "NERVE"
+    assert nerve_config.PRODUCT.get("proprietary") is False
+    assert nerve_config.PRODUCT.get("license") == "Apache-2.0"
+    assert nerve_config.BRANDING.get("wordmark") == "RAT Flea"
+    assert nerve_config.BRANDING.get("sub_wordmark") == "Cortex"
     assert "rail-signalling" in data.SCENARIOS
 
 
@@ -111,7 +115,7 @@ def test_api_config_endpoint():
     from app.main import app
     c = TestClient(app)
     r = c.get("/api/config").json()
-    assert r["product"]["proprietary"] is True
+    assert r["product"].get("edition") == "Community"
     assert r["counts"]["rules"] >= 60
     assert r["counts"]["connectors"] >= 20
 

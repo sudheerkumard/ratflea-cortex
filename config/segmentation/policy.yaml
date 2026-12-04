@@ -1,9 +1,8 @@
 # ==============================================================================
-#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
-#  Segmentation Assurance policy. Proprietary and unpublished work; patent
-#  application in preparation. CONFIDENTIAL.
+#  RAT Flea Cortex — Configuration (Apache-2.0)
+#  Segmentation Assurance policy. Copyright 2026 Sudheer Kumar. Apache-2.0 (see LICENSE).
 #
-#  NERVE's segmentation concept is not config-analysis alone. It triangulates
+#  RAT Flea Cortex's segmentation concept is not config-analysis alone. It triangulates
 #  THREE planes and reconciles them:
 #    INTENT    - the zone-to-zone flows the design actually approves (below)
 #    PERMITTED - what the device configs (firewall/router/switch) really allow

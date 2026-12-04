@@ -1,8 +1,8 @@
-# NERVE Cortex™ — Streaming ingestion (live feeds)
+# RAT Flea Cortex™ — Streaming ingestion (live feeds)
 
-> Proprietary. © 2026 Sudheer Kumar. All rights reserved.
+> Community Edition · © 2026 Sudheer Kumar · Apache-2.0
 
-NERVE runs on **live feeds**, not just scenario replays. A pluggable ingestion layer
+RAT Flea Cortex runs on **live feeds**, not just scenario replays. A pluggable ingestion layer
 (`backend/app/ingest.py`) delivers raw log lines to the real detection engine; results persist to the
 storage tier and stream to the console over Server-Sent Events.
 

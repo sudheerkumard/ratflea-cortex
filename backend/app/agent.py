@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
 """Cortex Copilot — natural-language Q&A over the current analysis.
 
 Deterministic, grounded in the analysed result (incidents/alerts/assets).

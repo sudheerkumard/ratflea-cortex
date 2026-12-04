@@ -1,4 +1,4 @@
-# NERVE Cortex - Kubernetes manifests (single file for easy apply).
+# RAT Flea Cortex - Kubernetes manifests (single file for easy apply).
 #   kubectl apply -f nerve-cortex.yaml
 # Build/push the image first and set it below (image:). Create the api-key
 # secret from real values before applying (see the Secret stub at the bottom).
@@ -9,7 +9,7 @@ metadata:
   name: nerve
   labels: { app.kubernetes.io/part-of: nerve-cortex }
 ---
-# Proprietary config, mounted read-only. In practice, generate this ConfigMap
+# Unified config, mounted read-only. In practice, generate this ConfigMap
 # from the repo config tree:  kubectl -n nerve create configmap nerve-config --from-file=config/
 apiVersion: v1
 kind: ConfigMap

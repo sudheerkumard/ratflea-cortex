@@ -1,4 +1,4 @@
-# NERVE Cortex — API Reference (POC)
+# RAT Flea Cortex — API Reference (POC)
 
 Base URL: `http://localhost:8000`  ·  Interactive docs: `/api/docs`  ·  OpenAPI: `/api/openapi.json`
 
@@ -35,7 +35,7 @@ All responses are JSON unless noted. No auth in the POC (add OAuth2/OIDC + RBAC 
 | GET | `/api/automation/integrations` | Integration catalog (40+ connectors by category) |
 
 ## Platform config & engine control (config-driven)
-The proprietary config under `/config` is the single source of truth. These endpoints
+The unified config under `/config` is the single source of truth. These endpoints
 expose it and let a person, `nervectl`, or an LLM update the engine. See `docs/LLM_UPDATE.md`.
 | Method | Path | Body | Description |
 |---|---|---|---|
@@ -164,7 +164,7 @@ streams through the engine onto the live console.
 
 | Method | Path | Description |
 |---|---|---|
-| POST | `/api/ingest/telemetry` | `{"lines":"<newline-separated NERVE telemetry>","sensor":"nerve-ps"}` (responder) |
+| POST | `/api/ingest/telemetry` | `{"lines":"<newline-separated RAT Flea Cortex telemetry>","sensor":"nerve-ps"}` (responder) |
 
 ## Tiered storage archive (v1.9)
 Hot search tier + immutable object-store cold tier (`storage.backend: tiered`). Runs age out of the

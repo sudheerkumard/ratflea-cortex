@@ -1,24 +1,24 @@
-# NERVE Cortex™ — Railway Operations Blueprint
+# RAT Flea Cortex™ — Railway Operations Blueprint
 
-> Proprietary and confidential — Sudheer Kumar, 2026.
-> How NERVE Cortex secures an end-to-end railway environment — stations, rolling stock, rail
+> Community Edition · © 2026 Sudheer Kumar · Apache-2.0
+> How RAT Flea Cortex secures an end-to-end railway environment — stations, rolling stock, rail
 > infrastructure and traction power — on one OT/IIoT/IoT SIEM + SOAR platform.
 
-![NERVE Cortex railway reference architecture](img/railway-blueprint.png)
+![RAT Flea Cortex railway reference architecture](img/railway-blueprint.png)
 
-*Vector: `img/railway-blueprint.svg`. NERVE-PS = the native NERVE passive sensor (the equivalent of a
+*Vector: `img/railway-blueprint.svg`. NERVE-PS = the native RAT Flea Cortex passive sensor (the equivalent of a
 third-party OT probe), deployed read-only at each zone; it never transmits on the rail OT segment.*
 
 ## Short answer
-**Yes.** NERVE Cortex covers the full railway operations picture — the same four segments, intelligence
+**Yes.** RAT Flea Cortex covers the full railway operations picture — the same four segments, intelligence
 feeds, SOC and SIEM shown in a typical OT-monitoring reference — and does more, because it is a **unified
-SIEM + SOAR**, not a detect-and-notify monitor. NERVE already ships a rail scenario
+SIEM + SOAR**, not a detect-and-notify monitor. RAT Flea Cortex already ships a rail scenario
 (`rail-signalling` — IEC-104 points/signal manipulation) and a Rail sector in the console.
 
 ## How each railway segment is covered
 
 ### 1. Station Infrastructure
-| System | How NERVE covers it |
+| System | How RAT Flea Cortex covers it |
 |---|---|
 | Building operations (BMS) | IIoT/IoT engine + baseline anomaly; BACnet/Modbus DPI |
 | Logistics / freight | IT+IoT correlation; connector ingestion |
@@ -26,7 +26,7 @@ SIEM + SOAR**, not a detect-and-notify monitor. NERVE already ships a rail scena
 | Surveillance / CCTV (IP cam) | IoT engine; exposure + rogue-device detection |
 
 ### 2. Rolling Stock
-| System | How NERVE covers it |
+| System | How RAT Flea Cortex covers it |
 |---|---|
 | GSM-R mobile comms | Telemetry via connector/syslog; anomaly + boundary engine |
 | On-board safety (ETCS / TCMS) | Protocol + sequence engine; **highest safety tier** |
@@ -37,7 +37,7 @@ SIEM + SOAR**, not a detect-and-notify monitor. NERVE already ships a rail scena
 > back-filling events when the train reconnects — no data loss on the move.
 
 ### 3. Rail Infrastructure
-| System | How NERVE covers it |
+| System | How RAT Flea Cortex covers it |
 |---|---|
 | Rail traction power (SCADA) | Protocol + **Physics engine** — flags unsafe setpoints |
 | Traffic control sensors | Baseline + sequence engine |
@@ -45,14 +45,14 @@ SIEM + SOAR**, not a detect-and-notify monitor. NERVE already ships a rail scena
 | Tunnel ventilation (HVAC/SIS) | Sequence engine; controller-write ban on SIS |
 
 ### 4. Power Distribution Station
-| System | How NERVE covers it |
+| System | How RAT Flea Cortex covers it |
 |---|---|
 | Power grid sensors (IEC-61850) | Protocol + Physics engine (MMS/GOOSE/SV DPI) |
 | CCTV | IoT engine; exposure |
 | Fire / safety monitoring (SIS) | **Highest safety tier**; never auto-actuated |
 | Remote comms / telemetry | Boundary + exposure (OT-ASM) engine |
 
-## Rail protocols NERVE decodes (to the process variable)
+## Rail protocols RAT Flea Cortex decodes (to the process variable)
 IEC 60870-5-104 (signalling), IEC 61850 MMS/GOOSE/SV (traction & grid), Modbus/TCP, DNP3, S7comm,
 EtherNet/IP·CIP, OPC-UA, BACnet, PROFINET, TriStation (SIS), MQTT — see the passive-sensor spec.
 
@@ -60,13 +60,13 @@ EtherNet/IP·CIP, OPC-UA, BACnet, PROFINET, TriStation (SIS), MQTT — see the p
 1. **NERVE-PS** sensors at each zone (station, rolling stock, rail infra, power) capture traffic passively
    (SPAN/TAP/ERSPAN/broker) and run edge pre-detection.
 2. Normalized events uplink (mTLS, outbound-only; **data-diode supported** for the signalling core) to the
-   **NERVE Cortex Core** — detection, correlation, kill chain, exposure.
+   **RAT Flea Cortex Core** — detection, correlation, kill chain, exposure.
 3. **Threat Intelligence** (STIX/TAXII, CISA KEV, MITRE ATT&CK for ICS) and **Asset Intelligence** (passive
    auto-discovery, firmware/EoL) enrich every event.
 4. The **agentic AI** investigates incidents; **OT-safe SOAR** proposes a response, **simulates it on a
    process digital-twin**, and acts only within the protected safety tiers — **never writing to a
    signalling controller or SIS autonomously**.
-5. The **Railway SOC** sees it all in the NERVE console / CISO dashboard; NERVE is the **built-in SIEM +
+5. The **Railway SOC** sees it all in the RAT Flea Cortex console / CISO dashboard; RAT Flea Cortex is the **built-in SIEM +
    SOAR** (and can still forward to an existing Splunk/Sentinel if the operator has one).
 
 ## Standards alignment
@@ -75,7 +75,7 @@ EtherNet/IP·CIP, OPC-UA, BACnet, PROFINET, TriStation (SIS), MQTT — see the p
 - Purdue-model segmentation with the IT/OT boundary enforced; passive-only collection on the safety-critical
   signalling segment.
 
-## What NERVE adds over a detect-and-notify OT monitor
+## What RAT Flea Cortex adds over a detect-and-notify OT monitor
 - **Agentic AI investigation** — not just alerts, but an autonomous investigation and a recommended action.
 - **Physics-aware detection** — catches a protocol-valid but physically unsafe signalling/points/traction
   command (the core of the rail-signalling scenario).

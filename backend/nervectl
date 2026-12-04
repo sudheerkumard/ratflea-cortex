@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""nervectl - NERVE Cortex(TM) proprietary engine control CLI.
-Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""nervectl - RAT Flea Cortex engine control CLI (Apache-2.0).
+Copyright 2026 Sudheer Kumar. Apache-2.0 (see LICENSE).
 
-The command-line path for changing the NERVE engine through its config - the
+The command-line path for changing the RAT Flea Cortex engine through its config - the
 same validated path an LLM uses via POST /api/engine/update. Nothing is
-hard-coded: everything the engine runs comes from the proprietary /config tree.
+hard-coded: everything the engine runs comes from the unified /config tree.
 
 Usage:
   nervectl status                 Show product, counts and feature flags
@@ -36,7 +38,7 @@ def _reload_engine():
 def cmd_status(_):
     p = nerve_config.PRODUCT
     print(f"{p.get('name')} {p.get('edition','')} v{p.get('version')}  "
-          f"[{'proprietary' if p.get('proprietary') else 'open'}, {p.get('patent_status','')}]")
+          f"[{p.get('edition','Community')} Edition · {p.get('license','Apache-2.0')}]")
     print(f"  vendor         : {p.get('vendor')}")
     print(f"  rules          : {len(data.RULES)}")
     print(f"  playbooks      : {len(data.PLAYBOOKS)}")
@@ -100,7 +102,7 @@ def cmd_check(_):
     from app import store, security, engine
     st = store.make_store()
     info = st.info()
-    print("NERVE Cortex preflight")
+    print("RAT Flea Cortex preflight")
     print(f"  rules loaded   : {len(data.RULES)}")
     print(f"  store backend  : {info.get('backend')} (ready={info.get('ready')})")
     print(f"  auth enabled   : {security.auth_enabled()}")
@@ -115,7 +117,7 @@ def cmd_baseline_learn(args):
     from app import nerve_config, baseline_learn
     text = open(args.logs, encoding="utf-8").read()
     res = baseline_learn.learn(text)
-    print("NERVE Cortex — baseline learning")
+    print("RAT Flea Cortex — baseline learning")
     print(f"  window          : {res['events']} events ({res['bad']} unparsed)")
     print(f"  learned         : {res['counts']['flows']} flows · "
           f"{res['counts']['asset_proto']} asset/proto · {res['counts']['control_flows']} control flows")
@@ -155,7 +157,7 @@ def cmd_segmentation(_):
     from app import store, engine, segmentation
     r = engine.analyse(data.SAMPLE_LOGS)
     rep = segmentation.assess(r, segmentation.sample_configs())
-    print(f"NERVE Segmentation Assurance — grade {rep['grade']} (score {rep['score']}/100)")
+    print(f"RAT Flea Cortex Segmentation Assurance — grade {rep['grade']} (score {rep['score']}/100)")
     pl = rep["planes"]
     print(f"  planes: intent={pl['intended']} permitted={pl['permitted']} "
           f"observed={pl['observed']} · {pl['rules_parsed']} rules parsed")
@@ -176,7 +178,7 @@ def cmd_segmentation(_):
 def cmd_intel(_):
     from app import intel
     cov = intel.coverage()
-    print("NERVE Cortex threat intel")
+    print("RAT Flea Cortex threat intel")
     print(f"  indicators     : {len(intel.indicators())}")
     print(f"  tracked actors : {len(intel.actors())}")
     print(f"  feeds          : {len(intel.feeds())}")
@@ -206,8 +208,8 @@ def cmd_export_compliance(args):
 _USERS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "engine", "users.yaml")
 _USERS_HEADER = """\
 # ============================================================================
-#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
-#  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+#  RAT Flea Cortex — Configuration (Apache-2.0)
+#  Copyright 2026 Sudheer Kumar. Apache-2.0 (see LICENSE).
 #
 #  Local credential store for the web GUI / API login (JWT sessions).
 #  Passwords are PBKDF2-HMAC-SHA256 hashes (never plaintext). Manage with:
@@ -290,7 +292,7 @@ def cmd_user(args):
 
 
 def main():
-    ap = argparse.ArgumentParser(prog="nervectl", description="NERVE Cortex engine control")
+    ap = argparse.ArgumentParser(prog="nervectl", description="RAT Flea Cortex engine control")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status").set_defaults(fn=cmd_status)
     sub.add_parser("validate").set_defaults(fn=cmd_validate)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NERVE Cortex — build an offline Python wheelhouse for air-gapped / TLS-inspected
+# RAT Flea Cortex — build an offline Python wheelhouse for air-gapped / TLS-inspected
 # customer networks. Run ONCE on a host (or CI) that can reach PyPI or your mirror.
 # Downloads into backend/vendor/wheels so `docker compose build` needs no network.
 set -euo pipefail

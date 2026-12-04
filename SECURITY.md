@@ -1,34 +1,38 @@
-# Security Policy — NERVE Cortex™
+# Security Policy
 
-> Proprietary. © 2026 Sudheer Kumar. All rights reserved.
-
-## Secure by default
-- **Authentication & RBAC** (API-key/bearer, 4 least-privilege roles) — enable with `NERVE_AUTH_ENABLED=true`.
-- **TLS 1.2+** at the ingress; HSTS and security headers on every response; per-request IDs.
-- **Hardened container:** non-root (uid 10001), read-only root filesystem, dropped capabilities, no
-  privilege escalation, config mounted read-only, CPU/memory limits, readiness/liveness probes.
-- **Network:** Kubernetes default-deny egress; OT collection is passive/read-only (NERVE-PS never
-  transmits on the monitored segment); data-diode uplink supported for air-gapped sites.
-- **Secrets** are referenced from environment / Kubernetes Secrets — never stored in the config tree.
-- **Protected safety invariants** (`safety.controller_write`, `safety.max_autonomous_tier`) cannot be
-  weakened by any update, human or AI.
-
-See `docs/DATA_SECURITY.md` for the full data-handling model and `deploy/README.md` for hardened
-deployment.
+RAT Flea Cortex defends critical infrastructure, so we take security seriously — in the product and in this
+project.
 
 ## Reporting a vulnerability
-Report suspected vulnerabilities privately to the product owner (Sudheer Kumar). Please include affected
-version/commit, reproduction steps, and impact. Do not open public issues for security reports. You will
-receive acknowledgement and a remediation timeline. Coordinated disclosure is appreciated.
+
+**Please do not open a public issue for security vulnerabilities.**
+
+Report privately via GitHub's **"Report a vulnerability"** (Security → Advisories) on this repository, or
+email the maintainer. Include:
+
+- A description of the issue and its impact.
+- Steps to reproduce (a minimal PoC helps).
+- Affected version/commit and configuration.
+
+We aim to acknowledge within **72 hours** and to provide a remediation timeline after triage. Please give us
+a reasonable window to fix before any public disclosure. We will credit reporters who wish to be credited.
 
 ## Supported versions
-The latest tagged release on `main` is supported. Fixes land on `main` first.
 
-## Hardening checklist (deployment)
-1. `NERVE_AUTH_ENABLED=true` and set per-role keys (`openssl rand -hex 24`).
-2. Restrict `NERVE_CORS_ORIGINS` to the console origin.
-3. Terminate TLS at the edge (Caddy/Ingress); enforce HTTPS.
-4. Mount `config/` read-only; run the container non-root with dropped capabilities.
-5. Apply the default-deny egress NetworkPolicy.
-6. Keep OT collection passive-only.
-7. Review the audit trail and confirm protected invariants are intact after any change.
+The latest release on the default branch receives security fixes. Older versions are best-effort.
+
+## Scope
+
+In scope: authentication/authorization, the safety-invariant enforcement, config validation, the API, the
+web GUI, and the ingestion/parsers.
+
+Out of scope: issues requiring a compromised host or admin credentials; findings in third-party dependencies
+(report those upstream, but tell us so we can bump versions); denial of service from obviously abusive input
+volumes on a demo deployment.
+
+## Hardening reminders for operators
+
+- Set a strong `NERVE_JWT_SECRET` (≥32 bytes) and rotate the seeded demo passwords before exposing the GUI.
+- Run behind TLS (`deploy/docker-compose.prod.yml` provisions it via Caddy).
+- Keep `NERVE_AUTH_ENABLED=true` and `NERVE_DEMO_LOGIN=false` in production.
+- The controller-write ban is enforced in code; do not patch it out.

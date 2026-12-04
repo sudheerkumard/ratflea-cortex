@@ -1,10 +1,11 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work; patent
-application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
 Compliance evidence export — turn detections, audit records and control status
 into a mapped, hashed evidence bundle an auditor or regulator can consume.
 
-For each control, NERVE links the live detections that evidence it (via the
+For each control, RAT Flea Cortex links the live detections that evidence it (via the
 IEC 62443 security-requirement tags the rules already carry), attaches the
 tamper-evident audit excerpt and the coverage score, and emits a bundle with a
 SHA-256 manifest so the export is self-verifying. Formats: json / csv / html /
@@ -73,7 +74,7 @@ def build(result: dict, store=None, framework: str | None = None) -> dict:
     manifest_hash = hashlib.sha256(
         json.dumps(core, sort_keys=True, default=str).encode()).hexdigest()
     return {
-        "product": "NERVE Cortex",
+        "product": "RAT Flea Cortex",
         "report": "Compliance evidence bundle",
         "framework": framework or "ALL",
         "generated": datetime.now(timezone.utc).isoformat(),
@@ -102,7 +103,7 @@ def _q(s: str) -> str:
 
 
 def to_markdown(bundle: dict) -> str:
-    o = [f"# NERVE Cortex — Compliance Evidence Bundle",
+    o = [f"# RAT Flea Cortex — Compliance Evidence Bundle",
          "", f"Framework: **{bundle['framework']}**  ·  Generated: {bundle['generated']}",
          f"Classification: {bundle['classification']}  ·  "
          f"Manifest SHA-256: `{bundle['evidence_manifest']['sha256'][:16]}…`", "",
@@ -134,14 +135,14 @@ def to_html(bundle: dict) -> str:
         f"<tr><td>{f['fw']}</td><td>{f['met']}/{f['total']}</td><td>{round(f['met']/f['total']*100)}%</td></tr>"
         for f in bundle["frameworks"])
     return f"""<!doctype html><html><head><meta charset="utf-8">
-<title>NERVE Cortex — Compliance Evidence</title><style>
+<title>RAT Flea Cortex — Compliance Evidence</title><style>
 body{{font-family:Arial,Helvetica,sans-serif;color:#1b2430;max-width:1000px;margin:24px auto;padding:0 16px}}
 h1{{color:#0e5f9e}} table{{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}}
 th,td{{border:1px solid #d6e2ef;padding:6px 8px;text-align:left}} th{{background:#e6f2fc;color:#0e5f9e}}
 .s-gap{{color:#c23b33;font-weight:700}} .s-met{{color:#12805c;font-weight:700}} .s-partial{{color:#b8860b;font-weight:700}}
 .meta{{color:#5a6880;font-size:12px}} .kpi{{display:inline-block;background:#eef5fc;border:1px solid #d6e2ef;border-radius:8px;padding:8px 14px;margin:4px 8px 4px 0}}
 </style></head><body>
-<h1>NERVE Cortex — Compliance Evidence Bundle</h1>
+<h1>RAT Flea Cortex — Compliance Evidence Bundle</h1>
 <p class="meta">Framework: <b>{bundle['framework']}</b> · Generated: {bundle['generated']} · Classification: {bundle['classification']}<br>
 Manifest SHA-256: <code>{bundle['evidence_manifest']['sha256']}</code></p>
 <div><span class="kpi">ATT&CK ICS coverage: <b>{cov['pct']}%</b></span>
@@ -150,7 +151,7 @@ Manifest SHA-256: <code>{bundle['evidence_manifest']['sha256']}</code></p>
 <h2>Framework posture</h2><table><tr><th>Framework</th><th>Met</th><th>%</th></tr>{fw_rows}</table>
 <h2>Controls &amp; evidence</h2>
 <table><tr><th>Framework</th><th>Control</th><th>Requirement</th><th>Status</th><th>Evidence</th><th>Detections</th></tr>{rows}</table>
-<p class="meta">Proprietary &amp; Confidential · NERVE Cortex · evidence linked to live detections and the tamper-evident audit trail.</p>
+<p class="meta">RAT Flea Cortex · Apache-2.0 · evidence linked to live detections and the tamper-evident audit trail.</p>
 </body></html>"""
 
 

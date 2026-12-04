@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
 """Persistence-layer tests. SQL path uses SQLite (same code runs on PostgreSQL in prod)."""
 import importlib
 

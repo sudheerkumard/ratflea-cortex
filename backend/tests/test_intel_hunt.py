@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
 """Threat-intel automation + NLQ hunting."""
 from app import engine, data, intel, hunt
 

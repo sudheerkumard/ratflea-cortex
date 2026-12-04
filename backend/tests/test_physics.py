@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
 """Physics / process-aware engine — config-driven process models.
 
 Proves the expanded Physics engine fires on physically-implausible but

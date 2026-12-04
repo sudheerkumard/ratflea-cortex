@@ -1,4 +1,4 @@
-# NERVE Cortex — Deployment & Pilot Guide
+# RAT Flea Cortex — Deployment & Pilot Guide
 
 The POC runs as a single in-memory service. This document outlines the path from POC to a
 scoped production pilot.

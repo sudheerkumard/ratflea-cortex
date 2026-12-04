@@ -1,5 +1,5 @@
 {
-  "_comment": "Check Point R81 Management-API export (sample). Address objects + ordered access rulebase, exactly as pulled from the mgmt server via 'show access-rulebase'/'show objects'. NERVE Cortex Segmentation Assurance parses this into the Permitted plane.",
+  "_comment": "Check Point R81 Management-API export (sample). Address objects + ordered access rulebase, exactly as pulled from the mgmt server via 'show access-rulebase'/'show objects'. RAT Flea Cortex Segmentation Assurance parses this into the Permitted plane.",
   "objects": [
     {"name": "ENT-net",  "subnet4": "10.20.0.0", "mask-length4": 16},
     {"name": "DMZ-net",  "subnet4": "10.30.0.0", "mask-length4": 16},

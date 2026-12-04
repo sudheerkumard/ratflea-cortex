@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
 """Production hardening — metrics, version, preflight, rate limiting."""
 import importlib
 import os

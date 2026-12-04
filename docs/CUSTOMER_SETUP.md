@@ -1,4 +1,4 @@
-# NERVE Cortex — Customer Setup Guide (POC)
+# RAT Flea Cortex — Customer Setup Guide (POC)
 
 This guide takes a customer from zero to a running POC on a single evaluation host.
 
@@ -42,7 +42,7 @@ curl -s -X POST localhost:8000/api/ingest \
   -H 'Content-Type: application/json' \
   --data @payload.json         # {"logs":"...\n...", "replace":true}
 ```
-Export mappings from an existing SIEM/historian to the line format, or ask NERVE for a collector
+Export mappings from an existing SIEM/historian to the line format, or ask RAT Flea Cortex for a collector
 profile for your environment. Reset anytime with `POST /api/reset`.
 
 ## 5. Where to look first

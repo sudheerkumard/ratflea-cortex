@@ -3,23 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NERVE Cortex — Sign in</title>
-<meta name="description" content="Secure sign-in to the NERVE Cortex OT security platform. Enterprise credentials, single sign-on, or a read-only demo.">
+<link rel="icon" type="image/svg+xml" href="assets/ratflea-app-icon.svg">
+<title>RAT Flea Cortex — Sign in</title>
+<meta name="description" content="Secure sign-in to the RAT Flea Cortex OT security platform. Enterprise credentials, single sign-on, or a read-only demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 :root{
-  --bg:#0d1412; --panel:#161e1c; --panel2:#1b2523; --sunk:#101716; --line:#2b3633;
-  --fg:#e9efec; --muted:#93a19c; --accent:#2f9c7a; --accent2:#2e7d4f; --accentd:#0b4e3a;
-  --crit:#e2574f; --critbg:#2a1715; --ok:#49c784;
+  --bg:#07182a; --panel:#0e2742; --panel2:#123052; --sunk:#0a1f36; --line:#1d3a56;
+  --fg:#eaf2f8; --muted:#8aa3bd; --accent:#59E3C2; --accent2:#18A689; --accentd:#0B2A4A;
+  --crit:#e2574f; --critbg:#2a1715; --ok:#59E3C2;
   --display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
   --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 :root[data-theme="light"]{
-  --bg:#eef3f1; --panel:#ffffff; --panel2:#f3f8f6; --sunk:#e5ece9; --line:#d4e0db;
-  --fg:#0f1a17; --muted:#5a6a65; --accent:#0e7a5a; --accent2:#2e7d4f; --accentd:#0b4e3a;
-  --crit:#c23b33; --critbg:#fbe9e7; --ok:#2e7d55;
+  --bg:#eef4f2; --panel:#ffffff; --panel2:#f2f9f7; --sunk:#e5efeb; --line:#d4e2dc;
+  --fg:#0B2A4A; --muted:#51657a; --accent:#18A689; --accent2:#0e7a5a; --accentd:#0B2A4A;
+  --crit:#c23b33; --critbg:#fbe9e7; --ok:#18A689;
 }
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);
@@ -28,11 +29,11 @@ a{color:var(--accent)}
 /* left brand/value panel */
 .brandpane{position:relative;padding:48px 52px;display:flex;flex-direction:column;
   background:radial-gradient(1000px 420px at 8% -8%,color-mix(in srgb,var(--accent) 22%,transparent),transparent),
-   linear-gradient(160deg,#0b1513,#0e241d 60%,var(--accentd));color:#eaf4ef;overflow:hidden}
+   linear-gradient(160deg,#061627,#0B2A4A 60%,#0e3a5e);color:#eaf4ef;overflow:hidden}
 .brandrow{display:flex;align-items:center;gap:12px}
 .logo{width:40px;height:40px}
 .brandrow b{font:700 24px var(--display);letter-spacing:.06em}
-.brandrow span{font:600 10px var(--display);letter-spacing:.18em;text-transform:uppercase;color:#8fd3bb;display:block;margin-top:2px}
+.brandrow span{font:600 10px var(--display);letter-spacing:.18em;text-transform:uppercase;color:#59E3C2;display:block;margin-top:2px}
 .hero{margin-top:auto}
 .hero h1{font:700 34px/1.12 var(--display);letter-spacing:.01em;margin:0 0 14px;max-width:16ch}
 .hero p{color:#bfe0d4;max-width:46ch;margin:0 0 22px}
@@ -58,7 +59,7 @@ a{color:var(--accent)}
 .pwtoggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;
   color:var(--muted);cursor:pointer;font:600 11px var(--display);letter-spacing:.06em;padding:4px 7px}
 .btn{width:100%;font:600 14px var(--display);letter-spacing:.06em;text-transform:uppercase;
-  padding:12px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#06130e;cursor:pointer}
+  padding:12px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#06202e;cursor:pointer}
 .btn:hover{filter:brightness(1.06)}
 .btn:disabled{opacity:.6;cursor:progress}
 .btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
@@ -89,8 +90,8 @@ a{color:var(--accent)}
 <section class="brandpane">
   <button class="themebtn" id="theme" title="Toggle theme" aria-label="Toggle theme">◐</button>
   <div class="brandrow">
-    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fd0b6"/><stop offset="1" stop-color="#2f9c7a"/></linearGradient></defs><circle cx="24" cy="24" r="19" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.4"/><path d="M24 5 A19 19 0 0 1 43 24" fill="none" stroke="url(#g)" stroke-width="2.6" stroke-linecap="round"/><polygon points="24,12.5 33.5,18 33.5,30 24,35.5 14.5,30 14.5,18" fill="rgba(0,0,0,.25)" stroke="#5fd0b6" stroke-width="1.4"/><text x="24" y="28.5" text-anchor="middle" font-size="13" font-weight="800" fill="#5fd0b6" style="font-family:var(--display)">N</text></svg>
-    <div><b>NERVE Cortex</b><span>OT · IIoT · IoT security platform</span></div>
+    <svg class="logo" viewBox="0 0 128 128" role="img" aria-label="RAT Flea Cortex"><path d="M56 77 74 98H95" fill="none" stroke="#F3FAF8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path fill="#F3FAF8" fill-rule="evenodd" d="M8 59C23 41 44 29 68 29c22 0 41 10 55 28-15 16-33 28-56 28C44 85 23 76 8 59ZM35 43c4-2 7-4 11-5 5 12 3 25-5 38-4-1-7-3-10-5 8-11 9-20 4-28ZM51 35c4-1 7-1 11-1 6 14 4 33-5 46-4 0-7-1-10-2 8-14 10-28 4-43ZM101 56a16 16 0 1 0-32 0 16 16 0 0 0 32 0Z"/><circle cx="85" cy="56" r="8" fill="#59E3C2"/></svg>
+    <div><b>RAT Flea Cortex</b><span>OT · IIoT · IoT security platform</span></div>
   </div>
   <div class="hero">
     <h1>Detect, decide, and respond — safely, on one platform.</h1>
@@ -100,14 +101,14 @@ a{color:var(--accent)}
       <div class="val"><span class="vi">🔒</span><div><b>In-tenant &amp; air-gap ready</b><span>Credentials and telemetry never leave your boundary.</span></div></div>
       <div class="val"><span class="vi">⚡</span><div><b>812 protocols recognized</b><span>19 deep-DPI + identification + device profiles.</span></div></div>
     </div>
-    <div class="brandfoot">Proprietary &amp; Confidential · © 2026 · www.nervesecu.co.in</div>
+    <div class="brandfoot">Open source · Apache-2.0 · © 2026 · www.nervesecu.co.in</div>
   </div>
 </section>
 
 <section class="loginpane">
   <div class="card">
     <h2>Sign in</h2>
-    <p class="sub" id="cardsub">Use your NERVE Cortex credentials.</p>
+    <p class="sub" id="cardsub">Use your RAT Flea Cortex credentials.</p>
     <div class="err" id="err"></div>
 
     <form id="loginForm" autocomplete="on">
@@ -152,7 +153,7 @@ a{color:var(--accent)}
 const $=s=>document.querySelector(s), API="";
 // When this page is viewed as a standalone demo (no backend), the demo button opens the
 // live demo console directly. On a real server, the demo button uses /api/auth/demo.
-const DEMO_CONSOLE_URL="https://claude.ai/artifact/BdzkSmSnZ686u7kbS7LLcS";
+const DEMO_CONSOLE_URL="https://claude.ai/artifact/PbxdouFmbdDsF1UotAm7eH";
 let STANDALONE=false;
 const root=document.documentElement;
 try{const t=localStorage.getItem("nerve-theme"); if(t) root.dataset.theme=t;}catch(e){}

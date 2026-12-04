@@ -1,9 +1,11 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
 Production security layer: API-key / bearer authentication, role-based access
 control (RBAC), configurable CORS, security headers and request IDs.
 
-Driven by the proprietary config (`security:` block in nerve.config.yaml) and
+Driven by the unified config (`security:` block in nerve.config.yaml) and
 environment overrides, so one config controls the whole platform's posture:
 
     security:
@@ -193,5 +195,5 @@ def install(app) -> None:
         ops.record_request(resp.status_code)
         return resp
 
-    log.info("NERVE security installed (auth_enabled=%s, rate_limit/min=%s)",
+    log.info("RAT Flea Cortex security installed (auth_enabled=%s, rate_limit/min=%s)",
              auth_enabled(), rate_limit_per_min())

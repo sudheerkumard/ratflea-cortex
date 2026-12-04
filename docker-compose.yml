@@ -1,4 +1,4 @@
-# NERVE Cortex™ — Proprietary platform. One-command stack.
+# RAT Flea Cortex™ — Apache-2.0. One-command stack.
 #   docker compose up --build   ->  http://localhost:8000
 services:
   cortex:
@@ -16,7 +16,7 @@ services:
       FRONTEND_DIR: /srv/frontend
       NERVE_CONFIG_DIR: /srv/config
     volumes:
-      # Live-mount the proprietary config so edits (or an LLM's updates) persist
+      # Live-mount the unified config so edits (or an LLM's updates) persist
       # on the host. Remove this line to bake config into the image only.
       - ./config:/srv/config
     ports:

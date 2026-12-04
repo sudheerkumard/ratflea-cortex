@@ -1,7 +1,8 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work; patent
-application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
-Enterprise authentication for the NERVE web GUI and API:
+Enterprise authentication for the RAT Flea Cortex web GUI and API:
 
   * Local credentials — PBKDF2-HMAC-SHA256 password hashing (stdlib; no external
     crypto dependency), a config/env user store, and signed JWT session tokens.
@@ -239,7 +240,7 @@ def oidc_authorize_url(state: str, nonce: str = "") -> str:
 
 
 def oidc_exchange(code: str) -> dict:
-    """Exchange an authorization code for claims and map to a NERVE user. Network call —
+    """Exchange an authorization code for claims and map to a RAT Flea Cortex user. Network call —
     only reachable when OIDC is enabled and configured."""
     import urllib.parse
     import urllib.request

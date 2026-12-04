@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
 """Baseline learning & threshold calibration — learned from a telemetry window,
 not shipped by hand. Proves: normal goes quiet after learning, attacks still fire."""
 import os

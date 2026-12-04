@@ -1,4 +1,6 @@
-"""Real decoder/syslog field normalization — validates NERVE ingests the field
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""Real decoder/syslog field normalization — validates RAT Flea Cortex ingests the field
 names OT decoders and syslog actually emit (function_code, start_address,
 register_count, rosctr, service/class/instance, object, device/points, BSD syslog)
 and fires the right detections. Driven by samples/validation/expected.yaml."""

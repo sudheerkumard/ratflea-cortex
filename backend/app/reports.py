@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
 """Report builders (executive / compliance / incidents) in JSON, Markdown, CSV."""
 from __future__ import annotations
 from datetime import datetime, timezone
@@ -43,7 +45,7 @@ def report_json(rtype, period, r):
 def report_markdown(rtype, period, r):
     g = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
     title = {"executive": "Executive Security Report", "compliance": "Compliance Attestation Report", "incidents": "Incident Log Report"}[rtype]
-    o = [f"# NERVE Cortex - {title}", "", "Site: Riverside Water & Power (demo)",
+    o = [f"# RAT Flea Cortex - {title}", "", "Site: Riverside Water & Power (demo)",
          f"Period: {PERIOD_LABEL.get(period, period)}", f"Generated: {g} UTC", "Classification: Internal", ""]
     if rtype == "compliance":
         o += ["## Framework posture", "", "| Framework | Met | Total | % |", "|---|---|---|---|"]

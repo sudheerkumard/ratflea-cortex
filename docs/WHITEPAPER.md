@@ -4,7 +4,7 @@
 water, distribute power and run factories are now connected, targeted, and — too often — defended with
 tools that were never built for them. The industry has become very good at <em>seeing</em> attacks on the
 plant floor. It remains dangerously poor at <em>safely acting</em> on what it sees.</p>
-<p>NERVE Cortex was built to close that gap without ever compromising the one thing that matters most in an
+<p>RAT Flea Cortex was built to close that gap without ever compromising the one thing that matters most in an
 industrial environment: safety. Its defining idea is simple to state and hard to engineer — an engine that
 a human or an AI can extend continuously, wrapped by a set of safety guarantees that <strong>no update can
 weaken.</strong> This paper explains how that works, where the platform is strong, and — just as important —
@@ -18,7 +18,7 @@ natural-language hunting, guided onboarding, mapped compliance evidence, product
 shipped and tested. We have tried to write the document we would want to receive as a buyer: evidence before
 claims, sourced statistics, honest limitations, real screenshots, and diagrams that show the mechanism rather
 than a marketing shape.</p>
-<p class="fwsig">Sudheer Kumar<br><span>Security Architect · NERVE Platform · www.nervesecu.co.in</span></p>
+<p class="fwsig">Sudheer Kumar<br><span>Security Architect · RAT Flea Cortex Platform · www.nervesecu.co.in</span></p>
 </div>
 
 ## 1. The industrial security challenge
@@ -73,7 +73,7 @@ The implication for defenders is concrete:
 
 ## 3. Design principles
 
-<p class="principle">Principle — every capability in NERVE Cortex is subordinate to a small set of non-negotiable rules.</p>
+<p class="principle">Principle — every capability in RAT Flea Cortex is subordinate to a small set of non-negotiable rules.</p>
 
 Four principles govern the platform's design. They are stated here because they explain every engineering
 choice that follows.
@@ -86,15 +86,15 @@ choice that follows.
 - **Measurable.** Security posture is expressed as a coverage number a board can track, not a feeling.
 
 The tension between the third and second principles — continuous change versus guaranteed safety — is the
-central engineering problem NERVE Cortex solves. Chapters 5 and 6 explain how.
+central engineering problem RAT Flea Cortex solves. Chapters 5 and 6 explain how.
 
-## 4. How NERVE Cortex works
+## 4. How RAT Flea Cortex works
 
 <p class="principle">Principle — turn passive signal into safe action in five stages, on one platform.</p>
 
-![How NERVE Cortex works](img/how-it-works.png)
+![How RAT Flea Cortex works](img/how-it-works.png)
 
-- **Collect** — NERVE's own passive, read-only sensors tap the OT network directly (SPAN/TAP/broker) and
+- **Collect** — RAT Flea Cortex's own passive, read-only sensors tap the OT network directly (SPAN/TAP/broker) and
   decode the raw industrial protocols the devices emit — Modbus, S7comm, DNP3, IEC-104, GOOSE/IEC-61850,
   OPC-UA, EtherNet/IP·CIP, BACnet, TriStation, MQTT — with no third-party sensor required. Devices, gateways
   and log sources can also feed in directly over syslog, MQTT, Kafka, OPC-UA or HTTP push. *Optionally*,
@@ -109,18 +109,18 @@ central engineering problem NERVE Cortex solves. Chapters 5 and 6 explain how.
   platform never writes to a controller autonomously.
 - **Govern** — a SOC console, a measurable coverage score, compliance evidence and a tamper-evident audit.
 
-**Collection is vendor-independent.** NERVE Cortex sees the plant from its own passive sensor and direct
+**Collection is vendor-independent.** RAT Flea Cortex sees the plant from its own passive sensor and direct
 device/log feeds; it does not require Nozomi, Claroty, Dragos or any other third-party probe. The adapters
-for those tools exist only so a site that already owns them can reuse that investment. Remove them and NERVE
+for those tools exist only so a site that already owns them can reuse that investment. Remove them and RAT Flea Cortex
 continues to collect, decode and detect directly from the OT network.
 
 ## 5. The safety governance model
 
 <p class="principle">Principle — three independent lines of assurance wrap one protected core, so the engine can improve without the safety guarantees ever weakening.</p>
 
-NERVE Cortex borrows the discipline of a three-lines governance model and builds it into the product itself.
+RAT Flea Cortex borrows the discipline of a three-lines governance model and builds it into the product itself.
 
-![The NERVE Cortex safety governance model](img/governance.png)
+![The RAT Flea Cortex safety governance model](img/governance.png)
 
 - **Line 1 — the detection & response engine** does the work: rules, correlation, the eight engines, agentic
   investigation, and a proposed response for every incident.
@@ -136,17 +136,16 @@ This is what lets the platform keep getting better *and* stay safe next to a liv
 
 ## 6. The four core mechanisms
 
-<p class="principle">Principle — four mechanisms, explained by how they work, distinguish NERVE Cortex.</p>
+<p class="principle">Principle — four mechanisms, explained by how they work, distinguish RAT Flea Cortex.</p>
 
 **1 — A safety-governed, configuration-driven engine.** All detection and response logic is defined in one
 schema-validated configuration. A person, an automation or an AI model can propose a change at runtime.
 Before any change is applied, an invariant-enforcement step evaluates it against the protected safety block —
 and **rejects** any change that would enable an autonomous controller write or raise the autonomy ceiling.
 Because the protected fields are not themselves an editable target, the engine can be extended continuously
-without ever becoming unsafe. *(This mechanism is a proprietary innovation; a patent application is in
-preparation.)*
+without ever becoming unsafe. *(This mechanism is a novel innovation.)*
 
-**2 — Config-driven physics / process-aware detection.** Beyond protocol and signature rules, NERVE Cortex
+**2 — Config-driven physics / process-aware detection.** Beyond protocol and signature rules, RAT Flea Cortex
 evaluates whether a *protocol-valid* command is *physically* plausible for the monitored process — a setpoint
 moved faster than the process can safely ramp, a safety-trip threshold shifted toward an unsafe value, an
 interlock violated, or a live sensor frozen (loss of view). Each model is defined in configuration and
@@ -156,7 +155,7 @@ commissioned to the real plant envelope, so adding or tuning one is a config cha
 representation of the process. If the simulation predicts a safety violation, the action is blocked. Low-risk,
 reversible actions run automatically; anything of higher impact requires human approval.
 
-**4 — Coverage science.** NERVE Cortex measures how much of the relevant attack surface it actually covers —
+**4 — Coverage science.** RAT Flea Cortex measures how much of the relevant attack surface it actually covers —
 against MITRE ATT&CK for ICS and the techniques of the adversaries targeting the customer's sector — turning
 "are we secure?" into a number a board can track.
 
@@ -164,13 +163,13 @@ against MITRE ATT&CK for ICS and the techniques of the adversaries targeting the
 
 ## 7. Platform architecture
 
-<p class="principle">Principle — one proprietary platform spans every layer, wrapped by a configuration plane and a data-security plane.</p>
+<p class="principle">Principle — one open-source platform spans every layer, wrapped by a configuration plane and a data-security plane.</p>
 
 For technical evaluators, the detailed architecture shows every layer from sources to experience, and the two
-cross-cutting planes — the proprietary configuration that drives every layer, and the data-security plane
+cross-cutting planes — the unified configuration that drives every layer, and the data-security plane
 that wraps the stack.
 
-![NERVE Cortex technical architecture](img/architecture.png)
+![RAT Flea Cortex technical architecture](img/architecture.png)
 
 The configuration plane is the single source of truth: schema-validated, LLM-updatable, hot-reloaded on a
 single edit, and — critically — carrying the protected safety invariants described in Chapter 5. The
@@ -181,13 +180,13 @@ a tamper-evident audit across every layer.
 
 <p class="principle">Principle — depth where it matters, breadth everywhere, and an honest number for each.</p>
 
-NERVE Cortex recognises protocols the way the leading platforms actually count them: in two tiers. A curated
+RAT Flea Cortex recognises protocols the way the leading platforms actually count them: in two tiers. A curated
 **deep-DPI** set of **19 protocols** is decoded all the way to the process variable — function code, register,
 object, service — which is what lets the physics and sequence engines reason about intent. A much larger
 **identification** tier recognises and classifies a further **326 protocols and variants** by port, ethertype
 and signature (name, vendor, domain, risk), and **467 device/vendor profiles** fingerprint real product
 families. Counted together — as the market's headline "1,000+ protocols" numbers are (a leading vendor's
-figure explicitly counts "protocols and device profiles together") — NERVE recognises **812** entries across
+figure explicitly counts "protocols and device profiles together") — RAT Flea Cortex recognises **812** entries across
 industrial, utility, building, process, semiconductor, medical, transport and IT/network domains. We report
 the deep-DPI number separately and plainly, because depth and breadth are not the same claim.
 
@@ -195,7 +194,7 @@ the deep-DPI number separately and plainly, because depth and breadth are not th
 
 <p class="principle">Principle — one platform, from the wire to the decision, delivered in your environment.</p>
 
-NERVE Cortex unifies what the market usually splits across a sensor vendor, a SIEM, a SOAR and a
+RAT Flea Cortex unifies what the market usually splits across a sensor vendor, a SIEM, a SOAR and a
 threat-intelligence subscription. The table summarises what ships today (platform v1.11.0).
 
 | Pillar | Capabilities |
@@ -207,7 +206,7 @@ threat-intelligence subscription. The table summarises what ships today (platfor
 | **Response (SOAR)** | OT-safe, tiered automation (tiers 0–3); simulate-before-act against a digital twin; **protected safety invariants** no update can weaken (controller-write ban, max-autonomous-tier). |
 | **Segmentation Assurance** | Intent × Permitted × Observed reconciliation; 8 firewall parsers; rule→file→line attack-path analysis; posture drift; violations on the live incident timeline. |
 | **Access & governance** | Web-GUI login (JWT sessions, 4-role RBAC, **OIDC SSO**, lockout, audit); scoped API keys; mapped, SHA-256-manifested compliance-evidence exports (IEC 62443, NERC CIP, NIS2). |
-| **Data & platform** | Hot search + immutable object-store **cold tiering** with rollover and restore; durable PostgreSQL / OpenSearch; in-tenant AI; air-gapped-ready; a single proprietary config as the source of truth, hot-reloaded. |
+| **Data & platform** | Hot search + immutable object-store **cold tiering** with rollover and restore; durable PostgreSQL / OpenSearch; in-tenant AI; air-gapped-ready; a single unified config as the source of truth, hot-reloaded. |
 | **Operations** | Guided onboarding with learned baselines and threshold calibration; SIEM self-health and capacity; Prometheus metrics; production hardening (TLS, Kubernetes, fail-fast preflight). |
 
 <div class="stat-row">
@@ -242,7 +241,7 @@ a customer incident.*
    state anomaly.
 3. **Physics gate.** The physics engine flags the command as *implausible* for the current process state — a
    protocol-valid instruction that should not be issued here, now.
-4. **Correlation.** NERVE Cortex joins the remote session and the commands into a single incident and maps it
+4. **Correlation.** RAT Flea Cortex joins the remote session and the commands into a single incident and maps it
    onto the ICS kill chain and the Purdue attack path.
 5. **AI investigation.** The agentic analyst attributes the techniques to an active ICS adversary via the
    automated intel feed, and predicts the likely next move.
@@ -258,7 +257,7 @@ The point: the same safety guarantees that make the response trustworthy are the
 
 <p class="principle">Principle — posture is a number, and gaps are a backlog — not a feeling and not a secret.</p>
 
-NERVE Cortex continuously computes a coverage score from the live detection library: ATT&CK for ICS technique
+RAT Flea Cortex continuously computes a coverage score from the live detection library: ATT&CK for ICS technique
 coverage, coverage of the specific techniques used by active adversaries (threat-informed defense), and
 capability coverage. Every detection is attributed to the tracked adversaries whose ATT&CK-for-ICS techniques
 it covers, so the score answers the question that matters — *would we catch the groups aimed at plants like
@@ -268,14 +267,14 @@ ours?* Gaps are surfaced as a prioritised detection-engineering backlog rather t
 
 <p class="principle">Principle — a security product earns trust by being shown, not just described.</p>
 
-The screenshots below are from the live NERVE Cortex console. The **Command center** gives a 24/7 picture —
+The screenshots below are from the live RAT Flea Cortex console. The **Command center** gives a 24/7 picture —
 severity mix, alert volume, detections by engine (including the physics engine), and the incidents that need
 a look — all computed from the engine's current telemetry.
 
-![NERVE Cortex Command center](img/console-cmd-center.png)
+![RAT Flea Cortex Command center](img/console-cmd-center.png)
 
 **Coverage & efficacy** turns posture into a measured number: ATT&CK-for-ICS technique coverage, per-adversary
-playbook coverage, and where NERVE sits against the market — built from the live detection library.
+playbook coverage, and where RAT Flea Cortex sits against the market — built from the live detection library.
 
 ![Coverage and efficacy](img/console-coverage.png)
 
@@ -283,14 +282,14 @@ playbook coverage, and where NERVE sits against the market — built from the li
 
 <p class="principle">Principle — the day-to-day work of a SOC — attribute, hunt, onboard, prove — is built in, not bolted on.</p>
 
-**Automated threat intelligence & attribution.** NERVE Cortex auto-enriches every event against an indicator
+**Automated threat intelligence & attribution.** RAT Flea Cortex auto-enriches every event against an indicator
 set and tracked-adversary map (CISA KEV, MITRE ATT&CK for ICS, MISP, Dragos WorldView), attributing activity
 to groups such as BAUXITE, VOLTZITE, ELECTRUM and XENOTIME and feeding the threat-informed coverage score.
 
 ![Threat intelligence and attribution](img/console-threat-intel.png)
 
 **Natural-language hunting.** An analyst asks a question in plain language — *"critical OT writes to exposed
-controllers"* — and NERVE translates it into a structured filter over severity, engine, technique, protocol,
+controllers"* — and RAT Flea Cortex translates it into a structured filter over severity, engine, technique, protocol,
 asset and exposure, then queries the engine. Prebuilt and saved hunts turn a coverage gap into a hunt today
 and a detection tomorrow.
 
@@ -302,13 +301,13 @@ low-risk and measurable rather than a leap of faith.
 
 ![Guided pilot onboarding](img/console-onboarding.png)
 
-**Compliance evidence export.** For each control, NERVE links the live detections that evidence it (via the
+**Compliance evidence export.** For each control, RAT Flea Cortex links the live detections that evidence it (via the
 IEC 62443 security-requirement tags the rules carry), attaches the tamper-evident audit excerpt and the
 coverage score, and emits a SHA-256-manifested bundle in JSON, CSV, HTML or Markdown — an attestation an
 auditor can consume directly.
 
 **Segmentation Assurance.** A configuration-only validator answers one question — *what do my firewall rules
-permit?* NERVE triangulates **three planes of truth** and reconciles them: what the design **intends**
+permit?* RAT Flea Cortex triangulates **three planes of truth** and reconciles them: what the design **intends**
 (approved conduits), what the device configs **permit** (parsed from 8 vendors — Palo Alto, Cisco ASA/IOS,
 FortiGate, Juniper SRX, Check Point, Cisco Firepower and generic), and what traffic has actually **crossed**
 (from the live engine). Every gap is a specific, severity-ranked finding mapped to IEC 62443 and NERC CIP-005
@@ -316,17 +315,17 @@ and traced to the exact rule, file and line. Active violations are published ont
 shadowed rules are auto-flagged with their covering rule, and every fix is an OT-safe boundary action — never
 a controller write.
 The output a config-only tool cannot produce: *the firewall permitted the exact path the attacker observably
-used, and it was never in the design.* And because NERVE owns the response plane, each finding becomes an
+used, and it was never in the design.* And because RAT Flea Cortex owns the response plane, each finding becomes an
 **OT-safe, tiered remediation** at the IT/OT conduit — never a controller write — while **drift detection**
 flags a new permitted path or a new violation continuously, not once a year.
 
-![NERVE Cortex Segmentation Assurance — Intent × Permitted × Observed](img/console-segmentation.png)
+![RAT Flea Cortex Segmentation Assurance — Intent × Permitted × Observed](img/console-segmentation.png)
 
 ## 14. Security, data protection & privacy
 
 <p class="principle">Principle — your data stays in your environment, and the platform is hardened by default.</p>
 
-- **Your data stays in your environment** — on-premises, private cloud or air-gapped. NERVE Cortex is not a
+- **Your data stays in your environment** — on-premises, private cloud or air-gapped. RAT Flea Cortex is not a
   multi-tenant service and performs no "phone-home".
 - **Secure by default** — authenticated, role-based access (four least-privilege roles); encryption in transit
   and at rest; hardened, least-privilege containers; default-deny network egress; per-client rate limiting; a
@@ -359,9 +358,9 @@ configuration and safety logic are unchanged by that step.
 
 ## 16. Industry coverage
 
-<p class="principle">Principle — tuned content, not a generic ruleset, for every industry NERVE Cortex serves.</p>
+<p class="principle">Principle — tuned content, not a generic ruleset, for every industry RAT Flea Cortex serves.</p>
 
-NERVE Cortex ships tuned content — detections, playbooks, protocols and compliance mapping — across OT
+RAT Flea Cortex ships tuned content — detections, playbooks, protocols and compliance mapping — across OT
 industries: **energy & grid, water & wastewater, oil & gas, chemical, rail & transport, ports/maritime &
 aviation, manufacturing, pharma & life sciences, food & beverage, mining & metals, building automation, data
 centers and healthcare.** Each pack maps to the relevant standards (IEC 62443, NERC CIP, CLC/TS 50701 and
@@ -385,53 +384,53 @@ external SIEM/SOAR to act.
 | **TXOne** | OT-native endpoint + enforcement | Prevention / segmentation focus |
 
 **Four patterns define the market:** detection is strong but **response is the structural gap** (most lean
-on an external SIEM/SOAR); pricing is **per-asset appliance** economics; threat intel is **proprietary and
+on an external SIEM/SOAR); pricing is **per-asset appliance** economics; threat intel is **open and
 closed** (open STIX/TAXII/MISP ingestion is rarely a headline); and ownership is **consolidating** (Dragos
 under Accenture, Nozomi under Mitsubishi), raising independence questions.
 
-### Where NERVE Cortex fits
+### Where RAT Flea Cortex fits
 
-NERVE Cortex is the platform that **closes the loop the market leaves open** — it detects, investigates with
+RAT Flea Cortex is the platform that **closes the loop the market leaves open** — it detects, investigates with
 agentic AI, and **responds safely on one platform**, with its own passive sensor, open threat-intel
 standards, and long-horizon tiered storage, all delivered inside the customer's environment.
 
-**Where NERVE leads or differentiates**
+**Where RAT Flea Cortex leads or differentiates**
 
 - Unified **detection + safe response + collection + intel** in one software — the market's structural gap
-  (response) is NERVE's core.
-- **Open-standard** threat-intel ingestion (STIX/TAXII/MISP) versus mostly closed proprietary feeds.
+  (response) is RAT Flea Cortex's core.
+- **Open-standard** threat-intel ingestion (STIX/TAXII/MISP) versus mostly closed open feeds.
 - **Config-editable detection** — no per-rule code; buyers can tune content themselves.
 - **Segmentation Assurance** — a reconciliation category the visibility-first leaders do not ship.
 - **Air-gapped-first, in-tenant** delivery and **software economics** — collection is included, not a
   separate per-asset appliance line.
 
-**Where the market still leads NERVE (the honest gaps)**
+**Where the market still leads RAT Flea Cortex (the honest gaps)**
 
-- **Deep-DPI depth** — incumbents decode more protocols all the way to the process variable; NERVE's deep
+- **Deep-DPI depth** — incumbents decode more protocols all the way to the process variable; RAT Flea Cortex's deep
   tier is a curated 19 (recognition breadth is at 812 and growing).
-- **Original adversary intelligence** — NERVE consumes feeds; it does not yet produce tracked-group
+- **Original adversary intelligence** — RAT Flea Cortex consumes feeds; it does not yet produce tracked-group
   research the way Dragos and Claroty do.
 - **Wireless and endpoint sensing**, a large **install base**, analyst recognition, and **managed services**
   are all areas where incumbents are ahead today.
 
 <p class="pull">Best-fit buyer: an operator who wants detection and safe response unified, values open
-threat-intel standards and in-tenant or air-gapped delivery, and is covered by NERVE's protocol set — rather
+threat-intel standards and in-tenant or air-gapped delivery, and is covered by RAT Flea Cortex's protocol set — rather
 than one buying primarily for maximal protocol breadth, wireless sensing, or a managed SOC.</p>
 
-A fuller treatment, with sources, is maintained alongside this paper as the NERVE Cortex Market Positioning
+A fuller treatment, with sources, is maintained alongside this paper as the RAT Flea Cortex Market Positioning
 brief.
 
 ## 18. Practical considerations & limitations
 
 <p class="principle">Principle — we state trade-offs plainly, because that is how trust is earned.</p>
 
-- **Passive visibility depends on sensor placement.** NERVE Cortex sees what its sensors can see; coverage of
+- **Passive visibility depends on sensor placement.** RAT Flea Cortex sees what its sensors can see; coverage of
   a segment requires an appropriately placed SPAN/TAP or broker tap.
 - **Physics models require commissioning.** Process-aware detection is tuned to each plant's process
   envelope; this is a short engagement, not an out-of-the-box default for every asset.
 - **Live deployment integrates your feeds.** The platform ships with representative scenarios; a production
   deployment connects your real sensor and log feeds and a durable datastore.
-- **Comparative positioning is our own assessment.** Statements comparing NERVE Cortex to other approaches
+- **Comparative positioning is our own assessment.** Statements comparing RAT Flea Cortex to other approaches
   reflect the vendor's evaluation, not a certified third-party benchmark.
 - **Coverage figures are environment-specific.** A coverage score reflects the customer's own detection
   content and data, and will differ between environments.
@@ -440,7 +439,7 @@ brief.
 
 <p class="principle">Principle — detection and governance map to the frameworks auditors and regulators already use.</p>
 
-NERVE Cortex is designed to align with, and produce evidence for, the standards that matter to critical
+RAT Flea Cortex is designed to align with, and produce evidence for, the standards that matter to critical
 infrastructure operators:
 
 - **IEC 62443** — zones and conduits, security levels, and the IT/OT boundary.
@@ -464,7 +463,7 @@ current planning, not commitments, and may change.
 ## 21. Conclusion
 
 OT security has reached the point where seeing an attack is not enough — defenders need to act on it, safely,
-on one platform. NERVE Cortex is built for exactly that: OT-native detection, AI-driven investigation, and a
+on one platform. RAT Flea Cortex is built for exactly that: OT-native detection, AI-driven investigation, and a
 response layer governed by safety invariants that no update can weaken.
 
 **The next step is a low-risk evaluation:** a proof of concept you can stand up in a single command, followed
@@ -478,16 +477,16 @@ conversation or request a pilot, visit **www.nervesecu.co.in**.
 3. MITRE, *ATT&CK for ICS* — https://attack.mitre.org/matrices/ics/
 4. International Electrotechnical Commission, *IEC 62443* series (industrial automation and control systems security).
 5. CENELEC, *CLC/TS 50701* (railway applications — cybersecurity).
-6. NERVE Security — *www.nervesecu.co.in*
+6. RAT Flea Cortex Security — *www.nervesecu.co.in*
 
 <div class="backnote">
-<b>About.</b> NERVE Cortex is a proprietary OT/IIoT/IoT security platform created by Sudheer Kumar, Security
-Architect, as part of the NERVE platform (<b>www.nervesecu.co.in</b>), delivered entirely within the
+<b>About.</b> RAT Flea Cortex is a open-source OT/IIoT/IoT security platform created by Sudheer Kumar, Security
+Architect, as part of the RAT Flea platform (<b>www.nervesecu.co.in</b>), delivered entirely within the
 customer's environment.<br><br>
-<i>Proprietary &amp; Confidential · NERVE Cortex · Platform v1.11.0 · 2026. Provided for evaluation. Screenshots
+<i>Open source · Apache-2.0 · RAT Flea Cortex · Platform v1.11.0 · 2026. Provided for evaluation. Screenshots
 are from the live console on a demonstration dataset. Statistics are attributed to their sources and dated;
-comparative statements reflect NERVE Cortex's own assessment and are not certified third-party benchmarks.<br><br>
-<b>Trademarks &amp; data.</b> NERVE™ and NERVE Cortex™ are trademarks of Sudheer Kumar. All other vendor,
+comparative statements reflect RAT Flea Cortex's own assessment and are not certified third-party benchmarks.<br><br>
+<b>Trademarks &amp; data.</b> RAT Flea Cortex™ and RAT Flea Cortex™ are trademarks of Sudheer Kumar. All other vendor,
 product and protocol names (Siemens, Rockwell, Schneider, ABB, Honeywell, Emerson, Yokogawa, Mitsubishi,
 Omron, GE, Beckhoff, Phoenix Contact, B&amp;R, WAGO, Triconex, and the protocol names) are trademarks of their
 respective owners and are used nominatively to describe detection coverage — no affiliation or endorsement is

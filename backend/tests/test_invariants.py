@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
 """Protected safety-invariant enforcement — the core patent claim, backed by code.
 
 No update (human, CLI or LLM) may make the engine autonomously write to a controller

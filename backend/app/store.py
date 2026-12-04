@@ -1,4 +1,6 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
 Persistence layer — the production data tier.
 
@@ -623,14 +625,14 @@ def _make_hot(kind: str, cfg: dict) -> Store:
     if kind in ("sql", "postgres", "postgresql"):
         dsn = os.environ.get("DATABASE_URL") or cfg.get("dsn") or "sqlite:///./nerve.db"
         s = SqlStore(dsn)
-        log.info("NERVE store: sql (%s)", s.engine.dialect.name)
+        log.info("RAT Flea Cortex store: sql (%s)", s.engine.dialect.name)
         return s
     if kind in ("opensearch", "elasticsearch"):
         url = os.environ.get("OPENSEARCH_URL") or cfg.get("url")
         if not url:
             raise RuntimeError("OPENSEARCH_URL not set")
         s = OpenSearchStore(url)
-        log.info("NERVE store: opensearch (%s)", url)
+        log.info("RAT Flea Cortex store: opensearch (%s)", url)
         return s
     raise RuntimeError(f"unknown hot backend '{kind}'")
 
@@ -661,7 +663,7 @@ def make_store() -> Store:
                                              pol.get("max_hot_runs", 50))),
                             max_hot_age_days=float(os.environ.get("NERVE_HOT_MAX_AGE_DAYS",
                                                    pol.get("max_hot_age_days", 7))))
-            log.info("NERVE store: tiered (hot=%s, cold=%s)", hot.kind, cold.kind)
+            log.info("RAT Flea Cortex store: tiered (hot=%s, cold=%s)", hot.kind, cold.kind)
             return s
     except Exception as e:  # noqa: BLE001
         log.warning("store backend '%s' unavailable (%s); using memory", kind, e)

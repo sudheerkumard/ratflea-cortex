@@ -1,4 +1,4 @@
-# NERVE Cortex — POC Runbook (60-minute customer demo)
+# RAT Flea Cortex — POC Runbook (60-minute customer demo)
 
 This is the script to run a proof-of-concept with a customer. It assumes the stack is
 running (`docker compose up --build` → http://localhost:8000).
@@ -10,7 +10,7 @@ running (`docker compose up --build` → http://localhost:8000).
 - [ ] Decide the lead sector (Water, Energy, Oil & Gas, Rail, Manufacturing).
 
 ## 1. Framing (5 min)
-> "NERVE has two products on one platform. OT-ASM finds the open doors. Cortex watches who
+> "RAT Flea Cortex has two products on one platform. OT-ASM finds the open doors. Cortex watches who
 > walks through them and responds safely. This POC shows Cortex on a demo water & power site."
 
 Show the sidebar groups: Monitor / Assets & hunt / Govern / Platform.

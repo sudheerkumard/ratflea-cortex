@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""NERVE Cortex — deterministic telemetry corpus generator.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — deterministic telemetry corpus generator.
 
 Produces a REPRESENTATIVE (synthetic) corpus for demos, tests, threshold
 calibration and baseline seeding:

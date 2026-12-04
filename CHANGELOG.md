@@ -1,6 +1,20 @@
-# Changelog — NERVE Cortex™
+# Changelog — RAT Flea Cortex™
 
-All notable changes to this product. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+All notable changes to this product. Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE).
+
+## [2.0.0] — 2026-12-04
+### Changed — rebrand to RAT Flea Cortex + open-source Community Edition
+- **Rebrand**: NERVE Cortex → **RAT Flea Cortex**, part of the RAT Flea product line (alongside RAT Flea
+  DevSec). New flea logo mark and navy/mint brand across the login page and console; favicons and brand
+  assets added under `frontend/assets/`. Infra identifiers (`nervectl`, `NERVE_*` env vars,
+  `nerve.config.yaml`, the NERVE-PS sensor) kept for compatibility.
+- **Open source**: relicensed from proprietary to **Apache-2.0** (`LICENSE` + `NOTICE`); SPDX headers on
+  source files; proprietary/patent/confidential posture replaced with the Community Edition posture
+  (`product.license: Apache-2.0`, `product.edition: Community`). Patent-strategy docs moved out of the
+  public tree.
+- **Community scaffolding**: rewritten `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`,
+  `TRADEMARKS.md`, GitHub issue/PR templates, and a CI workflow (`.github/workflows/ci.yml`).
+- No functional regression: full suite **165 passing**. Version → 2.0.0 (brand + license change).
 
 ## [1.11.0] — 2026-11-17
 ### Added — enterprise web-GUI login (JWT sessions, RBAC, OIDC SSO, demo access)
@@ -9,7 +23,7 @@ All notable changes to this product. Proprietary and unpublished work of Sudheer
   **lockout**, and a config/env **user store** (`config/engine/users.yaml`, hashed). Integrated into
   `security.principal` so a session JWT is accepted exactly like an API key — all existing RBAC holds.
 - **Enterprise SSO** — optional **OpenID Connect** authorization-code flow (Entra ID, Okta, Keycloak…),
-  config-driven and air-gap-safe (inert unless enabled); maps an IdP group claim to a NERVE role.
+  config-driven and air-gap-safe (inert unless enabled); maps an IdP group claim to a RAT Flea Cortex role.
 - **Auth API** — `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`,
   `GET /api/auth/providers`, `POST /api/auth/demo`, `GET /api/auth/oidc/login` + `/callback`. SSE stream
   accepts `?access_token=` (EventSource can't set headers). All sign-ins audited.
@@ -47,7 +61,7 @@ All notable changes to this product. Proprietary and unpublished work of Sudheer
 - **NERVE-PS native passive sensor (GA)** — read-only SPAN/TAP + PCAP decode via a canonical
   OT wire decoder (`backend/app/wire.py`) shared with the validation harness; sensor runtime
   (`backend/app/sensor.py`: `decode_packets`/`read_pcap`/`sniff_live`/`forward`) and runnable CLI
-  `sensor/nerve-ps`. Forwards NERVE normalized telemetry to the collector
+  `sensor/nerve-ps`. Forwards RAT Flea Cortex normalized telemetry to the collector
   (`POST /api/ingest/telemetry`), closing the sensor→engine→console loop; air-gapped side-load
   (`--out`) supported. `samples/validation/decode_pcap.py` now imports the shared decoder (single
   source of truth).
@@ -70,7 +84,7 @@ All notable changes to this product. Proprietary and unpublished work of Sudheer
 ### Added — real-PCAP decode-and-validate + new protocols/vendors + IP compliance
 - **PCAP decode-and-validate harness** (`samples/validation/decode_pcap.py`,
   `run_pcap_validation.py`): decodes real OT captures (scapy; ports, L2 ethertypes,
-  protocol offsets) into NERVE normalized telemetry and runs the engine. Validated
+  protocol offsets) into RAT Flea Cortex normalized telemetry and runs the engine. Validated
   against **57 real captures** (conduitscope, Apache-2.0) — **53 decoded, 171
   detections**, including the real **Industroyer2** IEC-104 breaker command
   (`CTX-104FC-46`, C_DC), S7 program-download, DNP3 cold-restart/operate and Modbus
@@ -90,14 +104,14 @@ All notable changes to this product. Proprietary and unpublished work of Sudheer
 ## [1.7.0] — 2026-11-16
 ### Added — real decoder/syslog field ingestion + parser-validation suite
 - **Field-normalization layer** (`config/engine/field_map.yaml` + `engine` normalization):
-  NERVE now ingests the field names **real OT decoders and syslog actually emit** —
+  RAT Flea Cortex now ingests the field names **real OT decoders and syslog actually emit** —
   `function_code`, `start_address`, `register_count`, `transaction_id`, `rosctr`,
   `service`/`class`/`instance`, `object`, `command`/`device`/`points` — and resolves
   them (and protocol/function values) to the canonical schema. Wiring a parser is a
   config change, no code release.
 - **BSD syslog parsing**: the engine accepts real `<pri>Mon DD HH:MM:SS HOST k=v` lines
   (e.g. `<132>…protocol=ModbusTCP function_code=06…event=UNAUTHORIZED_REGISTER_WRITE`)
-  in addition to NERVE's native format; vendor event syslogs map to a function via
+  in addition to RAT Flea Cortex's native format; vendor event syslogs map to a function via
   `event_func`.
 - **Parser-validation suite** (`samples/validation/`): per-protocol regression set in
   real decoder/syslog formats across Modbus, S7comm, EtherNet/IP CIP, IEC-61850 MMS,
@@ -187,13 +201,13 @@ All notable changes to this product. Proprietary and unpublished work of Sudheer
   Cisco Firepower · generic JSON.
 - **Shadowed-rule auto-cleanup:** rule-hygiene findings become safe, tier-0
   removal suggestions that **name the exact covering rule** (file:line) for a
-  shadow, or flag a dead rule — the only fixes NERVE marks fully autonomous.
+  shadow, or flag a dead rule — the only fixes RAT Flea Cortex marks fully autonomous.
   Shadow detection is now correctly scoped to a single device's ordered policy.
   `GET /api/segmentation/cleanup`.
 - **Live incident-timeline wiring:** active violations (observed-not-intended,
   drift, isolated-zone exposure) are emitted as ATT&CK-for-ICS timeline events
   (`T0886`) and **published onto the same live SSE event stream** as every other
-  NERVE detection — carrying evidence and the permitting rule with them.
+  RAT Flea Cortex detection — carrying evidence and the permitting rule with them.
   `GET /api/segmentation/timeline`; published at startup and on each collection.
 - Console **Segmentation assurance** view gains an *On the live incident timeline*
   panel and a *Safe auto-cleanup* panel; `nervectl segmentation` prints both.
@@ -201,7 +215,7 @@ All notable changes to this product. Proprietary and unpublished work of Sudheer
 - Version → 1.3.1.
 
 ## [1.3.0] — 2026-11-16
-### Added — Segmentation Assurance (NERVE's own concept, not config-only)
+### Added — Segmentation Assurance (RAT Flea Cortex's own concept, not config-only)
 - **Three-plane reconciliation** (`backend/app/segmentation.py`,
   `config/segmentation/`): Intent (approved design) × Permitted (parsed device
   configs) × Observed (live engine traffic). Every gap is a severity-ranked
@@ -231,7 +245,7 @@ All notable changes to this product. Proprietary and unpublished work of Sudheer
   config-driven rate-of-change, cross-tag interlock, safety-trip-tamper and flatline/loss-of-view
   detections (implements CTX-F-02/03/06/08). Add or tune a model = config change, no code release.
 - **Third-party sensor adapters** (`backend/app/adapters.py`): normalize Nozomi / Claroty / Dragos /
-  CEF / generic sensor alerts into NERVE telemetry for native re-detection. `POST /api/ingest/adapter`.
+  CEF / generic sensor alerts into RAT Flea Cortex telemetry for native re-detection. `POST /api/ingest/adapter`.
 - **Threat-intel automation** (`backend/app/intel.py`, `config/intel/indicators.yaml`): IoC matching +
   auto-enrichment, actor attribution by ATT&CK-for-ICS technique, threat-informed coverage score, feed
   scheduler (CISA KEV / ATT&CK ICS / MISP / Dragos WorldView; air-gapped-safe). `/api/intel*`.
@@ -249,7 +263,7 @@ All notable changes to this product. Proprietary and unpublished work of Sudheer
 
 ### Changed
 - Removed the "©" / "All rights reserved" / "patent-pending" wording across code and config headers
-  (no registration granted yet → "Proprietary and unpublished work; patent application in preparation").
+  (no registration granted yet → "Proprietary and unpublished work; ").
 - Version → 1.2.0.
 
 ## [1.1.0] — 2026-11-13

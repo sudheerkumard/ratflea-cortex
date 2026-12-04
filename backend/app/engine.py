@@ -1,4 +1,6 @@
-"""NERVE Cortex detection engine (POC).
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex detection engine (POC).
 
 Pipeline: parse -> detect (6 engines, 23 rules) -> correlate (entity graph)
 -> score (criticality + exposure) -> kill chain + attack path.
@@ -91,7 +93,7 @@ def _derive_source(f: dict) -> str:
 
 
 def _extract(raw: str):
-    """Return (ts_iso, source, fields) for a line in either NERVE's native format
+    """Return (ts_iso, source, fields) for a line in either RAT Flea Cortex's native format
     (`<iso> SOURCE k=v`) or real BSD syslog (`<pri>Mon DD HH:MM:SS HOST k=v`)."""
     m = _LINE.match(raw)
     if m:

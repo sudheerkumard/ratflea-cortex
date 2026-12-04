@@ -10,3 +10,4 @@ __pycache__/
 *.pcapng
 # External corpora clones (kept outside the repo)
 /ext/
+private/

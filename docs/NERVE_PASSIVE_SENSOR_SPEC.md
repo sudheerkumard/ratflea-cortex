@@ -1,11 +1,11 @@
-# NERVE Passive Sensor (NERVE-PS) — Technical Specification v0.1
+# RAT Flea Cortex Passive Sensor (NERVE-PS) — Technical Specification v0.1
 
-> NERVE Cortex™ — Proprietary. © 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL.
+> RAT Flea Cortex™ — Community Edition · © 2026 Sudheer Kumar · Apache-2.0
 > Closes gap **P0-1** in the OT-SIEM gap-remediation roadmap: own the collection layer instead of depending on third-party OT sensors.
 
 ## 1. Purpose and principle
 
-NERVE-PS is a native, **passive, read-only** collection sensor for OT/ICS/IIoT networks. It gives NERVE Cortex its own eyes on the wire so a customer replacing Nozomi/Claroty has a NERVE sensor to replace it with — while NERVE stays **sensor-agnostic** and continues to ingest third-party sensors.
+NERVE-PS is a native, **passive, read-only** collection sensor for OT/ICS/IIoT networks. It gives RAT Flea Cortex its own eyes on the wire so a customer replacing Nozomi/Claroty has a RAT Flea Cortex sensor to replace it with — while RAT Flea Cortex stays **sensor-agnostic** and continues to ingest third-party sensors.
 
 **Non-negotiable safety principle (enforced, not optional):** the sensor cannot transmit on a monitored OT segment. It is invisible on the wire. Any enrichment query ("smart polling") is explicitly allow-listed, read-only, rate-limited, and runs only from a separate management interface — never the SPAN/TAP interface. This mirrors the platform's controller-write ban and is a protected invariant.
 
@@ -17,7 +17,7 @@ NERVE-PS is a native, **passive, read-only** collection sensor for OT/ICS/IIoT n
 | **Virtual sensor (OVA/qcow2)** | Virtualised OT DMZ | Receives a vSwitch mirror / ERSPAN |
 | **Container (OCI)** | Edge gateway / k8s at L3 | For IIoT edge and brownfield compute |
 
-All three run the same software image and register to the same NERVE core.
+All three run the same software image and register to the same RAT Flea Cortex core.
 
 ## 3. Collection paths
 
@@ -43,11 +43,11 @@ Native DPI to the **process-variable** level, not just flow metadata:
 - **Safe smart-polling (optional, off by default)** — from the **management** interface only, an allow-listed set of read-only queries (identity, firmware, config-hash vs golden image) with per-device rate limits and automatic back-off on device stress.
 - **Store-and-forward** — local ring buffer (configurable, e.g. 72 h) so no events are lost if the core link drops; back-pressure and any drop raise a SIEM-health alarm.
 
-## 6. Uplink to NERVE core
+## 6. Uplink to RAT Flea Cortex core
 
 - Normalised events (one schema) over **mTLS**, outbound-only, to the core or a regional collector; **one-way data diode supported** for air-gapped sites.
 - Compression + batching; typical 10:1 reduction vs raw.
-- Sensor health (NIC link, capture rate, buffer depth, clock sync) streamed to the **SIEM-health** view; config and parser updates pulled from the proprietary config (schema-validated, signed).
+- Sensor health (NIC link, capture rate, buffer depth, clock sync) streamed to the **SIEM-health** view; config and parser updates pulled from the unified config (schema-validated, signed).
 
 ## 7. Security & integrity of the sensor itself
 
@@ -70,7 +70,7 @@ Native DPI to the **process-variable** level, not just flow metadata:
 - Discovered assets + firmware/EoL flow to **Asset inventory** and raise exposures in **Vulnerabilities**.
 - Decoded process variables feed the **Physics** and **Protocol** detection engines and the pre-action simulation.
 - Sensor health + buffer/back-pressure feed **SIEM health**; drops raise an incident.
-- Everything the sensor runs (parsers, edge rules, poll allow-list, safety invariants) is delivered from the **proprietary config** — so a config update updates the fleet, and no update can enable transmit or un-allow-list a poll.
+- Everything the sensor runs (parsers, edge rules, poll allow-list, safety invariants) is delivered from the **unified config** — so a config update updates the fleet, and no update can enable transmit or un-allow-list a poll.
 
 ## 10. Build phases
 

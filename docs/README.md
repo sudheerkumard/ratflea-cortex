@@ -1,6 +1,6 @@
-# NERVE Cortex™ — Documentation
+# RAT Flea Cortex™ — Documentation
 
-> Proprietary. © 2026 Sudheer Kumar. All rights reserved. Patent-pending.
+> Community Edition · © 2026 Sudheer Kumar · Apache-2.0
 
 Start with the **[Product Overview](PRODUCT_OVERVIEW.md)** (2 pages) or the full
 **[Product & Technical Document](PRODUCT_DOCUMENT.md)**.
@@ -49,4 +49,4 @@ Start with the **[Product Overview](PRODUCT_OVERVIEW.md)** (2 pages) or the full
 |---|---|
 | [../ROADMAP.md](../ROADMAP.md) | Direction |
 | [../CHANGELOG.md](../CHANGELOG.md) | Version history |
-| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Working in this (proprietary) repo |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Working in this repository |

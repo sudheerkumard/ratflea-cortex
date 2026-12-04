@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
 """Guided onboarding + compliance evidence export."""
 from app import engine, data, onboarding, compliance_export, store
 
@@ -62,7 +64,7 @@ def test_renderers():
     md, m2 = compliance_export.render(bundle, "md")
     html, m3 = compliance_export.render(bundle, "html")
     assert m1 == "text/csv" and "framework" in csv.splitlines()[0]
-    assert m2 == "text/markdown" and md.startswith("# NERVE Cortex")
+    assert m2 == "text/markdown" and md.startswith("# RAT Flea Cortex")
     assert m3 == "text/html" and "<table>" in html
 
 
@@ -73,4 +75,4 @@ def test_export_endpoint():
     j = c.get("/api/compliance/export", params={"fmt": "json"})
     assert j.status_code == 200 and "evidence_manifest" in j.json()
     md = c.get("/api/compliance/export", params={"fmt": "md", "framework": "NERC CIP"})
-    assert md.status_code == 200 and "NERVE Cortex" in md.text
+    assert md.status_code == 200 and "RAT Flea Cortex" in md.text

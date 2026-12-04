@@ -1,8 +1,8 @@
-# NERVE Cortex POC
+# RAT Flea Cortex POC
 .PHONY: help install run test docker demo clean
 
 help:
-	@echo "NERVE Cortex POC"
+	@echo "RAT Flea Cortex POC"
 	@echo "  make install   - create venv and install backend deps"
 	@echo "  make run       - run the API + console at http://localhost:8000"
 	@echo "  make test      - run the engine test suite"

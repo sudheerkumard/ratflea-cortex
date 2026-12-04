@@ -1,6 +1,8 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
-Streaming ingestion — run NERVE on live feeds, not just scenario replays.
+Streaming ingestion — run RAT Flea Cortex on live feeds, not just scenario replays.
 
 Source adapters deliver raw log lines to a handler (provided by main.py) which runs
 them through the real detection engine, persists to the storage tier, and publishes

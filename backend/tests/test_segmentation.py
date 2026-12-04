@@ -1,4 +1,6 @@
-"""Segmentation Assurance — NERVE's three-plane (Intent × Permitted × Observed)
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""Segmentation Assurance — RAT Flea Cortex's three-plane (Intent × Permitted × Observed)
 reconciliation. Not a config-only validator."""
 from app import engine, data, segmentation
 

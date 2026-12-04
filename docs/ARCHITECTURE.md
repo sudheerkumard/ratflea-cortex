@@ -1,14 +1,14 @@
-# NERVE Cortex — Architecture
+# RAT Flea Cortex — Architecture
 
-> Proprietary. © 2026 Sudheer Kumar. All rights reserved. Patent-pending.
+> Community Edition · © 2026 Sudheer Kumar · Apache-2.0
 
 ## End-to-end architecture
-![NERVE Cortex end-to-end architecture](img/architecture.png)
+![RAT Flea Cortex end-to-end architecture](img/architecture.png)
 
 *Vector source: [`img/architecture.svg`](img/architecture.svg). The seven stages flow left to right
-(Sources → Collection → Ingestion → NERVE Engine → Agentic AI → OT-safe Response → Experience & API),
+(Sources → Collection → Ingestion → RAT Flea Cortex Engine → Agentic AI → OT-safe Response → Experience & API),
 grouped into three phases (Ingest & Normalize · Detect & Decide · Respond & Operate).
-Two cross-cutting planes wrap every stage: the **Proprietary Configuration plane** (single source of truth,
+Two cross-cutting planes wrap every stage: the **Open Configuration plane** (single source of truth,
 schema-validated, LLM-updatable, protected invariants) and the **Security & Data plane** (TLS, AES-256, RBAC + OIDC SSO,
 in-tenant AI, residency, audit, retention). Red marks the patent-core inventions: physics-residual
 detection driven by an updatable config, and simulate-before-act response with update-proof safety
@@ -18,12 +18,12 @@ A layer-by-layer component/function table is in
 [`PRODUCT_DOCUMENT.md §3`](PRODUCT_DOCUMENT.md), and the persistence tier in [`STORAGE.md`](STORAGE.md).
 
 ## Platform context
-NERVE Cortex is one of two products on the NERVE platform:
+RAT Flea Cortex is one of two products on the RAT Flea platform:
 
 | Product | Job | Shares |
 |---|---|---|
-| **NERVE OT-ASM** | Discover assets, internet exposure, KEV CVEs, attack paths | the graph |
-| **NERVE Cortex** (this repo) | Detect, investigate and respond to attacks | the graph |
+| **RAT Flea OT-ASM** | Discover assets, internet exposure, KEV CVEs, attack paths | the graph |
+| **RAT Flea Cortex** (this repo) | Detect, investigate and respond to attacks | the graph |
 
 They operate on **one asset & exposure graph**, so every Cortex alert already knows whether its
 target is internet-facing, carries a known-exploited vulnerability, or sits on a mapped attack path.
@@ -51,7 +51,7 @@ target is internet-facing, carries a known-exploited vulnerability, or sits on a
 ## Detection pipeline
 1. **Parse** — every source line `<ts> <SOURCE> k=v …` is normalised into a common event schema
    (timestamp, source, domain IT/OT, src/dst asset, user, summary). Asset enrichment joins against
-   the NERVE graph (Purdue level, criticality, exposure, CVEs).
+   the RAT Flea Cortex graph (Purdue level, criticality, exposure, CVEs).
 2. **Detect** — eight engines run over the stream:
    - **Protocol** — who issued which operation to which controller (writes, program downloads,
      mode changes, firmware, restarts, SIS/TriStation, unknown masters).
@@ -96,7 +96,7 @@ target is internet-facing, carries a known-exploited vulnerability, or sits on a
  Normalizer  ──▶  Event lake (ClickHouse/OpenSearch, hot/cold tiers, 400-day retention)
         │                     │
         ▼                     ▼
- Detection engines      Entity graph (graph store)  ◀── NERVE OT-ASM exposures
+ Detection engines      Entity graph (graph store)  ◀── RAT Flea OT-ASM exposures
         │                     │
         └────────┬────────────┘
                  ▼
@@ -116,7 +116,7 @@ Key production properties:
 
 ## Segmentation Assurance plane (v1.3)
 
-Beyond runtime detection, NERVE validates the segmentation design itself by
+Beyond runtime detection, RAT Flea Cortex validates the segmentation design itself by
 reconciling three planes — **Intent** (approved conduits), **Permitted** (parsed
 device configs), and **Observed** (live traffic). Config parsers cover 8 vendors —
 Palo Alto, Cisco ASA/IOS, FortiGate, Juniper SRX, Check Point and Cisco Firepower

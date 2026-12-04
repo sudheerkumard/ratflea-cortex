@@ -1,8 +1,8 @@
 # ==============================================================================
-#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
-#  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. CONFIDENTIAL.
+#  RAT Flea Cortex — Configuration (Apache-2.0)
+#  Copyright 2026 Sudheer Kumar. Licensed under the Apache License, Version 2.0 (see LICENSE).
 #
-#  This file is part of the single source of truth for the NERVE engine.
+#  This file is part of the single source of truth for the RAT Flea Cortex engine.
 #  The backend loads it at startup and the console renders from it, so any
 #  change here - by a person, nervectl, or an LLM via /api/engine/update -
 #  updates detection and response across the whole platform.

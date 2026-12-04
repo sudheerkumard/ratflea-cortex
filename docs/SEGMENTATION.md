@@ -1,17 +1,17 @@
-# NERVE Cortex™ — Segmentation Assurance
+# RAT Flea Cortex™ — Segmentation Assurance
 
-> Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+> Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE).
 
-Segmentation Assurance is NERVE's own approach to validating OT network
+Segmentation Assurance is RAT Flea Cortex's own approach to validating OT network
 segmentation. A configuration-only validator answers **one** question — *what do
-my firewall rules permit?* NERVE triangulates **three planes of truth** and
+my firewall rules permit?* RAT Flea Cortex triangulates **three planes of truth** and
 reconciles them:
 
 | Plane | Source | Answers |
 |---|---|---|
 | **Intent** | the segmentation design — approved conduits (`config/segmentation/policy.yaml`) | what *should* be allowed |
 | **Permitted** | parsed firewall/router/switch configs | what the rules *actually* allow |
-| **Observed** | the live NERVE engine (analyzed traffic) | what *has really crossed* |
+| **Observed** | the live RAT Flea Cortex engine (analyzed traffic) | what *has really crossed* |
 
 Every gap between two planes is a specific, severity-ranked finding mapped to
 IEC 62443 and NERC CIP-005 and traced to the responsible rule, file and line.
@@ -50,14 +50,14 @@ never in the design.*
 - **Rule hygiene:** shadowed / redundant rules (fully covered by an earlier
   broader allow **on the same device**) are flagged.
 
-## Phase 3 — active and continuous (NERVE's edge)
+## Phase 3 — active and continuous (RAT Flea Cortex's edge)
 
-A config-only validator produces a report. NERVE closes the loop:
+A config-only validator produces a report. RAT Flea Cortex closes the loop:
 
 - **OT-safe remediation.** Every finding becomes a tiered, approval-gated action
   at the IT/OT conduit — *block this path, scope this rule, remove this dead rule*
   — and **never a controller write**. Remediations carry `touches_process: false`
-  and honour the same safety invariants as every NERVE response, so they can drop
+  and honour the same safety invariants as every RAT Flea Cortex response, so they can drop
   straight into the SOAR queue without risking the plant.
 - **Segmentation drift.** Posture is compared against a baseline on every
   collection/assessment: a *new permitted path*, a *new violation*, or a
@@ -68,12 +68,12 @@ A config-only validator produces a report. NERVE closes the loop:
 - **Shadowed-rule auto-cleanup.** Rule-hygiene findings become safe, tier-0
   removal suggestions. A shadow suggestion **names the exact covering rule**
   (file:line) so a network owner can see *why* the rule is redundant and retire
-  it in one change. These are the only fixes NERVE marks fully autonomous —
+  it in one change. These are the only fixes RAT Flea Cortex marks fully autonomous —
   anything that could affect a live path stays human-gated. `GET .../cleanup`.
 - **Live incident timeline.** Active violations (observed-not-intended, drift,
   isolated-zone exposure) are emitted as ATT&CK-for-ICS events (`T0886`,
   Lateral Movement) and **published onto the same live event stream** as every
-  other NERVE detection — carrying their evidence and permitting rule with them,
+  other RAT Flea Cortex detection — carrying their evidence and permitting rule with them,
   so an analyst opens one and sees the full three-plane context in the incident
   flow, not a separate report. `GET .../timeline`; published at startup and on
   each collection.
@@ -99,7 +99,7 @@ A config-only validator produces a report. NERVE closes the loop:
 
 `config/segmentation/policy.yaml` holds the design: Purdue levels, subnet→zone
 map, `intended_conduits`, `isolated_zones`, `collection.sources`, and scoring
-weights. It loads like any other NERVE config (schema-validated, hot-reloaded).
+weights. It loads like any other RAT Flea Cortex config (schema-validated, hot-reloaded).
 
 ## Honest limitations
 

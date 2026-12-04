@@ -1,7 +1,8 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work; patent
-application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
-Physics / process-aware detection — the engine that makes NERVE reason about the
+Physics / process-aware detection — the engine that makes RAT Flea Cortex reason about the
 PROCESS, not just the protocol. A command can be perfectly valid on the wire and
 still be physically implausible or unsafe for the monitored plant; this module
 catches that class of attack.
@@ -18,7 +19,7 @@ Detections produced (bound to existing Physics-engine rules):
 
 evaluate(events) returns [(rule_id, [events], detail), ...] which the detection
 engine fires through its normal path, so physics findings correlate, score and
-appear exactly like any other NERVE detection.
+appear exactly like any other RAT Flea Cortex detection.
 """
 from __future__ import annotations
 

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
 """Batch PCAP decode-and-validate. Walks a directory of real OT captures, decodes
-each to NERVE normalized telemetry, runs the engine, and writes a provenance +
+each to RAT Flea Cortex normalized telemetry, runs the engine, and writes a provenance +
 result manifest (sha256, protocol, decode status, detections) — METADATA ONLY, no
 packet payloads and no captures are copied into the repo.
 
@@ -79,15 +81,15 @@ def main():
 
     decoded_files = sum(1 for x in rows if x["decoded"])
     with open(a.out, "w", encoding="utf-8") as fh:
-        fh.write("# NERVE Cortex — real PCAP decode-and-validate report\n\n")
-        fh.write("> Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.\n\n")
+        fh.write("# RAT Flea Cortex — real PCAP decode-and-validate report\n\n")
+        fh.write("> Copyright 2026 Sudheer Kumar. Apache-2.0 (see LICENSE).\n\n")
         fh.write(f"**Source corpus:** {a.source}  \n")
-        fh.write("**What this is:** each row is a REAL capture decoded to NERVE normalized telemetry and "
+        fh.write("**What this is:** each row is a REAL capture decoded to RAT Flea Cortex normalized telemetry and "
                  "run through the engine. This records metadata (sha256, protocol, decode status, detections) "
                  "only — **no packet payloads and no captures are stored in this repository** "
                  "(see `samples/PROVENANCE.md`).\n\n")
         fh.write(f"**Totals:** {len(files)} captures · {decoded_files} decoded to app-layer · "
-                 f"{tot_pkts} packets · {tot_dec} NERVE events · {tot_fired} detections.\n\n")
+                 f"{tot_pkts} packets · {tot_dec} RAT Flea Cortex events · {tot_fired} detections.\n\n")
         fh.write("| Capture | sha256 (16) | status | pkts | events | protocol(s) | fclass | detections |\n")
         fh.write("|---|---|---|---|---|---|---|---|\n")
         for x in rows:

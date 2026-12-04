@@ -1,6 +1,6 @@
-# NERVE Cortex — normalized telemetry schema
+# RAT Flea Cortex — normalized telemetry schema
 
-> Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+> Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE).
 
 Every collector (passive DPI, syslog, adapters) normalizes to one line format the
 engine parses. This is the contract detections are written against — a parser is
@@ -52,7 +52,7 @@ Real OT decoders and relays don't emit the canonical names above — they emit
 ```
 
 `config/engine/field_map.yaml` maps these onto the canonical schema at ingest, and the
-engine accepts both NERVE's native line format and BSD syslog. Examples of what the
+engine accepts both RAT Flea Cortex's native line format and BSD syslog. Examples of what the
 normalizer resolves:
 
 | Real field / value | Canonical |
@@ -84,4 +84,4 @@ A per-protocol regression set in these real formats lives in `samples/validation
 To validate against real binary PCAPs (decode with Wireshark/`tshark` to these fields),
 public ICS corpora include the Wireshark sample-captures wiki, the ITI `ICS-Security-Tools`
 pcap repository, NETRESEC's 4SICS / PCAP4SICS datasets, and the `conduitscope` protocol
-fixtures. NERVE ingests the decoded fields; the mapping above is what to decode them to.
+fixtures. RAT Flea Cortex ingests the decoded fields; the mapping above is what to decode them to.

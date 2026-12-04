@@ -1,4 +1,4 @@
-# NERVE Cortex - PRODUCTION compose (TLS, auth, hardened).
+# RAT Flea Cortex - PRODUCTION compose (TLS, auth, hardened).
 # Caddy terminates HTTPS (auto Let's Encrypt, or internal CA for air-gapped) and
 # reverse-proxies to the API. Auth is ON; API keys come from the .env file.
 #

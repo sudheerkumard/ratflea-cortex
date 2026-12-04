@@ -1,4 +1,4 @@
-# NERVE Cortex - TLS reverse proxy. Public domain -> auto Let's Encrypt.
+# RAT Flea Cortex - TLS reverse proxy. Public domain -> auto Let's Encrypt.
 {$NERVE_DOMAIN} {
 	encode zstd gzip
 	reverse_proxy cortex:8000

@@ -1,12 +1,12 @@
 # ==============================================================================
-#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION
-#  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. CONFIDENTIAL.
+#  RAT Flea Cortex — Configuration (Apache-2.0)
+#  Copyright 2026 Sudheer Kumar. Licensed under the Apache License, Version 2.0 (see LICENSE).
 #
-#  Connector / plugin registry. Each entry is a plugin built into the NERVE
+#  Connector / plugin registry. Each entry is a plugin built into the RAT Flea Cortex
 #  engine. Adding one here (by hand, nervectl, or an LLM via /api/engine/update)
 #  makes it available to onboard in the console marketplace with no code change.
-#  direction: in = reads telemetry into NERVE | out = NERVE pushes incidents/
-#  evidence out | bi = both.  method = how NERVE connects.
+#  direction: in = reads telemetry into RAT Flea Cortex | out = RAT Flea Cortex pushes incidents/
+#  evidence out | bi = both.  method = how RAT Flea Cortex connects.
 # ==============================================================================
 
 plugins:

@@ -1,4 +1,4 @@
-# NERVE Cortex — Production deployment
+# RAT Flea Cortex — Production deployment
 
 Three supported models. All keep **all data inside the customer's environment**.
 

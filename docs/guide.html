@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NERVE Cortex — Product & Architecture Guide</title>
-<meta name="description" content="Interactive end-to-end guide to NERVE Cortex — the proprietary AI SIEM+SOAR for OT, IIoT and IoT. Click any layer of the architecture to drill in.">
+<title>RAT Flea Cortex — Product & Architecture Guide</title>
+<meta name="description" content="Interactive end-to-end guide to RAT Flea Cortex — the open AI SIEM+SOAR for OT, IIoT and IoT. Click any layer of the architecture to drill in.">
 <style>
 :root{
   --bg:#0b1016; --bg2:#0f1620; --panel:#131d28; --panel2:#182434; --line:#243448;
@@ -186,7 +186,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
 <body>
 <header>
   <div class="bar">
-    <div class="brand"><div class="logo">N</div> NERVE Cortex <span class="ver" id="verChip">v1.11.0</span></div>
+    <div class="brand"><div class="logo">N</div> RAT Flea Cortex <span class="ver" id="verChip">v1.11.0</span></div>
     <div class="grow"></div>
     <input id="search" placeholder="Search the guide…  (press /)" autocomplete="off">
     <button class="iconbtn" id="theme" title="Toggle theme">◐</button>
@@ -212,10 +212,10 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
 
   <main id="main">
     <!-- OVERVIEW -->
-    <section class="doc" id="overview" data-k="overview introduction what is nerve cortex ot iiot iot siem soar proprietary">
+    <section class="doc" id="overview" data-k="overview introduction what is nerve cortex ot iiot iot siem soar open-source">
       <div class="hero">
         <h1>One platform, collection → decision → OT-safe response</h1>
-        <p>NERVE Cortex is a proprietary AI SIEM+SOAR purpose-built for operational technology, IIoT and IoT.
+        <p>RAT Flea Cortex is an open AI SIEM+SOAR purpose-built for operational technology, IIoT and IoT.
            It collects directly from the wire and the control network — <b>not dependent on any third-party sensor</b> —
            detects with a physics-aware, config-driven engine, investigates autonomously in-tenant, and acts only where
            it is provably safe to act next to a live process.</p>
@@ -236,7 +236,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
              and response safe enough to run beside a live plant — in a single platform, on your own infrastructure.</p></div>
         <div class="card"><h3><span class="d" style="background:var(--red)"></span>Why it's different</h3>
           <p>A config-driven engine an LLM can safely update, physics-aware detection, simulate-before-act response,
-             update-proof safety invariants, and Segmentation Assurance — a category only NERVE occupies.</p></div>
+             update-proof safety invariants, and Segmentation Assurance — a category only RAT Flea Cortex occupies.</p></div>
         <div class="card"><h3><span class="d" style="background:var(--ok)"></span>How to read this guide</h3>
           <p>Start with the architecture below and <b>click any layer</b> to drill into what it does, its components,
              and (for the two inventions) why nothing else has it. Everything else expands from there.</p></div>
@@ -247,7 +247,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
     <section class="doc" id="architecture" data-k="architecture end to end diagram layers stack collection ingestion engine agentic ai response experience api config security spine interactive">
       <h2>End-to-end architecture <span class="ked">click a layer to drill in</span></h2>
       <p class="lead">The whole product on one page. Data flows top to bottom — from the devices on the plant floor to the
-         console an analyst uses. The dark spine on the left is the one proprietary config that drives every layer; the blue
+         console an analyst uses. The dark spine on the left is the one unified config that drives every layer; the blue
          spine on the right is the data security that wraps every layer. <b>Click anything</b> to open its detail.</p>
       <div class="archlegend">
         <span>▸ Flows top → bottom</span>
@@ -256,7 +256,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
       </div>
       <div class="archwrap">
         <div class="spine cfg" data-spine="cfg">
-          <h4>PROPRIETARY CONFIG</h4>
+          <h4>UNIFIED CONFIG</h4>
           <ul><li>Single source of truth</li><li>Schema-validated</li><li>LLM-updatable</li><li>Protected invariants</li><li>Hot-reload</li></ul>
           <div class="tap">drives every layer ▸</div>
         </div>
@@ -299,7 +299,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
     <!-- SEGMENTATION -->
     <section class="doc" id="segmentation" data-k="segmentation assurance three planes intent permitted observed firewall config parser palo alto cisco asa ios fortinet juniper check point firepower shadow cleanup drift path analysis dragos iec 62443 nerc cip timeline">
       <h2>Segmentation Assurance <span class="ked">intent × permitted × observed</span></h2>
-      <p class="lead">A configuration-only validator answers one question — <i>what do my firewall rules permit?</i> NERVE
+      <p class="lead">A configuration-only validator answers one question — <i>what do my firewall rules permit?</i> RAT Flea Cortex
          triangulates <b>three planes of truth</b> and reconciles them. The gap a config-only tool can never see: the
          firewall <b>permitted</b> the exact path an attacker observably <b>used</b>, and it was <b>never in the design</b>.</p>
       <div class="planes">
@@ -308,7 +308,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
         <div class="plane"><div class="nm"><span class="dot" style="background:var(--amber)"></span>Permitted</div>
           <p>Parsed firewall/router/switch configs across 8 vendors. What the rules <i>actually</i> allow — to the file and line.</p></div>
         <div class="plane"><div class="nm"><span class="dot" style="background:var(--red)"></span>Observed</div>
-          <p>The live NERVE engine — traffic that has really crossed. What is <i>in use</i>. NERVE already owns this plane.</p></div>
+          <p>The live RAT Flea Cortex engine — traffic that has really crossed. What is <i>in use</i>. RAT Flea Cortex already owns this plane.</p></div>
       </div>
       <div class="recon">Every gap between two planes is a severity-ranked finding mapped to <b>IEC 62443</b> and
         <b>NERC CIP-005</b>, traced to the responsible rule, file and line.</div>
@@ -331,7 +331,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
 
       <h3 style="margin:22px 0 8px;font-size:15px">How we beat a config-only validator</h3>
       <table>
-        <thead><tr><th>Question</th><th>Config-only tool</th><th>NERVE Cortex</th></tr></thead>
+        <thead><tr><th>Question</th><th>Config-only tool</th><th>RAT Flea Cortex</th></tr></thead>
         <tbody>
           <tr><td>Is this path allowed?</td><td>Yes</td><td>Yes — to the rule, file &amp; line</td></tr>
           <tr><td>Was it ever approved?</td><td>—</td><td>Yes (Intent plane)</td></tr>
@@ -350,7 +350,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
       <div class="grid g2">
         <div class="card"><h3>Autonomous investigation</h3><p>Pulls the related events, assets and intel for an incident, builds the narrative, and proposes the next action with its reasoning.</p></div>
         <div class="card"><h3>Predictive next-move + time-to-impact</h3><p>Projects the likely next step along the kill chain and an estimated time-to-impact on the process, so triage is ranked by consequence.</p></div>
-        <div class="card"><h3>Natural-language hunting (NLQ)</h3><p>Ask in plain language — <i>“critical OT writes this week”</i> — and NERVE translates it into a structured hunt over live analysis.</p></div>
+        <div class="card"><h3>Natural-language hunting (NLQ)</h3><p>Ask in plain language — <i>“critical OT writes this week”</i> — and RAT Flea Cortex translates it into a structured hunt over live analysis.</p></div>
         <div class="card"><h3>Threat-intel automation &amp; attribution</h3><p>IoC matching, auto-enrichment, actor attribution by ATT&amp;CK-for-ICS technique, and a threat-informed coverage score.</p></div>
       </div>
     </section>
@@ -371,7 +371,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
         </tbody>
       </table>
       <div class="invcard"><div class="t">Invention · simulate-before-act + protected invariants</div>
-        <p>Before any tier-2 action, NERVE simulates it against a digital-twin of the segment and checks it against safety
+        <p>Before any tier-2 action, RAT Flea Cortex simulates it against a digital-twin of the segment and checks it against safety
            invariants held in protected config. <code>controller_write: forbidden</code> and the max-autonomous-tier cannot be
            relaxed by a config update — the guardrail survives even a compromised or mistaken LLM edit.</p></div>
     </section>
@@ -379,7 +379,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
     <!-- SECURITY -->
     <section class="doc" id="security" data-k="security data residency tls aes rbac roles audit tamper retention in tenant ai privacy encryption">
       <h2>Security &amp; data <span class="ked">your data, your boundary</span></h2>
-      <p class="lead">NERVE is built to run on your infrastructure and keep your telemetry inside it.</p>
+      <p class="lead">RAT Flea Cortex is built to run on your infrastructure and keep your telemetry inside it.</p>
       <div class="grid g3">
         <div class="card"><h3>In transit &amp; at rest</h3><p>TLS 1.2+ everywhere, AES-256 at rest. Security headers, request IDs, per-IP rate limiting and a fail-fast production preflight.</p></div>
         <div class="card"><h3>Access</h3><p>API-key / bearer auth with four RBAC roles (viewer, analyst, responder, admin). CORS is config-driven, not open.</p></div>
@@ -397,9 +397,9 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
          air-gapped build path for networks with no egress.</p>
       <div class="grid g2">
         <div class="card"><h3>Guided onboarding</h3><p>A five-step, checkable pilot sequence with a readiness score and a sensor registry — <code>nervectl onboard</code> / <code>check</code>.</p></div>
-        <div class="card"><h3>Learned baselines, not shipped</h3><p>During onboarding NERVE observes a telemetry window and <b>learns</b> normal flows and <b>calibrates</b> each windowed threshold above the busiest normal window — so first-seen and rate detections fit <i>your</i> plant. On the shipped corpus the normal window drops from 28 → 2 alerts after learning while all 11 attack traces still fire. <code>nervectl baseline-learn &lt;logs&gt; --apply</code>.</p></div>
+        <div class="card"><h3>Learned baselines, not shipped</h3><p>During onboarding RAT Flea Cortex observes a telemetry window and <b>learns</b> normal flows and <b>calibrates</b> each windowed threshold above the busiest normal window — so first-seen and rate detections fit <i>your</i> plant. On the shipped corpus the normal window drops from 28 → 2 alerts after learning while all 11 attack traces still fire. <code>nervectl baseline-learn &lt;logs&gt; --apply</code>.</p></div>
         <div class="card"><h3>Ingests real decoder &amp; syslog fields</h3><p>A field-normalization layer maps what real OT decoders and relays emit — <code>function_code</code>, <code>start_address</code>, <code>register_count</code>, <code>rosctr</code>, <code>service</code>/<code>class</code>, <code>object</code>, <code>device</code>/<code>points</code>, and BSD syslog — onto the canonical schema. Wiring a new parser is a config change. A per-protocol regression suite (<code>samples/validation/</code>) locks the mapping in across 11 protocol families.</p></div>
-        <div class="card"><h3>Validated on real PCAPs</h3><p>A decode-and-validate harness turns real OT captures into NERVE telemetry and runs the engine. Against 57 public captures, 53 decoded to the application layer and produced 171 detections — including the real <b>Industroyer2</b> IEC-104 breaker command, S7 program-download and DNP3 cold-restart. All shipped telemetry is synthetic; no third-party captures are redistributed (<code>samples/PROVENANCE.md</code>, <code>TRADEMARKS.md</code>).</p></div>
+        <div class="card"><h3>Validated on real PCAPs</h3><p>A decode-and-validate harness turns real OT captures into RAT Flea Cortex telemetry and runs the engine. Against 57 public captures, 53 decoded to the application layer and produced 171 detections — including the real <b>Industroyer2</b> IEC-104 breaker command, S7 program-download and DNP3 cold-restart. All shipped telemetry is synthetic; no third-party captures are redistributed (<code>samples/PROVENANCE.md</code>, <code>TRADEMARKS.md</code>).</p></div>
         <div class="card"><h3>Production hardening</h3><p>TLS via Caddy + PostgreSQL in <code>docker-compose.prod.yml</code>, Kubernetes manifests, Prometheus <code>/metrics</code>, and a preflight that refuses to start misconfigured under <code>NERVE_STRICT</code>.</p></div>
         <div class="card"><h3>Collection</h3><p>Own the wire: NERVE-PS passive sensor, SPAN/TAP/ERSPAN, MQTT/OPC-UA broker taps, direct syslog/Kafka/HTTP push. Third-party sensors are an optional adapter, never a dependency.</p></div>
         <div class="card"><h3>Compliance evidence</h3><p>Mapped, manifested evidence bundles (json/csv/html/md) linking controls to the detections that evidence them — <code>nervectl export-compliance</code>.</p></div>
@@ -442,7 +442,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
 </div>
 
 <footer>
-  NERVE Cortex™ · Platform v1.11.0 · © 2026 Sudheer Kumar · Proprietary and unpublished work; patent application in preparation ·
+  RAT Flea Cortex™ · Platform v1.11.0 · © 2026 Sudheer Kumar · Open and unpublished work;  ·
   <a href="https://www.nervesecu.co.in" target="_blank" rel="noopener">www.nervesecu.co.in</a>
 </footer>
 
@@ -458,20 +458,20 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;text-a
 const LAYERS=[
  {id:"sources",t:"SOURCES",step:1,items:["PLC · RTU","HMI · SCADA","SIS (safety)","OT sensors","IIoT / IoT","IT · identity · cloud"],
   note:"Every domain — enterprise IT down to the process floor.",
-  detail:{what:"NERVE ingests from every domain of an industrial environment, from enterprise IT and identity down to the controllers and safety systems on the process floor.",
+  detail:{what:"RAT Flea Cortex ingests from every domain of an industrial environment, from enterprise IT and identity down to the controllers and safety systems on the process floor.",
    comps:["Controllers: PLC, RTU, DCS","Supervisory: HMI, SCADA, historians","Safety: SIS / safety controllers (read-only)","Field: OT sensors, IIoT & IoT endpoints","IT: identity, cloud, endpoint, network"],
-   why:"Because detection is only as good as its coverage, NERVE is designed to see the whole Purdue model — not just the IT edge."}},
+   why:"Because detection is only as good as its coverage, RAT Flea Cortex is designed to see the whole Purdue model — not just the IT edge."}},
  {id:"collection",t:"COLLECTION",step:2,items:["NERVE-PS passive sensor","SPAN · TAP · ERSPAN","MQTT / OPC-UA tap","Direct syslog · Kafka · HTTP","3rd-party adapters (optional)"],
   note:"Own the wire — passive, read-only, direct from OT protocols. No third-party probe required.",
-  detail:{what:"NERVE collects directly from the wire and the control network. It is not dependent on any third-party sensor — those are an optional adapter, never a requirement.",
+  detail:{what:"RAT Flea Cortex collects directly from the wire and the control network. It is not dependent on any third-party sensor — those are an optional adapter, never a requirement.",
    comps:["NERVE-PS passive sensor (read-only)","SPAN / TAP / ERSPAN port mirroring","MQTT / OPC-UA broker taps","Direct syslog, Kafka, HTTP push (HEC-style)","Optional adapters: Nozomi, Claroty, Dragos, CEF — normalized for native re-detection"],
-   why:"If a customer removes Nozomi/Claroty/Dragos entirely, NERVE still collects directly from their OT devices. The third-party tools are additive, never a dependency."}},
+   why:"If a customer removes Nozomi/Claroty/Dragos entirely, RAT Flea Cortex still collects directly from their OT devices. The third-party tools are additive, never a dependency."}},
  {id:"ingestion",t:"INGESTION",sub:"+ normalization",step:3,items:["Protocol DPI · 19 protocols","One-schema normalizer","Enrichment · asset · exposure · intel"],
   note:"Decodes OT protocols to process variables; one schema tagged with asset & exposure.",
   detail:{what:"Raw telemetry is deep-inspected, decoded from OT protocols into process variables, and normalized into one schema (OCSF/ECS-aligned) tagged with asset, exposure and intel context.",
    comps:["Protocol DPI across 19 protocols (Modbus, DNP3, OPC-UA, MQTT, S7, EtherNet/IP…)","One-schema normalizer — OCSF/ECS-aligned","Enrichment: asset identity, exposure, threat-intel","Consistent keys so every engine reads the same event"],
    why:"Decoding to the process variable (not just the packet) is what lets the physics engine reason about rate-of-change and interlocks downstream."}},
- {id:"engine",t:"NERVE ENGINE",sub:"config-driven",step:4,inv:true,items:["8 engines · physics-aware","261 detections","Correlation · kill chain · path","Full ATT&CK-ICS coverage"],
+ {id:"engine",t:"RAT Flea Cortex ENGINE",sub:"config-driven",step:4,inv:true,items:["8 engines · physics-aware","261 detections","Correlation · kill chain · path","Full ATT&CK-ICS coverage"],
   note:"Detect · correlate into incidents · score by criticality · map the attack path.",
   detail:{what:"Eight engines run over every normalized event, correlate findings into incidents along the ICS kill chain, score them by process criticality, and map the attack path across Purdue levels.",
    comps:["Protocol (Modbus/DNP3/IEC-104/61850/OPC-UA/CIP/S7/PROFINET/BACnet…)","Physics / process-aware","Baseline & anomaly","Boundary","Sequence","IIoT/IoT","Intel (IoC/signature)","Identity (OT access misuse)","261 detections — full ATT&CK-for-ICS coverage"],
@@ -495,11 +495,11 @@ const LAYERS=[
    why:"The console is fully backend-driven when live and runs as a standalone demo offline — the same single file both ways."}},
 ];
 const SPINES={
- cfg:{t:"Proprietary config",detail:{what:"One schema-validated configuration is the single source of truth for the whole platform. It drives the engine, the console and the docs — one edit updates all three.",
+ cfg:{t:"Unified config",detail:{what:"One schema-validated configuration is the single source of truth for the whole platform. It drives the engine, the console and the docs — one edit updates all three.",
    comps:["Single source of truth for rules, playbooks, physics models, intel, segmentation","Schema-validated on every load","Hot-reloaded — no restart","LLM-updatable: changes arrive as config, not code","Protected safety invariants that no update can weaken"],
    inv:"An LLM can safely operate the platform by editing config, because the dangerous knobs (controller-write, max-autonomous-tier) are invariants enforced in code, outside the LLM's reach.",
    why:"This is the mechanism behind both inventions — physics-aware detection you can update, and response you can automate safely."}},
- sec:{t:"Data security",detail:{what:"Security wraps every layer. NERVE is built to run on your infrastructure and keep your telemetry inside your boundary.",
+ sec:{t:"Data security",detail:{what:"Security wraps every layer. RAT Flea Cortex is built to run on your infrastructure and keep your telemetry inside your boundary.",
    comps:["TLS 1.2+ in transit · AES-256 at rest","RBAC — 4 roles (viewer, analyst, responder, admin)","Per-IP rate limiting · request IDs · security headers","In-tenant AI — no data leaves for inference","Data residency & retention you control","Tamper-evident, append-only audit"],
    why:"OT data is sensitive and often regulated; in-tenant AI and data residency are first-class, not add-ons."}},
 };

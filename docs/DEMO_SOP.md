@@ -1,7 +1,7 @@
-# NERVE Cortex™ — Customer Demo SOP (step by step)
+# RAT Flea Cortex™ — Customer Demo SOP (step by step)
 
-> Proprietary. © 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL.
-> Goal: get the demo running on your laptop and walk a customer through NERVE Cortex in ~15 minutes. Any SE can follow this cold.
+> Community Edition · © 2026 Sudheer Kumar · Apache-2.0
+> Goal: get the demo running on your laptop and walk a customer through RAT Flea Cortex in ~15 minutes. Any SE can follow this cold.
 
 ---
 
@@ -12,8 +12,8 @@
 
 **A1. Get the code**
 ```powershell
-git clone https://github.com/sudheerkumard/NERVE-Cortex.git
-cd NERVE-Cortex
+git clone https://github.com/sudheerkumard/RAT Flea Cortex.git
+cd RAT Flea Cortex
 ```
 
 **A2. Build the image**
@@ -57,7 +57,7 @@ Story arc: **see everything → drill into one case → show we respond safely �
 9. **Compliance + Reports** — *board story.* IEC 62443 / NERC CIP mapping; CISO dashboard.
 10. **Platform / Integrations / Collection** — *extensibility + moat.* Connector marketplace, sensors, config-driven + LLM-updatable engine.
 
-**Close:** back to **Coverage & efficacy** — *"One proprietary platform — detect, decide, respond safely — across IT, OT and IIoT."*
+**Close:** back to **Coverage & efficacy** — *"One open-source platform — detect, decide, respond safely — across IT, OT and IIoT."*
 
 ---
 

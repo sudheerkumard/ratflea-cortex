@@ -1,4 +1,6 @@
-"""STIX/TAXII/MISP feed loaders -> NERVE indicators, merged live."""
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""STIX/TAXII/MISP feed loaders -> RAT Flea Cortex indicators, merged live."""
 import json
 
 from app import feeds, intel

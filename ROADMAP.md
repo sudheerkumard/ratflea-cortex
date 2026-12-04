@@ -1,10 +1,10 @@
-# NERVE Cortex™ — Roadmap
+# RAT Flea Cortex™ — Roadmap
 
-> Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. Indicative, not a commitment.
+> Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE). Indicative, not a commitment.
 
 ## Now (shipped — v1.10)
 - **Two-tier protocol recognition catalog**: 812 recognized — 19 deep-DPI (function-code decode) + 326 identified by port/ethertype/signature + 467 device/vendor profiles; `GET /api/protocols`, counted the way the market's "1,000+" figures are, deep-DPI reported separately.
-- **NERVE-PS native passive sensor** (GA): read-only SPAN/TAP + PCAP decode via a canonical OT wire decoder (`app.wire`), 19 protocols incl. VLAN-tagged GOOSE/SV/EtherCAT/PROFINET/POWERLINK; forwards NERVE telemetry to the collector (`/api/ingest/telemetry`); runnable CLI `sensor/nerve-ps`; air-gapped side-load supported.
+- **NERVE-PS native passive sensor** (GA): read-only SPAN/TAP + PCAP decode via a canonical OT wire decoder (`app.wire`), 19 protocols incl. VLAN-tagged GOOSE/SV/EtherCAT/PROFINET/POWERLINK; forwards RAT Flea Cortex telemetry to the collector (`/api/ingest/telemetry`); runnable CLI `sensor/nerve-ps`; air-gapped side-load supported.
 - **Live STIX 2.x / TAXII 2.1 / MISP feed loaders** wired into the intel scheduler: push or fetch indicators, dedup-merge into runtime matching with actor attribution (`/api/intel/feeds/load`) — replaces the no-network default; air-gapped-safe.
 - **Tiered persistence**: OpenSearch (or SQL) hot tier + immutable object-store cold tier (S3/MinIO or local), age/size rollover policy, read-through restore (`/api/store/archive`).
 - Config-driven engine, 8 detection engines, 261 rules, 19 protocols, full ATT&CK-for-ICS universe, correlation + ICS kill chain + attack path.

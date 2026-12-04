@@ -1,8 +1,8 @@
-# NERVE Cortex™ — Proprietary Configuration
+# RAT Flea Cortex™ — Configuration
 
-> Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. CONFIDENTIAL.
+> Copyright 2026 Sudheer Kumar. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
-This directory is the **single source of truth** for the NERVE engine. The backend
+This directory is the **single source of truth** for the RAT Flea Cortex engine. The backend
 loads it at startup; the console renders branding, feature flags and the plugin
 marketplace from it via `GET /api/config`. Change config here and the whole
 platform changes — no code edit.

@@ -1,4 +1,6 @@
-"""NERVE Cortex POC API.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex POC API.
 
 FastAPI service that runs the detection engine over OT/IT/IIoT telemetry and
 exposes incidents, assets, detections, compliance posture and reports.
@@ -27,9 +29,9 @@ from . import (data, engine, reports, agent, nerve_config, security, store, inge
 ops.configure_logging()
 
 app = FastAPI(
-    title=f"{nerve_config.PRODUCT.get('name', 'NERVE Cortex')} API",
+    title=f"{nerve_config.PRODUCT.get('name', 'RAT Flea Cortex')} API",
     version=str(nerve_config.PRODUCT.get("version", "1.0.0")),
-    description="Proprietary OT + IIoT + IoT SIEM & SOAR — config-driven NERVE engine.",
+    description="Open-source OT + IIoT + IoT SIEM & SOAR — config-driven RAT Flea Cortex engine.",
     docs_url="/api/docs", openapi_url="/api/openapi.json",
 )
 app.add_middleware(CORSMiddleware, allow_origins=security.cors_origins(),
@@ -142,7 +144,7 @@ def ready():
 @app.get("/api/version")
 def version():
     """Build/version info for ops and support."""
-    return {"product": nerve_config.PRODUCT.get("name", "NERVE Cortex"),
+    return {"product": nerve_config.PRODUCT.get("name", "RAT Flea Cortex"),
             "version": app.version, "edition": nerve_config.PRODUCT.get("edition"),
             "production": ops.is_production(),
             "rules": len(data.RULES), "engines": nerve_config.ENGINE.get("detection_engines", []),
@@ -325,7 +327,7 @@ def ingest_adapters():
 @app.post("/api/ingest/adapter", dependencies=[Depends(security.require_role("responder"))])
 def ingest_adapter(body: AdapterBody):
     """Normalize a third-party sensor alert (Nozomi/Claroty/Dragos/CEF/generic) and
-    stream it through the NERVE engine — sensor-agnostic ingestion."""
+    stream it through the RAT Flea Cortex engine — sensor-agnostic ingestion."""
     try:
         lines = adapters.normalize(body.vendor, body.payload)
     except ValueError as e:
@@ -337,14 +339,14 @@ def ingest_adapter(body: AdapterBody):
 
 
 class TelemetryBody(BaseModel):
-    lines: str                       # NERVE normalized telemetry (newline-separated), from app.wire
+    lines: str                       # RAT Flea Cortex normalized telemetry (newline-separated), from app.wire
     sensor: str = "nerve-ps"         # reporting sensor id (feed label on the live stream)
 
 
 @app.post("/api/ingest/telemetry", dependencies=[Depends(security.require_role("responder"))])
 def ingest_telemetry(body: TelemetryBody):
     """Collector endpoint for the native NERVE-PS passive sensor. It decodes OT traffic
-    to NERVE normalized telemetry (app.wire) and forwards it here; each line streams
+    to RAT Flea Cortex normalized telemetry (app.wire) and forwards it here; each line streams
     through the engine and onto the live console — closing the sensor→engine→console loop."""
     feed = f"sensor:{(body.sensor or 'nerve-ps').strip().lower()}"
     n = alerts = 0
@@ -601,7 +603,7 @@ def segmentation_cleanup():
 @app.get("/api/segmentation/timeline")
 def segmentation_timeline():
     """Active segmentation violations as incident-timeline events — the same live SOC
-    timeline every NERVE detection flows into (not a separate silo)."""
+    timeline every RAT Flea Cortex detection flows into (not a separate silo)."""
     rep = segmentation.assess(STATE["result"], segmentation.current_configs())
     return {"score": rep["score"], "grade": rep["grade"], "count": len(rep["timeline"]),
             "events": rep["timeline"]}
@@ -774,8 +776,8 @@ def reset():
 
 
 # ----------------------------------------------------------------- platform config
-# The proprietary config is the single source of truth. These endpoints let the
-# console render from it and let an LLM / automation update the NERVE engine.
+# The unified config is the single source of truth. These endpoints let the
+# console render from it and let an LLM / automation update the RAT Flea Cortex engine.
 class UpdateBody(BaseModel):
     target: str                      # rules | playbooks | connectors | scenarios
     item: dict                       # the new/updated definition
@@ -807,10 +809,10 @@ def engine_rules():
 
 @app.post("/api/engine/update", dependencies=[Depends(security.require_role("admin"))])
 def engine_update(body: UpdateBody):
-    """Update the NERVE engine from config — the LLM / automation hook.
+    """Update the RAT Flea Cortex engine from config — the LLM / automation hook.
 
     Add or change a rule, playbook, connector or scenario. The change is
-    schema-validated, written to the proprietary config, and hot-loaded so the
+    schema-validated, written to the unified config, and hot-loaded so the
     engine runs it immediately. Safety-critical fields cannot be weakened here.
     """
     try:
@@ -827,7 +829,7 @@ def engine_update(body: UpdateBody):
 
 @app.post("/api/engine/reload", dependencies=[Depends(security.require_role("admin"))])
 def engine_reload():
-    """Reload the whole proprietary config from disk and re-run analysis."""
+    """Reload the whole unified config from disk and re-run analysis."""
     nerve_config.load()
     data.apply_config()
     r = _run()
@@ -927,7 +929,7 @@ def auth_oidc_login():
 
 @app.get("/api/auth/oidc/callback")
 def auth_oidc_callback(code: str = "", state: str = "", request: Request = None):
-    """SSO callback — exchange the code, mint a NERVE session, hand it to the GUI."""
+    """SSO callback — exchange the code, mint a RAT Flea Cortex session, hand it to the GUI."""
     if not auth.oidc_enabled():
         raise HTTPException(status_code=404, detail="SSO is not configured")
     expect = request.cookies.get("nerve_oidc_state") if request else None

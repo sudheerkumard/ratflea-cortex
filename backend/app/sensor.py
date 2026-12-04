@@ -1,11 +1,12 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work; patent
-application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
 NERVE-PS — native passive sensor.
 
 A read-only sensor that observes OT traffic (from a live SPAN/TAP interface or a
-capture file), decodes it to NERVE normalized telemetry (app.wire), and forwards
-it to the NERVE collector. It never transmits to the monitored network.
+capture file), decodes it to RAT Flea Cortex normalized telemetry (app.wire), and forwards
+it to the RAT Flea Cortex collector. It never transmits to the monitored network.
 
   * file mode   — decode a PCAP/PCAPNG and forward (offline validation, air-gapped)
   * live mode   — sniff an interface (requires capture privilege) and forward
@@ -31,7 +32,7 @@ def _ts(epoch=None):
 
 
 def decode_packets(pkts, stats=None) -> list:
-    """Decode an iterable of scapy packets into NERVE telemetry lines."""
+    """Decode an iterable of scapy packets into RAT Flea Cortex telemetry lines."""
     st = stats if stats is not None else STATS
     lines = []
     for pkt in pkts:

@@ -1,8 +1,10 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
-Config loader = the single source of truth for the NERVE engine.
+Config loader = the single source of truth for the RAT Flea Cortex engine.
 
-Loads the proprietary YAML config tree (config/nerve.config.yaml + includes),
+Loads the unified YAML config tree (config/nerve.config.yaml + includes),
 exposes it to the engine as plain Python, and supports hot updates: a person,
 `nervectl`, or an LLM (via /api/engine/update) changes a config file, it is
 schema-validated, written back, and reload() re-points the engine at it - so one
@@ -19,8 +21,8 @@ _LOCK = threading.RLock()
 
 HEADER = (
     "# ==============================================================================\n"
-    "#  NERVE Cortex(TM) - PROPRIETARY CONFIGURATION\n"
-    "#  Proprietary and unpublished work of Sudheer Kumar; patent application in preparation. CONFIDENTIAL.\n"
+    "#  RAT Flea Cortex — Configuration (Apache-2.0)\n"
+    "#  Copyright 2026 Sudheer Kumar. Apache-2.0 (see LICENSE).\n"
     "#  Managed section - edited by nervectl / /api/engine/update. Re-validate after\n"
     "#  hand edits with: nervectl validate\n"
     "# ==============================================================================\n\n"

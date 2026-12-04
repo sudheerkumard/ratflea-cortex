@@ -1,4 +1,6 @@
-"""Third-party sensor adapters — normalize vendor alerts into NERVE telemetry
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""Third-party sensor adapters — normalize vendor alerts into RAT Flea Cortex telemetry
 and re-detect them through the native engine (sensor-agnostic ingestion)."""
 from app import adapters, engine
 

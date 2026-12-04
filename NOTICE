@@ -1,11 +1,29 @@
-NERVE Cortex(TM)
-Copyright 2026 Sudheer Kumar. Proprietary and unpublished work; patent application in preparation.
+RAT Flea Cortex — Community Edition
+Copyright 2026 Sudheer Kumar
 
-NERVE(TM) and NERVE Cortex(TM) are trademarks of Sudheer Kumar. All other product,
-company, protocol and equipment names are trademarks of their respective owners and
-are used nominatively (for identification and detection-coverage description) only;
-their use implies no affiliation or endorsement. See TRADEMARKS.md.
+This product is licensed under the Apache License, Version 2.0 (the "License");
+see the LICENSE file for the full terms.
 
-All telemetry committed to this repository is synthetic. No third-party packet captures
-are hosted or redistributed here. External OT capture corpora are referenced, not
-bundled, and are subject to their own licenses. See samples/PROVENANCE.md.
+Trademarks
+----------
+"RAT Flea", "RAT Flea Cortex", "RAT Flea DevSec", the flea mark, and related
+logos are trademarks of Sudheer Kumar. The Apache-2.0 license does NOT grant
+permission to use these trademarks, except as required for reasonable and
+customary use in describing the origin of the work. Do not use the RAT Flea name
+or logo to imply endorsement of your fork or derivative product. See TRADEMARKS.md.
+
+Patents
+-------
+This project implements inventions related to safety-governed OT detection and
+response (including a code-enforced controller-write invariant and
+simulate-before-act response). Your use of the code in this repository is
+covered by the patent license granted in Section 3 of the Apache-2.0 License.
+Any enterprise/commercial edition is distributed separately under its own terms.
+
+Third-party notices
+-------------------
+This software depends on third-party open-source components (FastAPI, Uvicorn,
+Pydantic, SQLAlchemy, PyJWT, PyYAML, and others). Each is distributed under its
+own license; see the respective projects for details. Vendor and protocol names
+(e.g. Modbus, DNP3, OPC UA, Nozomi, Claroty, Dragos) are used nominatively to
+describe interoperability and are the property of their respective owners.

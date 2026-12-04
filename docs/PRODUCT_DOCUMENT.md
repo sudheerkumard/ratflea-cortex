@@ -1,9 +1,9 @@
-# NERVE Cortex™ — Product & Technical Document
+# RAT Flea Cortex™ — Product & Technical Document
 
-> **Proprietary. © 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL. Patent-pending.**
+> **Community Edition · © 2026 Sudheer Kumar · Apache-2.0**
 > Version 1.1 · Document owner: Sudheer Kumar (Security Architect) · Audience: customers, evaluators, deployment engineers.
 
-NERVE Cortex is a proprietary **OT / IIoT / IoT SIEM + SOAR** platform for critical-infrastructure
+RAT Flea Cortex is an open **OT / IIoT / IoT SIEM + SOAR** platform for critical-infrastructure
 environments. It unifies detection, correlation, exposure management, agentic AI investigation and
 **OT-safe automated response** on one config-driven engine — and it is built so that even an LLM
 updating the configuration updates the live engine safely, within guardrails no update can weaken.
@@ -12,10 +12,10 @@ updating the configuration updates the live engine safely, within guardrails no 
 
 ## 1. Executive summary
 Operational-technology networks are now a board-level risk, yet most defenders run either an IT SIEM
-that cannot read OT protocols or a passive OT monitor that only detects and notifies. NERVE Cortex is
+that cannot read OT protocols or a passive OT monitor that only detects and notifies. RAT Flea Cortex is
 a single platform that sees every domain (IT → process floor), detects with eight engines including a
 **physics/process-aware** engine, correlates weak signals into real incidents, and — uniquely — can
-**act** near a live process without endangering it. Its engine is driven entirely by a proprietary,
+**act** near a live process without endangering it. Its engine is driven entirely by a unified,
 schema-validated configuration that a human, the `nervectl` CLI, or an AI can update, with
 safety-critical invariants that are structurally impossible to weaken.
 
@@ -28,7 +28,7 @@ safety-critical invariants that are structurally impossible to weaken.
 - **Static engines:** rules are hard-coded in most products; tuning is slow and vendor-gated.
 - **Rising threat:** 2026 ICS actors (VOLTZITE, BAUXITE, SANDWORM, and new groups AZURITE/PYROXENE/SYLVANITE) are mapping control loops toward disruption.
 
-**NERVE solves all of this in one platform:** continuous detection across IT+OT+IIoT, correlation into
+**RAT Flea Cortex solves all of this in one platform:** continuous detection across IT+OT+IIoT, correlation into
 incidents, exposure prioritization, agentic investigation, OT-safe response, and compliance — with an
 engine that is updatable as data, not code.
 
@@ -36,7 +36,7 @@ engine that is updatable as data, not code.
 
 ## 3. End-to-end architecture
 
-![NERVE Cortex end-to-end architecture](./img/architecture.png)
+![RAT Flea Cortex end-to-end architecture](./img/architecture.png)
 
 *(Vector source: `docs/img/architecture.svg`.)*
 
@@ -47,18 +47,18 @@ engine that is updatable as data, not code.
 | 1 | **Sources** | PLC, RTU, HMI, SCADA, SIS, OT sensors, IIoT/IoT, IT, cloud, 3rd-party tools | Captures telemetry from every domain |
 | 2 | **Collection** | NERVE-PS passive sensor (SPAN/TAP/ERSPAN/broker tap), connector plugins | Owns the wire passively; stays sensor-agnostic (also ingests Nozomi/Claroty/Dragos) |
 | 3 | **Ingestion & normalization** | 19 deep-DPI parsers + an 812-entry protocol recognition catalog (identification + device profiles), one-schema normalizer (OCSF/ECS-aligned), enrichment | Decodes OT protocols to process variables; one schema tagged with asset + exposure |
-| 4 | **NERVE Engine** (config-driven) | 6 detection engines, correlation graph, ICS kill chain, OT-ASM exposure, ATT&CK-ICS coverage | Detects, correlates into incidents, scores by criticality, maps the attack path |
+| 4 | **RAT Flea Cortex Engine** (config-driven) | 6 detection engines, correlation graph, ICS kill chain, OT-ASM exposure, ATT&CK-ICS coverage | Detects, correlates into incidents, scores by criticality, maps the attack path |
 | 5 | **Agentic AI** | Autonomous investigation, predictive next-move, NLQ, threat-informed defense, explainable MLOps | Investigates on its own in-tenant; hands a person a decision |
 | 6 | **OT-safe response (SOAR)** | Safety tiers 0–3, pre-action digital-twin simulation, controller-write ban, human-in-the-loop | Acts automatically only where it is safe |
 | 7 | **Experience & API** | Console (30 views), CISO dashboard, reports, ITSM/GRC, REST API, audit | See, report, prove compliance, integrate two-way |
 
-Two cross-cutting concerns wrap every layer: the **Proprietary Config** (single source of truth,
+Two cross-cutting concerns wrap every layer: the **Open Config** (single source of truth,
 schema-validated, LLM-updatable, with protected invariants) and **Data Security** (TLS, AES-256, RBAC,
 in-tenant AI, residency, tamper-evident audit, retention).
 
 ---
 
-## 4. The invention — how NERVE is different
+## 4. The invention — how RAT Flea Cortex is different
 These are the features that are **not found combined in any competing product**. The defensible novelty
 is the *combination*, which is the subject of the patent filing:
 
@@ -67,7 +67,7 @@ is the *combination*, which is the subject of the patent filing:
    `POST /api/engine/update`; the change is validated and hot-loaded — **but** fields such as
    `safety.controller_write` and `safety.max_autonomous_tier` are protected and the schema rejects any
    update that would weaken them. No competitor exposes a safely-updatable engine like this.
-2. **Physics / process-aware detection (residual gate).** Beyond protocol and signature rules, NERVE
+2. **Physics / process-aware detection (residual gate).** Beyond protocol and signature rules, RAT Flea Cortex
    evaluates whether a *protocol-valid* command is *physically* plausible for the process — catching
    attacks that look legitimate on the wire (e.g., FrostyGoop-style writes).
 3. **Simulate-before-act response.** Every process-adjacent response is first modeled on a process
@@ -77,7 +77,7 @@ is the *combination*, which is the subject of the patent filing:
 5. **Coverage science.** A measured answer to "how much are we securing?" — ATT&CK-ICS %, active-adversary
    TTP %, and a capability matrix vs the market — computed live from the detection library.
 
-> **Positioning note:** the competitive matrix in the console is NERVE's own assessment for evaluation,
+> **Positioning note:** the competitive matrix in the console is RAT Flea Cortex's own assessment for evaluation,
 > not a certified third-party benchmark.
 
 ---
@@ -113,14 +113,14 @@ exec/compliance/incident reporting (JSON/Markdown/CSV).
 | Backend API & engine | **Python 3.12+**, FastAPI, Pydantic, Uvicorn, PyYAML | ~2,300 LOC (`backend/app/`) |
 | Persistence | **SQLAlchemy** → PostgreSQL (`psycopg`), SQLite (dev), OpenSearch (optional) | `backend/app/store.py` |
 | Console (frontend) | **Single-file HTML + CSS + vanilla JavaScript** (no framework, no build step) | ~2,100 LOC (`frontend/index.html`) |
-| Proprietary config | **YAML** (schema-validated) | ~1,225 LOC (`config/`) |
+| Unified config | **YAML** (schema-validated) | ~1,225 LOC (`config/`) |
 | CLI | Python (`nervectl`) | — |
 | Tests | pytest — **103 passing** (engine, segmentation, intel, physics, auth/RBAC, ops) | `backend/tests/` |
 | Container | Docker (`python:3.12-slim`), Caddy (TLS), Kubernetes manifests | `backend/Dockerfile`, `deploy/` |
 
 **Repository layout**
 ```
-NERVE-Cortex/
+RAT Flea Cortex/
 ├─ backend/app/   main.py · engine.py · agent.py · reports.py · nerve_config.py · schema.py · security.py · data.py
 ├─ backend/       nervectl (CLI) · Dockerfile · requirements.txt · tests/ · certs/ · vendor/ (wheelhouse)
 ├─ config/        nerve.config.yaml + engine/ connectors/ scenarios/ compliance/   ← single source of truth
@@ -166,22 +166,22 @@ engine, config, APIs and console are unchanged. See `docs/STORAGE.md`.
 ## 8. Data security
 Full detail in **`docs/DATA_SECURITY.md`**; summary here.
 
-**What data NERVE handles**
+**What data RAT Flea Cortex handles**
 | Class | Examples | Sensitivity |
 |---|---|---|
 | OT telemetry / process variables | Modbus/DNP3/IEC-104 values, setpoints, commands | Process data — minimal PII by nature |
 | Asset inventory | device identity, vendor, firmware, Purdue level | Internal |
 | Security findings | alerts, incidents, correlation, exposure | Confidential |
-| Configuration | rules, playbooks, connectors, safety invariants | Restricted (proprietary) |
+| Configuration | rules, playbooks, connectors, safety invariants | Restricted |
 | Audit | immutable record of every change & action | Restricted |
 | Operational accounts | API keys (hashed/env), RBAC roles | Restricted (secrets never in config) |
 
 **Where data is stored:** **entirely within the customer's environment** — on-prem, in the customer's
-private cloud/region, or air-gapped. NERVE is **not** a multi-tenant SaaS; there is no "phone home".
+private cloud/region, or air-gapped. RAT Flea Cortex is **not** a multi-tenant SaaS; there is no "phone home".
 PoC uses in-memory state; production uses the customer's own datastore (hot search tier + cold archive).
 
 **Protection**
-- **In transit:** TLS 1.2+ terminated at the NERVE ingress (Caddy/Ingress); passive sensors uplink over mTLS, outbound-only, data-diode supported.
+- **In transit:** TLS 1.2+ terminated at the RAT Flea Cortex ingress (Caddy/Ingress); passive sensors uplink over mTLS, outbound-only, data-diode supported.
 - **At rest:** AES-256 via the customer's volume/DB encryption; secrets via env/K8s Secret, never in config.
 - **Access:** API-key/bearer auth with 4 RBAC roles (viewer, analyst, responder, admin); least privilege enforced on the API; security headers + request IDs on every response.
 - **AI isolation:** models run **in-tenant**; telemetry is never sent out for training or to a third-party model. The agentic AI operates under the protected safety policy and can never write to a controller.
@@ -218,9 +218,9 @@ ClickHouse), SSO/OIDC + SCIM, multi-site/MSSP tiering, expanded physics models p
 threat-informed detection engineering driven by the coverage score.
 
 ## 13. Licensing & intellectual property
-Proprietary, all rights reserved (see `LICENSE`). Patent-pending on the config-driven, LLM-updatable
+Apache-2.0 (see `LICENSE`). The config-driven, LLM-updatable
 engine with protected safety invariants combined with physics-residual detection and simulate-before-act
-OT-safe response. "NERVE Cortex" and "NERVE" are product marks of Sudheer Kumar.
+OT-safe response. "RAT Flea Cortex" and "RAT Flea Cortex" are product marks of Sudheer Kumar.
 
 ---
 *This document reflects build 1.1. Figures such as coverage percentages are computed live in the console

@@ -1,9 +1,9 @@
-# NERVE Cortex — capture inventory schema
+# RAT Flea Cortex — capture inventory schema
 
-> Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+> Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE).
 
 When captures are collected for parser/detection validation, each one is inventoried
-with the metadata below (modeled on the NERVE OT‑ASM dataset reference). This keeps
+with the metadata below (modeled on the RAT Flea Cortex OT‑ASM dataset reference). This keeps
 provenance, licensing and ground truth explicit, and separates **protocol
 identification** from **vendor attribution** — a protocol being associated with a
 vendor does not prove a capture came from that vendor's equipment.
@@ -24,7 +24,7 @@ vendor does not prove a capture came from that vendor's equipment.
 | `attack_label` / `ground_truth` | Specific label and source of ground truth, if available |
 | `license` / `usage_terms` | Rights and restrictions for internal use and redistribution |
 | `decoder_version` / `decode_status` | Tool version and successful/partial decode status |
-| `expected_detection` | Expected NERVE alert, asset, behaviour or no‑alert result |
+| `expected_detection` | Expected RAT Flea Cortex alert, asset, behaviour or no‑alert result |
 
 ## Inventory CSV header
 
@@ -40,7 +40,7 @@ capture_id,file_name,file_format,source_url,sha256,vendor,product_model,protocol
 4. **Decode** — `decode_pcap.py` (or Wireshark/TShark) to identify protocols and extract fields; keep the original PCAP unchanged.
 5. **Attribute** — separate protocol identification from vendor attribution; use banners, fields, docs and dataset metadata as evidence.
 6. **Label** — normal / attack / mixed / unknown; preserve the dataset's original labels; don't invent ground truth.
-7. **Test** — run NERVE parsing, fingerprinting, mapping, anomaly detection, risk scoring against versioned expected outcomes (`run_pcap_validation.py`).
+7. **Test** — run RAT Flea Cortex parsing, fingerprinting, mapping, anomaly detection, risk scoring against versioned expected outcomes (`run_pcap_validation.py`).
 8. **Regression** — re‑run the same corpus after parser/detection changes and compare coverage and false‑positive/false‑negative results.
 
 ## Quality & safety controls

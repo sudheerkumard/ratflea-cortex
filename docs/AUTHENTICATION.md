@@ -1,9 +1,9 @@
-# NERVE Cortex — Authentication & Web GUI Login
+# RAT Flea Cortex — Authentication & Web GUI Login
 
-> Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+> Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE).
 > Platform v1.11.0+
 
-NERVE Cortex ships an enterprise sign-in stack for the web GUI and API:
+RAT Flea Cortex ships an enterprise sign-in stack for the web GUI and API:
 
 - **Local credentials** — PBKDF2-HMAC-SHA256 hashed passwords, signed **JWT** session tokens.
 - **RBAC** — four least-privilege roles: `viewer < analyst < responder < admin`.
@@ -92,7 +92,7 @@ NERVE_OIDC_CLIENT_SECRET=<app-client-secret>
 NERVE_OIDC_REDIRECT_URI=https://soc.customer.example/api/auth/oidc/callback
 ```
 
-Map IdP groups to NERVE roles in config:
+Map IdP groups to RAT Flea Cortex roles in config:
 
 ```yaml
 security:
@@ -106,7 +106,7 @@ security:
 ```
 
 Flow: the login page shows **Single Sign-On** → `/api/auth/oidc/login` redirects to the IdP → the IdP
-returns to `/api/auth/oidc/callback` → NERVE verifies the code, maps the role, mints a session JWT, and
+returns to `/api/auth/oidc/callback` → RAT Flea Cortex verifies the code, maps the role, mints a session JWT, and
 hands it to the GUI. A `state` cookie protects against CSRF.
 
 ---

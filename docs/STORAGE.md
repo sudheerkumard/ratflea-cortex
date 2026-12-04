@@ -1,8 +1,8 @@
-# NERVE Cortex™ — Persistence tier (data layer)
+# RAT Flea Cortex™ — Persistence tier (data layer)
 
-> Proprietary. © 2026 Sudheer Kumar. All rights reserved.
+> Community Edition · © 2026 Sudheer Kumar · Apache-2.0
 
-NERVE has a pluggable storage layer (`backend/app/store.py`). The engine, API and console are identical
+RAT Flea Cortex has a pluggable storage layer (`backend/app/store.py`). The engine, API and console are identical
 across backends; only the data tier changes.
 
 ## Backends
@@ -60,7 +60,7 @@ NERVE_STORE=sql DATABASE_URL="postgresql+psycopg://cortex:***@db:5432/cortex" uv
 `GET /api/ready` also reports the store backend and readiness.
 
 ## Resilience
-If the selected backend's driver or server is unavailable, NERVE logs a warning and **falls back to
+If the selected backend's driver or server is unavailable, RAT Flea Cortex logs a warning and **falls back to
 memory** — a deployment never hard-fails on storage. Persistence writes are best-effort and never block
 analysis.
 

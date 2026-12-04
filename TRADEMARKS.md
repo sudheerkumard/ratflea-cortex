@@ -1,40 +1,33 @@
-# Trademarks & nominative‑use notice
+# Trademark Policy
 
-> Proprietary and unpublished work of Sudheer Kumar; patent application in preparation.
+"**RAT Flea**", "**RAT Flea Cortex**", "**RAT Flea DevSec**", the **flea mark/logo**, and related names and
+logos (the "Marks") are trademarks of Sudheer Kumar.
 
-NERVE™ and NERVE Cortex™ are trademarks of Sudheer Kumar.
+The project's source code is licensed under **Apache-2.0**. As stated in Section 6 of that license, the
+license **does not grant permission to use the Marks**, except for reasonable and customary use in describing
+the origin of the work (e.g., "based on RAT Flea Cortex").
 
-All other product, company, protocol and equipment names referenced in this project —
-including but not limited to **Siemens**, **SIMATIC**, **S7**, **Rockwell Automation**,
-**Allen‑Bradley**, **ControlLogix**, **FactoryTalk**, **Schneider Electric**,
-**Modicon**, **ABB**, **Honeywell**, **Experion**, **Emerson**, **DeltaV**,
-**Yokogawa**, **CENTUM**, **Mitsubishi Electric**, **MELSEC**, **Omron**, **FINS**,
-**GE**, **Beckhoff**, **TwinCAT**, **Phoenix Contact**, **PC WORX**, **B&R**, **WAGO**,
-**Triconex**, **Wireshark**, **NETRESEC**, and the names of protocols such as
-**Modbus**, **PROFINET**, **EtherCAT**, **POWERLINK**, **BACnet**, **DNP3**,
-**OPC UA**, **IEC 61850** and **IEC 60870‑5‑104** — are the trademarks or registered
-trademarks of their respective owners.
+## You may, without permission
 
-## Nominative use only
+- State that your product, fork, or service "uses", "is built on", or "is compatible with" RAT Flea Cortex.
+- Use the name in truthful, descriptive, non-logo text.
+- Keep the Marks in unmodified copies of the project (you must retain the notices — see the Apache-2.0 terms).
 
-These names are used **nominatively** — solely to identify the equipment, protocols
-and vendors that NERVE Cortex monitors, parses and detects threats against, and to
-describe compatibility and detection coverage. Such use does **not** imply:
+## You may not, without written permission
 
-- any affiliation, sponsorship, partnership or endorsement by those owners;
-- that NERVE Cortex is certified, approved, validated or supported by them;
-- any claim of ownership by this project over those marks.
+- Use the Marks or the flea logo as the name or logo of **your** product, service, company, or a fork
+  distributed as if it were official.
+- Use the Marks in a way that implies endorsement, sponsorship, or affiliation.
+- Modify the logo, or use confusingly similar names or marks.
 
-NERVE Cortex uses **no third‑party logos, brand styling or wordmarks as its own**, and
-does not present itself as an official product of, or certified by, any named vendor.
+## Forks and derivatives
 
-## Protocol knowledge
+You are free to fork under Apache-2.0 — but please **rename** your distribution and use your own branding so
+users are not confused about the source. Remove the RAT Flea Marks and logo from a rebranded fork.
 
-Protocol function codes, service identifiers and field names used for detection are
-either published open standards (e.g. Modbus, DNP3/IEEE‑1815, IEC‑61850, IEC‑60870‑5,
-BACnet/ASHRAE‑135, OPC UA) or long‑published protocol facts. Parsing them for security
-monitoring and interoperability is standard, permitted practice. No vendor’s
-confidential or NDA‑restricted specification is reproduced in this project.
+Brand assets live in `frontend/assets/`. They are provided for running and referencing the official project,
+not for rebranding.
 
-If you believe any use here is incorrect or infringing, please open an issue and it
-will be addressed.
+Questions about trademark use: open an issue or contact the maintainer.
+
+© 2026 Sudheer Kumar.

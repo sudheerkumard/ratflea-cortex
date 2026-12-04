@@ -1,7 +1,9 @@
-"""NERVE Cortex — reference data: assets, rules, frameworks, sample telemetry.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — reference data: assets, rules, frameworks, sample telemetry.
 
 This mirrors the demo console so the backend and UI tell the same story.
-In production these come from the asset graph (shared with NERVE OT-ASM),
+In production these come from the asset graph (shared with RAT Flea OT-ASM),
 the rule repository, and live collectors.
 """
 
@@ -366,7 +368,7 @@ SCENARIOS = {
 
 # ------------------------------------------------------------- config source of truth
 # The blocks above are seed defaults. The authoritative values live in /config
-# (proprietary YAML, loaded by nerve_config). When config is present it wins, so
+# (unified YAML, loaded by nerve_config). When config is present it wins, so
 # a change there - by a person, nervectl, or an LLM via /api/engine/update -
 # updates the engine here without touching code.
 from . import nerve_config as _ncfg  # noqa: E402

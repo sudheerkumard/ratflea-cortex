@@ -1,7 +1,7 @@
-# NERVE Cortex™ — Installation & Setup SOP
+# RAT Flea Cortex™ — Installation & Setup SOP
 
-> Proprietary. © 2026 Sudheer Kumar. All rights reserved. CONFIDENTIAL.
-> **Audience:** deployment analyst / field engineer. **Goal:** stand up NERVE Cortex in a customer environment from zero, with all config, and validate it — in about 60–90 minutes.
+> Community Edition · © 2026 Sudheer Kumar · Apache-2.0
+> **Audience:** deployment analyst / field engineer. **Goal:** stand up RAT Flea Cortex in a customer environment from zero, with all config, and validate it — in about 60–90 minutes.
 > **Document control:** v1.0 · applies to product repo `nerve-cortex/` (image `nerve-cortex:1.0`).
 
 ---
@@ -12,10 +12,10 @@ Work top to bottom. Every step has **Action** (what to run/edit), **Expected** (
 ---
 
 ## 1. What you are installing
-One self-contained platform: a config-driven detection+response **engine** (Python/FastAPI), the **console** UI, and the **proprietary config** (`/config`) that is the single source of truth. Everything the engine runs — rules, playbooks, connectors, scenarios, safety limits — comes from `/config`, so setup is mostly **configuration, not coding**.
+One self-contained platform: a config-driven detection+response **engine** (Python/FastAPI), the **console** UI, and the **unified config** (`/config`) that is the single source of truth. Everything the engine runs — rules, playbooks, connectors, scenarios, safety limits — comes from `/config`, so setup is mostly **configuration, not coding**.
 
 ```
-customer telemetry ──► NERVE engine (parse→detect→correlate→respond) ──► console + REST API
+customer telemetry ──► RAT Flea Cortex engine (parse→detect→correlate→respond) ──► console + REST API
                          ▲
                          └── /config  (YAML single source of truth)
 ```
@@ -77,11 +77,11 @@ ls config backend frontend docker-compose.yml LICENSE
 ```
 **Expected:** you see `config/ backend/ frontend/ docker-compose.yml LICENSE`.
 
-✅ **Checkpoint 4:** `cat config/nerve.config.yaml | head` shows the proprietary header and `product: name: NERVE Cortex`.
+✅ **Checkpoint 4:** `cat config/nerve.config.yaml | head` shows the open header and `product: name: RAT Flea Cortex`.
 
 ---
 
-## 5. Customise the proprietary config (the only editing you must do)
+## 5. Customise the unified config (the only editing you must do)
 All files are under `config/`. Edit with any text editor. **Validate after every change** (§7 uses `nervectl validate`).
 
 ### 5.1 Branding, site and engine — `config/nerve.config.yaml`
@@ -148,7 +148,7 @@ make run              # starts API + console on :8000  (Ctrl-C to stop)
 ```
 **Expected:** `Uvicorn running on http://0.0.0.0:8000`.
 
-✅ **Checkpoint 6:** open `http://<host>:8000/` — the NERVE Cortex console loads.
+✅ **Checkpoint 6:** open `http://<host>:8000/` — the RAT Flea Cortex console loads.
 
 ---
 
@@ -162,7 +162,7 @@ curl -s localhost:8000/api/health
 
 # 2) Config loaded from /config (single source of truth)
 curl -s localhost:8000/api/config | python3 -m json.tool | head -20
-#   -> product.name "NERVE Cortex", counts.rules >= 60, your site in branding
+#   -> product.name "RAT Flea Cortex", counts.rules >= 60, your site in branding
 
 # 3) Engine is running the rule set
 curl -s localhost:8000/api/engine/rules | python3 -c "import sys,json;print('rules',json.load(sys.stdin)['count'])"
@@ -257,7 +257,7 @@ Config lives in `./config` on the host, so a rollback never loses customer setti
 
 ## 13. Production hardening (required before true production)
 This build ships without auth for fast evaluation. Before production:
-- [ ] Put NERVE behind a reverse proxy (nginx/Traefik) with **TLS**; do not expose :8000 directly.
+- [ ] Put RAT Flea Cortex behind a reverse proxy (nginx/Traefik) with **TLS**; do not expose :8000 directly.
 - [ ] Add **OAuth2/OIDC SSO + RBAC** in front of the API/console.
 - [ ] Restrict the Docker network; bind to internal interfaces only.
 - [ ] Back up the `config/` folder and the data lake; set retention per `nerve.config.yaml`.

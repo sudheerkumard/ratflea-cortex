@@ -1,5 +1,6 @@
-"""NERVE Cortex(TM) - PROPRIETARY. Proprietary and unpublished work; patent
-application in preparation.
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sudheer Kumar
+"""RAT Flea Cortex — Community Edition (Apache-2.0).
 
 Hot + object-store cold tiering: archival, rollover policy, and read-through restore.
 The hot tier is SqlStore on SQLite; the cold tier is a filesystem object store in a
