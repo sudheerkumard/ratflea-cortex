@@ -2,6 +2,9 @@
 
 > Community Edition · © 2026 Sudheer Kumar · Apache-2.0
 
+**Setting it up for the first time? → [GETTING_STARTED.md](GETTING_STARTED.md)** —
+the front-door walkthrough (install, first login, hardening, deploy).
+
 Start with the **[Product Overview](PRODUCT_OVERVIEW.md)** (2 pages) or the full
 **[Product & Technical Document](PRODUCT_DOCUMENT.md)**.
 

@@ -48,6 +48,9 @@ under their own terms.
 
 ## Quickstart
 
+> **New here? Start with the [First-Time Setup Guide →](docs/GETTING_STARTED.md)** —
+> zero to a running, secured, logged-in instance in ~10 minutes.
+
 ### Demo / PoC — one command
 ```bash
 docker compose up --build
@@ -96,6 +99,7 @@ See the architecture figure in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
 ## Documentation
 
+- **[First-time setup guide](docs/GETTING_STARTED.md)** — the front-door walkthrough
 - [Architecture](docs/ARCHITECTURE.md) · [Product overview](docs/PRODUCT_OVERVIEW.md) · [Whitepaper](docs/WHITEPAPER.md)
 - [Authentication & login](docs/AUTHENTICATION.md) · [API reference](docs/API_REFERENCE.md) · [Storage](docs/STORAGE.md)
 - [Deployment](docs/DEPLOYMENT.md) · [Streaming ingestion](docs/STREAMING.md) · [Data security](docs/DATA_SECURITY.md)
