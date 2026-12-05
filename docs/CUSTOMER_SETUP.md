@@ -1,5 +1,10 @@
 # RAT Flea Cortex — Customer Setup Guide (POC)
 
+> **Editions:** this is a focused POC runbook for a single evaluation host, shared by both
+> editions. For the canonical, edition-aware setup path (Community vs Enterprise, with
+> architecture diagrams) start with **[GETTING_STARTED.md](GETTING_STARTED.md)**; to enable
+> the Enterprise edition see **[ENTERPRISE.md](ENTERPRISE.md)**.
+
 This guide takes a customer from zero to a running POC on a single evaluation host.
 
 ## 1. Prerequisites

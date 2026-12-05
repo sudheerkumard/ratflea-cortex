@@ -1,8 +1,12 @@
 # RAT Flea Cortex™ — Installation & Setup SOP
 
-> Community Edition · © 2026 Sudheer Kumar · Apache-2.0
+> Open-core · © 2026 Sudheer Kumar · Community (Apache-2.0) + Enterprise
 > **Audience:** deployment analyst / field engineer. **Goal:** stand up RAT Flea Cortex in a customer environment from zero, with all config, and validate it — in about 60–90 minutes.
-> **Document control:** v1.0 · applies to product repo `nerve-cortex/` (image `nerve-cortex:1.0`).
+> **Document control:** v2.1 · applies to product repo `ratflea-cortex/` (image `ratflea-cortex:2.1`).
+>
+> **Editions:** this SOP is the step-by-step field procedure shared by both editions. For
+> the canonical, edition-aware overview (Community vs Enterprise + architecture diagrams)
+> see **[GETTING_STARTED.md](GETTING_STARTED.md)**; to turn on Enterprise, **[ENTERPRISE.md](ENTERPRISE.md)**.
 
 ---
 
@@ -57,11 +61,11 @@ Confirm ALL before you start. Capture answers in the customer intake sheet.
 **§3C air-gapped prep (do on a connected machine):**
 ```bash
 # On a connected build host:
-docker compose -f nerve-cortex/docker-compose.yml build
-docker save nerve-cortex:1.0 -o nerve-cortex-1.0.img
-# Transfer nerve-cortex-1.0.img + the whole nerve-cortex/ folder on approved media.
+docker compose -f ratflea-cortex/docker-compose.yml build
+docker save ratflea-cortex:2.1 -o ratflea-cortex-2.1.img
+# Transfer ratflea-cortex-2.1.img + the whole ratflea-cortex/ folder on approved media.
 # On the air-gapped host:
-docker load -i nerve-cortex-1.0.img
+docker load -i ratflea-cortex-2.1.img
 ```
 Then continue at §5 (the `config/` folder is live-mounted, so no rebuild is needed to edit it).
 

@@ -1,5 +1,10 @@
 # RAT Flea Cortex — Deployment & Pilot Guide
 
+> **Editions:** this guide details production/pilot deployment mechanics shared by both
+> editions. For the canonical setup path and the Community-vs-Enterprise split (with the
+> deployment-topology diagram) see **[GETTING_STARTED.md](GETTING_STARTED.md)**; for what
+> Enterprise adds and how to enable it, **[ENTERPRISE.md](ENTERPRISE.md)**.
+
 The POC runs as a single in-memory service. This document outlines the path from POC to a
 scoped production pilot.
 
