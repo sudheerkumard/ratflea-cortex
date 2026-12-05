@@ -74,9 +74,9 @@ Then continue at §5 (the `config/` folder is live-mounted, so no rebuild is nee
 ## 4. Get the package and verify
 **Action:**
 ```bash
-# Copy nerve-cortex.zip to the host, then:
-unzip nerve-cortex.zip
-cd nerve-cortex
+# Copy ratflea-cortex.zip to the host, then:
+unzip ratflea-cortex.zip
+cd ratflea-cortex
 ls config backend frontend docker-compose.yml LICENSE
 ```
 **Expected:** you see `config/ backend/ frontend/ docker-compose.yml LICENSE`.
@@ -136,7 +136,7 @@ Keep the demo scenarios for the POC readout. For production, you may remove non-
 ### 6A. Docker (recommended)
 **Action:**
 ```bash
-cd nerve-cortex
+cd ratflea-cortex
 docker compose up --build -d        # -d = background
 docker compose ps                   # confirm 'nerve-cortex' is Up (healthy)
 ```
@@ -145,7 +145,7 @@ docker compose ps                   # confirm 'nerve-cortex' is Up (healthy)
 ### 6B. Local Python (no Docker)
 **Action:**
 ```bash
-cd nerve-cortex
+cd ratflea-cortex
 make install          # creates backend/.venv and installs deps
 make run              # starts API + console on :8000  (Ctrl-C to stop)
 # or: CORTEX_PORT=8080 ./scripts/run_local.sh

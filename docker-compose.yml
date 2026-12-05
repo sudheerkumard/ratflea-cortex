@@ -10,7 +10,7 @@ services:
         # Set in your shell or .env, e.g. PIP_TRUSTED_HOST="pypi.org files.pythonhosted.org"
         PIP_INDEX_URL: ${PIP_INDEX_URL:-}
         PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-}
-    image: nerve-cortex:1.0
+    image: nerve-cortex:2.1.0
     container_name: nerve-cortex
     environment:
       FRONTEND_DIR: /srv/frontend

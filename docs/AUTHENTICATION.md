@@ -1,7 +1,7 @@
 # RAT Flea Cortex — Authentication & Web GUI Login
 
 > Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE).
-> Platform v1.11.0+
+> Platform v2.1.0+
 
 RAT Flea Cortex ships an enterprise sign-in stack for the web GUI and API:
 
