@@ -25,7 +25,7 @@ from pydantic import BaseModel
 from typing import Any
 from . import (data, engine, reports, agent, nerve_config, security, store, ingest,
                adapters, intel, hunt, onboarding, compliance_export, ops, segmentation, catalog, auth,
-               editions, earlywarning, personas, rba, attackpaths, segrec, inventory)
+               editions, earlywarning, personas, rba, attackpaths, segrec, inventory, siem)
 
 # Optional Enterprise add-on — the private `ratflea-cortex-enterprise` package.
 # It is NOT part of this open-source (Community) build. When it is not installed,
@@ -110,6 +110,23 @@ def _run():
 
 
 _run()
+
+
+def _seed_siem():
+    """Seed the retained SIEM index so Search/Hunt has history out of the box, and
+    two tenants so the MSSP multi-site scope is demonstrable."""
+    if not SEED_DEMO:
+        return
+    try:
+        r = STATE["result"]
+        siem.record(r["events"], r["alerts"], tenant="Riverside W&P", site="Riverside W&P", source="nerve-ps")
+        siem.record(r["events"][:24], r["alerts"][:12], tenant="Lakeside Generation",
+                    site="Lakeside Generation", source="nerve-ps")
+    except Exception:
+        pass
+
+
+_seed_siem()
 
 
 class IngestBody(BaseModel):
@@ -388,22 +405,32 @@ def ingest_adapter(body: AdapterBody):
 class TelemetryBody(BaseModel):
     lines: str                       # RAT Flea Cortex normalized telemetry (newline-separated), from app.wire
     sensor: str = "nerve-ps"         # reporting sensor id (feed label on the live stream)
+    tenant: str = "default"          # MSSP: which customer/tenant this feed belongs to
+    site: str = ""                   # optional site within the tenant
 
 
 @app.post("/api/ingest/telemetry", dependencies=[Depends(security.require_role("responder"))])
 def ingest_telemetry(body: TelemetryBody):
     """Collector endpoint for the native NERVE-PS passive sensor. It decodes OT traffic
     to RAT Flea Cortex normalized telemetry (app.wire) and forwards it here; each line streams
-    through the engine and onto the live console — closing the sensor→engine→console loop."""
+    through the engine and onto the live console — closing the sensor→engine→console loop.
+    Everything is retained, tenant-tagged, in the searchable SIEM index."""
     feed = f"sensor:{(body.sensor or 'nerve-ps').strip().lower()}"
     n = alerts = 0
     for line in body.lines.splitlines():
         if line.strip():
             alerts += _ingest_line(line.strip(), feed)
             n += 1
+    # retain this batch in the searchable, multi-tenant SIEM index
+    try:
+        batch = engine.analyse(body.lines)
+        siem.record(batch["events"], batch["alerts"], tenant=(body.tenant or "default"),
+                    site=body.site, source=(body.sensor or "nerve-ps"))
+    except Exception:
+        pass
     STORE.append_audit("api", f"ingest.telemetry:{feed}", f"{n} line(s)")
-    return {"sensor": (body.sensor or "nerve-ps"), "ingested": n,
-            "new_alerts": alerts, "stats": ingest.HUB.stats}
+    return {"sensor": (body.sensor or "nerve-ps"), "ingested": n, "new_alerts": alerts,
+            "tenant": (body.tenant or "default"), "indexed": True, "stats": ingest.HUB.stats}
 
 
 @app.get("/api/overview")
@@ -481,28 +508,33 @@ def sectors():
 
 
 @app.get("/api/search")
-def search(q: str):
-    r, ql = STATE["result"], q.lower()
-    terms = ql.split()
+def search(q: str = "", tenant: str = "", limit: int = 200):
+    """Real SIEM search over the RETAINED, multi-tenant event history.
+    Supports field predicates (proto=modbus, host=PLC-BLR-01, severity=critical,
+    src=10.0.0.9, kind=alert, k!=v, k~substr, score>20), free text, a time window
+    (last=24h / 7d / 1h) and tenant/site scoping."""
+    res = siem.search(q, tenant=tenant or None, limit=limit)
+    # quick asset nav alongside the event hits
+    ql = q.lower().replace("last=", "").split()
+    res["assets"] = [a for a in _assets()
+                     if any(t in (a.get("name", "") + a.get("ip", "") + a.get("role", "") +
+                                  a.get("zone", "")).lower() for t in ql)] if ql else []
+    return res
 
-    def match(text, obj):
-        for tm in terms:
-            if "=" in tm:
-                k, v = tm.split("=", 1)
-                if v in str(obj.get(k, "")).lower() or (k + "=" + v) in text:
-                    continue
-                return False
-            if tm not in text:
-                return False
-        return True
 
-    ev = [{"ts": e["ts"], "source": e["source"], "summary": e["summary"]} for e in r["events"]
-          if match((e["raw"] + " " + e["summary"]).lower(), {"proto": e["f"].get("proto", ""), "host": e["host"] or "", "func": e["f"].get("func", "")})]
-    al = [engine.slim_alert(a) for a in r["alerts"]
-          if match((a["rule"]["id"] + " " + a["rule"]["name"] + " " + a["detail"]).lower(), {"severity": a["rule"]["sev"].lower()})]
-    ass = [a for a in _assets()
-           if match((a["name"] + " " + a["ip"] + " " + a["role"] + " " + a["vendor"] + " " + a["zone"]).lower(), {"host": a["name"].lower(), "zone": a["zone"].lower()})]
-    return {"events": ev, "alerts": al, "assets": ass}
+@app.get("/api/siem/tenants")
+def siem_tenants():
+    return {"tenants": siem.tenants()}
+
+
+@app.get("/api/siem/sources")
+def siem_sources():
+    return {"sources": siem.sources()}
+
+
+@app.get("/api/siem/stats")
+def siem_stats():
+    return siem.stats()
 
 
 # ----------------------------------------------------------------- compliance

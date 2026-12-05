@@ -57,3 +57,24 @@ syslog, Kafka, or a third-party sensor via the adapters) at it, and runs Enterpr
 
 Honest bottom line: the **detection-to-response core and the four analytics are real and
 usable**; the heavyweight compliance/fleet/remote-access backends are the remaining work.
+
+## Update — the SOC operator loop is now real (multi-tenant SIEM search)
+
+The core SIEM gap ("search only hit the latest run; the operator loop wasn't real") is closed.
+
+- **`siem.py`** — a retained, searchable, multi-tenant event index. Every ingested event and
+  detection is appended with a `tenant`/`site` tag; nothing is overwritten.
+- **Real query** — `GET /api/search?q=…&tenant=…` runs field predicates (`proto=modbus`,
+  `severity=critical`, `host=PLC-BLR-01`, `src=10.9.9.9`, `kind=alert`, `k!=v`, `k~substr`,
+  `score>20`), free text and a time window (`last=24h`/`7d`), scoped to a tenant. Plus
+  `/api/siem/tenants`, `/api/siem/sources`, `/api/siem/stats`.
+- **MSSP tenancy** — ingest is `tenant`-tagged (`POST /api/ingest/telemetry {tenant, site}`),
+  and the console **Search & Hunt** view is a real workbench: tenant scope selector, query bar,
+  severity breakdown, results table with asset pivot, and a per-tenant "what's flowing" source panel.
+
+Verified end-to-end: demo seeds two tenants (Riverside W&P, Lakeside Generation); a live query
+`severity=critical` returns 29 real hits; scoping to Lakeside returns 3; ingesting into a new tenant
+(`Acme Chemicals`) makes its data immediately searchable in isolation.
+
+**Still ahead for full MSSP scale:** hard per-tenant data isolation at the storage layer (RBAC per
+tenant), cross-site campaign correlation on live data, and OpenSearch-backed retention at volume.

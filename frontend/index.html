@@ -866,6 +866,20 @@ let SCHEDULES=[
  {id:"SCH-02",type:"Compliance attestation",freq:"Monthly",fmt:"PDF + CSV",rcpt:"auditor@assurance.example",chan:"Email + SharePoint",next:"2026-11-01 06:00",status:"Active"},
 ];
 let STATE={},AUDIT=[],TICKETS=[],view="overview",openInc=null,assetFilter="all",searchQ="",nlqNote="",ticketSeed=4800,openAsset=null,cmpFw="all",reportType="Executive summary",reportPeriod="Weekly",sector="water",modalOpen=false,schedSeed=3,builderOpen=false,wfSeed=9,draft={name:"",trigger:"",steps:[],bind:""},agentPeriod="7d",feedSrc="All",feedNonce=0,chat=[];
+let SIEM={q:"",tenant:"all",res:null,tenants:[],sources:[],stats:null,loading:false};
+function siemRun(){
+  if(!LIVE.on){SIEM.res=null;render();return;}         // standalone: fall back to client-side
+  SIEM.loading=true;render();
+  const tp=SIEM.tenant&&SIEM.tenant!=="all"?("&tenant="+encodeURIComponent(SIEM.tenant)):"";
+  Promise.all([
+    apiGet("/api/search?q="+encodeURIComponent(SIEM.q)+tp+"&limit=300"),
+    apiGet("/api/siem/tenants"),apiGet("/api/siem/sources"),apiGet("/api/siem/stats")
+  ]).then(([res,tn,sr,st])=>{
+    SIEM.loading=false;SIEM.res=res;
+    if(tn)SIEM.tenants=tn.tenants||[];if(sr)SIEM.sources=sr.sources||[];if(st)SIEM.stats=st;
+    render();
+  }).catch(()=>{SIEM.loading=false;render();});
+}
 /* live-backend sync state (declared early so view functions can read it at first render) */
 let LIVE={on:false,engine:false,coverage:null,intel:null,hunt:null,huntQ:"",seg:null,segPath:null};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1680,17 +1694,47 @@ function nlqTranslate(text){
   const role=(t.match(/\b(plc|rtu|hmi|sis|controller|pump|valve|breaker|sensor|gateway|camera)\b/)||[])[1];if(role&&!out.some(x=>x.startsWith("host=")))free.push(role);
   const q=out.concat(free).join(" ").trim();return q||(text||"").trim();
 }
+const SEVCOL={critical:"var(--crit)",high:"var(--high)",medium:"var(--med)",low:"var(--accent)",info:"var(--muted)"};
 function vSearch(){
-  const q=searchQ.trim();let res=null;
-  if(q){res=searchAll(q);}
-  const ex=["show me critical alerts","internet-exposed assets","modbus activity in the plant","high severity on a controller"];
-  return `<section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Search &amp; natural-language hunt</h2><span class="pill neu">AI · plain-English query</span></div>
-   <form id="nlqForm" class="row" style="gap:6px"><input id="nlqBox" placeholder="Ask in plain English — e.g. “critical modbus writes to a PLC”" style="flex:1;min-width:0"><button class="btn" type="submit">Ask</button></form>
-   <div class="chips">${ex.map(x=>`<button class="chip" data-nlq="${esc(x)}">${esc(x)}</button>`).join("")}</div>
-   ${nlqNote?`<div class="muted sm">Interpreted as <span class="mono hl">${esc(nlqNote)}</span> — refine the precise query below.</div>`:'<div class="muted sm">Ask a question and RAT Flea Cortex translates it into a precise query across events, alerts, assets and tickets — the natural-language hunting that modern SOCs expect, kept fully on-box.</div>'}
-   <form id="searchInner" class="row" style="gap:6px;margin-top:4px"><input id="searchBox" value="${esc(q)}" placeholder='proto=modbus · severity=critical · host=HMI-01 · 10.50.1.10 · firmware' style="flex:1;min-width:0;font-family:var(--mono)"><button class="btn" type="submit">Search</button></form>
-   <div class="chips">${["severity=critical","proto=modbus","proto=tristation","host=HMI-01","exposed","firmware","vendor"].map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>
-   ${q?searchResults(res,q):'<p class="muted">Use <span class="mono">key=value</span> (proto, severity, host, func, zone) or free text. Field keys: proto, severity, host, func, vendor, zone, register, tag.</p>'}</section>`;
+  if(searchQ && searchQ!==SIEM.q){SIEM.q=searchQ;searchQ="";}
+  if(LIVE.on){
+    const sig=SIEM.q+"|"+SIEM.tenant;
+    if(sig!==SIEM._sig && !SIEM.loading){SIEM._sig=sig;setTimeout(siemRun,0);}
+    return vSiem();
+  }
+  // standalone (no backend): client-side search over the embedded demo data
+  const q=SIEM.q.trim();let res=q?searchAll(q):null;
+  return `<section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Search &amp; Hunt</h2><span class="pill neu">embedded demo · connect a backend for retained search</span></div>
+   <form id="searchInner" class="row" style="gap:6px"><input id="searchBox" value="${esc(q)}" placeholder='proto=modbus · severity=critical · host=HMI-01 · firmware' style="flex:1;min-width:0;font-family:var(--mono)"><button class="btn" type="submit">Search</button></form>
+   <div class="chips">${["severity=critical","proto=modbus","host=HMI-01","exposed","firmware"].map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+   ${q?searchResults(res,q):'<p class="muted">Use <span class="mono">key=value</span> or free text.</p>'}</section>`;
+}
+function vSiem(){
+  const st=SIEM.stats,res=SIEM.res;
+  const span=st&&st.earliest?`${hhmm(st.earliest)}–${hhmm(st.latest)}`:"—";
+  const tnOpts=[{tenant:"all",events:st?st.indexed:0}].concat(SIEM.tenants);
+  const tenantBar=`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="label-mono" style="margin-right:4px">Tenant</span>${tnOpts.map(t=>`<button class="chip${SIEM.tenant===t.tenant?" on":""}" data-tenant="${esc(t.tenant)}">${esc(t.tenant==="all"?"All customers":t.tenant)}${t.tenant!=="all"?` · ${t.events}`:""}</button>`).join("")}</div>`;
+  const chips=["severity=critical","kind=alert","proto=modbus","proto=tristation","host=PLC-BLR-01","src=10.9.9.9","last=24h","score>20"];
+  const sevbar=res&&res.by_severity?`<div class="row" style="gap:2px;height:8px;border-radius:3px;overflow:hidden;width:260px">${["critical","high","medium","low","info"].filter(s=>res.by_severity[s]).map(s=>`<span style="background:${SEVCOL[s]};flex:${res.by_severity[s]}" title="${s}: ${res.by_severity[s]}"></span>`).join("")}</div>`:"";
+  const rows=res&&res.results?res.results.map(r=>`<tr>
+     <td class="mono sm" style="white-space:nowrap">${hhmm(r.t)}</td>
+     <td>${r.kind==="alert"?`<span class="sev ${(r.severity||"info").replace(/^./,c=>c.toUpperCase())==="Critical"?"Critical":(r.severity==="high"?"Critical":"Medium")}" style="font-size:10px">${esc(r.severity)}</span>`:'<span class="tag" style="font-weight:500">event</span>'}</td>
+     <td class="mono sm">${esc(r.site||r.tenant||"")}</td>
+     <td class="mono sm">${esc(r.source||"")}${r.proto?` · ${esc(r.proto)}`:""}</td>
+     <td class="sm">${esc(r.summary||r.raw||"")}${(r.src||r.dst||r.host)?`<div class="muted sm mono">${esc(r.src||"")}${r.dst?" → "+esc(r.dst):""}${r.host&&!r.src?esc(r.host):""}</div>`:""}</td>
+     <td>${r.host||r.dst?`<button class="btn sm ghost" data-asset="${esc(r.host||r.dst)}">asset</button>`:""}</td>
+   </tr>`).join(""):"";
+  return `<section class="panel stack"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+    <div><h2 style="margin:0">Search &amp; Hunt — retained SIEM index</h2><div class="muted sm">Query the full retained event + detection history, scoped to a customer. Field predicates, free text and a time window — the SOC analyst's core tool.</div></div>
+    <div class="row" style="gap:14px;flex-wrap:wrap">${st?`<span class="sm"><b style="font:700 18px var(--display)">${st.indexed.toLocaleString()}</b> <span class="muted">indexed</span></span><span class="sm"><b style="font:700 18px var(--display)">${st.events.toLocaleString()}</b> <span class="muted">events</span></span><span class="sm"><b style="font:700 18px var(--display)">${st.alerts.toLocaleString()}</b> <span class="muted">detections</span></span><span class="sm"><b style="font:700 18px var(--display)">${st.tenants}</b> <span class="muted">tenants</span></span><span class="muted sm">span ${span}</span>`:'<span class="muted sm">loading…</span>'}</div></div>
+   ${tenantBar}
+   <form id="siemForm" class="row" style="gap:6px"><input id="siemBox" value="${esc(SIEM.q)}" placeholder='proto=modbus severity=critical host=PLC-BLR-01 last=24h   ·   free text, k=v, k!=v, k~substr, score>20' style="flex:1;min-width:0;font-family:var(--mono)"><button class="btn" type="submit">${SIEM.loading?"…":"Run"}</button></form>
+   <div class="chips">${chips.map(x=>`<button class="chip" data-sq="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+   ${res?`<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div class="muted sm"><b class="hl">${res.matched.toLocaleString()}</b> matches · scanned ${res.scanned.toLocaleString()} · tenant <b>${esc(res.tenant)}</b></div>${sevbar}</div>
+     <div class="scroll"><table class="edtable"><thead><tr><th>Time</th><th>Sev/kind</th><th>Site</th><th>Source</th><th>Event</th><th></th></tr></thead><tbody>${rows||`<tr><td colspan="6" class="muted">No matches. Try <span class="mono">severity=critical</span> or clear the query.</span></td></tr>`}</tbody></table></div>`
+     :`<p class="muted">${SIEM.loading?"Searching the retained index…":"Enter a query to search the retained history."}</p>`}
+  </section>
+  ${SIEM.sources&&SIEM.sources.length?`<section class="panel stack"><h2>Live sources — what's flowing</h2><div class="muted sm">Per-tenant collection health; an MSSP watches every customer's feed from one pane.</div><div class="scroll"><table class="edtable"><thead><tr><th>Tenant / site</th><th>Source</th><th>Events</th><th>Last seen</th></tr></thead><tbody>${SIEM.sources.map(s=>`<tr><td><b>${esc(s.tenant)}</b></td><td class="mono sm">${esc(s.source)}</td><td class="mono sm">${(s.events||0).toLocaleString()}</td><td class="muted sm">${s.last_seen?hhmm(s.last_seen):"—"}</td></tr>`).join("")}</tbody></table></div></section>`:""}`;
 }
 function searchAll(q){
   const terms=q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -2601,7 +2645,9 @@ document.getElementById("view").addEventListener("click",e=>{
     WORKFLOWS.push({id:"WF-"+String(wfSeed++).padStart(2,"0"),name:nm,trig:draft.trigger,steps:draft.steps.slice(),tier,runs:0,auto,custom:true,bind:draft.bind?[draft.bind]:[]});
     log("Hyperautomation","Workflow created: "+nm+" (T"+tier+")");toast("Workflow saved");builderOpen=false;draft={name:"",trigger:"",steps:[],bind:""};render();return;}
   const zone=t.closest("[data-zone]");if(zone){assetFilter=zone.dataset.zone;render();return;}
-  const qc=t.closest("[data-q]");if(qc){searchQ=qc.dataset.q;nlqNote="";render();return;}
+  const qc=t.closest("[data-q]");if(qc){SIEM.q=qc.dataset.q;render();return;}
+  const sq=t.closest("[data-sq]");if(sq){SIEM.q=(SIEM.q?SIEM.q+" ":"")+sq.dataset.sq;SIEM._sig=null;siemRun();return;}
+  const tnb=t.closest("[data-tenant]");if(tnb){SIEM.tenant=tnb.dataset.tenant;SIEM._sig=null;siemRun();return;}
   const nc=t.closest("[data-nlq]");if(nc){const tq=nlqTranslate(nc.dataset.nlq);nlqNote=tq;searchQ=tq;go("search");return;}
   const tk=t.closest("[data-ticket]");if(tk){const i=STATE.incidents.find(x=>x.id===tk.dataset.ticket);const id=ticket(i,"Security change","Manual change for "+i.title,"OT SOC");render();return;}
   const rem=t.closest("[data-remediate]");if(rem){const c=CONTROL_TESTS.find(x=>x.id===rem.dataset.remediate);ticket(null,"Compliance remediation",c.id+" — "+c.ctl,c.owner);go("itsm");return;}
@@ -2611,7 +2657,7 @@ document.getElementById("view").addEventListener("click",e=>{
   const cc=t.closest("[data-connect]");if(cc){const c=CONNECTORS[+cc.dataset.connect];c[4]="Connected";log("Integrations",`${c[1]} plugin connected (simulated)`);toast(c[1]+" connected");render();return;}
   if(t.closest("[data-addconn]")){log("Integrations","Custom plugin requested via SDK (simulated)");toast("Plugin request sent — the RAT Flea Cortex SDK scaffolds a new connector");return;}
 });
-document.getElementById("view").addEventListener("submit",e=>{if(e.target.id==="segPathForm"){e.preventDefault();const s=(document.getElementById("segSrc")||{}).value||"",d=(document.getElementById("segDst")||{}).value||"";if(s.trim()&&d.trim())runSegPath(s.trim(),d.trim());return;}if(e.target.id==="liveHuntForm"){e.preventDefault();const q=(document.getElementById("liveHuntBox")||{}).value||"";if(q.trim())runLiveHunt(q.trim());return;}if(e.target.id==="nlqForm"){e.preventDefault();const raw=(document.getElementById("nlqBox")||{}).value||"";const tq=nlqTranslate(raw);nlqNote=tq;searchQ=tq;render();return;}if(e.target.id==="searchInner"){e.preventDefault();searchQ=document.getElementById("searchBox").value;nlqNote="";render();return;}if(e.target.id==="chatForm"){e.preventDefault();const v=(document.getElementById("chatInput")||{}).value||"";ask(v);return;}});
+document.getElementById("view").addEventListener("submit",e=>{if(e.target.id==="segPathForm"){e.preventDefault();const s=(document.getElementById("segSrc")||{}).value||"",d=(document.getElementById("segDst")||{}).value||"";if(s.trim()&&d.trim())runSegPath(s.trim(),d.trim());return;}if(e.target.id==="liveHuntForm"){e.preventDefault();const q=(document.getElementById("liveHuntBox")||{}).value||"";if(q.trim())runLiveHunt(q.trim());return;}if(e.target.id==="nlqForm"){e.preventDefault();const raw=(document.getElementById("nlqBox")||{}).value||"";const tq=nlqTranslate(raw);nlqNote=tq;searchQ=tq;render();return;}if(e.target.id==="searchInner"){e.preventDefault();SIEM.q=document.getElementById("searchBox").value;render();return;}if(e.target.id==="siemForm"){e.preventDefault();SIEM.q=document.getElementById("siemBox").value;SIEM._sig=null;siemRun();return;}if(e.target.id==="chatForm"){e.preventDefault();const v=(document.getElementById("chatInput")||{}).value||"";ask(v);return;}});
 document.getElementById("view").addEventListener("change",e=>{
   const tr=e.target.closest("[data-wftrig]");if(tr){draft.trigger=e.target.value;render();return;}
   const sp=e.target.closest("[data-wfstep]");if(sp){draft.steps[+sp.dataset.wfstep]=e.target.value;render();return;}
