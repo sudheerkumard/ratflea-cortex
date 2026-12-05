@@ -32,7 +32,7 @@ def test_catalog_still_advertises_enterprise(monkeypatch):
     keys = {f["key"] for f in c["features"]}
     assert {"grc", "fleet", "copilot", "ti", "siemxdr", "pra", "exposure"} <= keys
     assert all(f["locked"] for f in c["features"])     # all locked in the OSS build
-    assert c["counts"]["p0"] == 3 and c["counts"]["p1"] == 4
+    assert c["counts"]["p0"] == 4 and c["counts"]["p1"] == 4   # +Early Warning (P0)
 
 
 def test_enterprise_endpoints_locked_in_community(monkeypatch):

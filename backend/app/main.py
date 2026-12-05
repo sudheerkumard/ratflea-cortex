@@ -25,7 +25,7 @@ from pydantic import BaseModel
 from typing import Any
 from . import (data, engine, reports, agent, nerve_config, security, store, ingest,
                adapters, intel, hunt, onboarding, compliance_export, ops, segmentation, catalog, auth,
-               editions)
+               editions, earlywarning)
 
 # Optional Enterprise add-on — the private `ratflea-cortex-enterprise` package.
 # It is NOT part of this open-source (Community) build. When it is not installed,
@@ -607,6 +607,15 @@ def enterprise_p1(feature: str):
         raise HTTPException(404, "unknown enterprise feature")
     g = _ent(feature)
     return g if g else entp1.summary(feature)
+
+
+# ------------------------------------- Enterprise P0: Early Warning (OT pre-attack intel)
+# Gated on edition (not the private add-on) so the engine ships in the open-core build
+# and is demoable under NERVE_EDITION=Enterprise; Community sees the locked teaser.
+@app.get("/api/earlywarning")
+def early_warning_board():
+    g = editions.gate("early_warning")
+    return g if g else earlywarning.summary(STATE["result"])
 
 
 # ----------------------------------------------------------------- onboarding

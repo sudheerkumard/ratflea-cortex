@@ -49,6 +49,18 @@ FEATURES = [
          "Cross-site incident correlation — one campaign seen across plants",
          "High-availability, horizontally-scaled ingest and storage",
          "Per-site data residency and delegated administration"]},
+    {"key": "early_warning", "name": "Early Warning (OT Pre-Attack Intel)", "category": "Hunt & detect",
+     "tier": "P0", "edition": ENTERPRISE, "view": "earlywarning",
+     "summary": "Pre-attack intelligence that fuses active-exploitation status with your "
+                "own assets, detection coverage and the process-physics consequence — ranked "
+                "to show what to fix before it is weaponized against you.",
+     "value": [
+         "Ranked early-warning board — exploitation status × your assets × ATT&CK-ICS coverage",
+         "Time-to-weaponization signal per item (active now / days–weeks / weeks–months)",
+         "OT-physics consequence — the process impact if it is weaponized on that asset",
+         "Pre-emptive OT-safe action per item — simulate-first, not just a ticket",
+         "Sector campaign proximity and named-ICS-actor attribution",
+         "Detection-gap flag where a technique would slip past current rules"]},
     {"key": "copilot", "name": "Private AI Copilot", "category": "AI SOC",
      "tier": "P0", "edition": ENTERPRISE, "view": "copilot",
      "summary": "A private, tenant-grounded AI analyst — runs on your data, with an "
