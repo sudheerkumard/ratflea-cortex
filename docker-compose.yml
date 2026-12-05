@@ -15,6 +15,17 @@ services:
     environment:
       FRONTEND_DIR: /srv/frontend
       NERVE_CONFIG_DIR: /srv/config
+      # --- Login / auth (loaded from .env if present; demo-open by default) ---
+      NERVE_AUTH_ENABLED: ${NERVE_AUTH_ENABLED:-false}
+      NERVE_JWT_SECRET: ${NERVE_JWT_SECRET:-}
+      NERVE_DEMO_LOGIN: ${NERVE_DEMO_LOGIN:-true}
+      NERVE_RATE_LIMIT_PER_MIN: ${NERVE_RATE_LIMIT_PER_MIN:-}
+      # --- Enterprise SSO / OIDC (blank unless you enable it) ---
+      NERVE_OIDC_ENABLED: ${NERVE_OIDC_ENABLED:-false}
+      NERVE_OIDC_ISSUER: ${NERVE_OIDC_ISSUER:-}
+      NERVE_OIDC_CLIENT_ID: ${NERVE_OIDC_CLIENT_ID:-}
+      NERVE_OIDC_CLIENT_SECRET: ${NERVE_OIDC_CLIENT_SECRET:-}
+      NERVE_OIDC_REDIRECT_URI: ${NERVE_OIDC_REDIRECT_URI:-http://localhost:8000/api/auth/oidc/callback}
     volumes:
       # Live-mount the unified config so edits (or an LLM's updates) persist
       # on the host. Remove this line to bake config into the image only.

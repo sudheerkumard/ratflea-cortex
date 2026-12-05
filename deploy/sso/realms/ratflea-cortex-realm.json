@@ -1,0 +1,155 @@
+{
+  "realm": "ratflea-cortex",
+  "enabled": true,
+  "displayName": "RAT Flea Cortex",
+  "displayNameHtml": "<b>RAT Flea Cortex</b> \u2014 OT Security Platform",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "permanentLockout": false,
+  "maxFailureWaitSeconds": 900,
+  "passwordPolicy": "length(10) and notUsername(undefined)",
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 28800,
+  "roles": {
+    "realm": [
+      {
+        "name": "cortex-admin",
+        "description": "RAT Flea Cortex admin role"
+      },
+      {
+        "name": "cortex-analyst",
+        "description": "RAT Flea Cortex analyst role"
+      },
+      {
+        "name": "cortex-responder",
+        "description": "RAT Flea Cortex responder role"
+      },
+      {
+        "name": "cortex-viewer",
+        "description": "RAT Flea Cortex viewer role"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "cortex-console",
+      "name": "RAT Flea Cortex Console",
+      "description": "OIDC client for the RAT Flea Cortex web console",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "cortex-sso-demo-secret-change-me",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8000/*",
+        "http://127.0.0.1:8000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8000",
+        "http://127.0.0.1:8000"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8000/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm-roles-to-groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "multivalued": "true",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "groups",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "sso-admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "SSO",
+      "lastName": "Admin",
+      "email": "sso-admin@cortex.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Sso@Admin#2026",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "cortex-admin"
+      ]
+    },
+    {
+      "username": "sso-analyst",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "SSO",
+      "lastName": "Analyst",
+      "email": "sso-analyst@cortex.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Sso@Analyst#2026",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "cortex-analyst"
+      ]
+    },
+    {
+      "username": "sso-responder",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "SSO",
+      "lastName": "Responder",
+      "email": "sso-responder@cortex.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Sso@Responder#2026",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "cortex-responder"
+      ]
+    },
+    {
+      "username": "sso-viewer",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "SSO",
+      "lastName": "Viewer",
+      "email": "sso-viewer@cortex.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Sso@Viewer#2026",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "cortex-viewer"
+      ]
+    }
+  ]
+}

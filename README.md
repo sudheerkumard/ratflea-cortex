@@ -66,16 +66,24 @@ docker compose up --build
 # API docs: http://localhost:8000/api/docs
 ```
 
-### Production (TLS + authentication + PostgreSQL)
+### With login (one command)
 ```bash
-cd deploy
-cp ../.env.example .env
-# set NERVE_DOMAIN, NERVE_JWT_SECRET=$(openssl rand -hex 32), NERVE_AUTH_ENABLED=true
-docker compose -f docker-compose.prod.yml up -d
-# change the seeded passwords, then sign in at https://<your-domain>/login
-docker compose -f docker-compose.prod.yml exec cortex ./nervectl user passwd admin
+# Windows (PowerShell):
+powershell -ExecutionPolicy Bypass -File scripts\windows\start.ps1
+# macOS / Linux:
+./scripts/start.sh
+# Console: http://localhost:8000  →  sign in: admin / Nerve@Admin#2026
 ```
-See **[docs/AUTHENTICATION.md](docs/AUTHENTICATION.md)** for the full login setup (JWT sessions, RBAC, OIDC SSO).
+The launcher generates a JWT secret, enables login, and starts the stack. Add `-Sso` / `--sso` to also
+run the **bundled Keycloak SSO**. Prefer manual control? Copy `.env.example` → `.env`, set
+`NERVE_AUTH_ENABLED=true` and `NERVE_JWT_SECRET`, then `docker compose up -d --build`.
+
+Rotate the seeded passwords before exposing the server, and put the console behind TLS (a reverse proxy
+such as Caddy/Nginx or your ingress):
+```bash
+docker compose exec cortex python nervectl user passwd admin
+```
+See **[docs/AUTHENTICATION.md](docs/AUTHENTICATION.md)** for the full login setup (JWT sessions, RBAC, Keycloak/OIDC SSO).
 
 ### Local Python
 ```bash

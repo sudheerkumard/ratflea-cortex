@@ -1,0 +1,55 @@
+# ============================================================================
+#  RAT Flea Cortex — optional Keycloak SSO add-on (OpenID Connect)
+#  Apache-2.0. Overlays the base docker-compose.yml; does not replace it.
+#
+#  Start Cortex WITH bundled Keycloak SSO:
+#    docker compose -f docker-compose.yml -f deploy/sso/docker-compose.sso.yml up -d --build
+#  (or use the launcher:  scripts\windows\start.ps1 -Sso  /  scripts/start.sh --sso)
+#
+#  Then open http://localhost:8000 and click "Sign in with Keycloak SSO".
+#  Keycloak admin console:  http://localhost:8080  (kcadmin / kcadmin by default)
+#
+#  How the hostname works: *.localtest.me resolves to 127.0.0.1 publicly, and
+#  the compose network aliases Keycloak to the SAME name, so the browser and the
+#  Cortex container both reach the identity provider at one consistent issuer URL
+#  (http://keycloak.localtest.me:8080). This avoids the classic Docker+OIDC
+#  "issuer mismatch" problem without needing a reverse proxy for local use.
+# ============================================================================
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: ratflea-keycloak
+    command: ["start-dev", "--import-realm", "--http-port=8080"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-kcadmin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-kcadmin}
+      KC_HOSTNAME: http://keycloak.localtest.me:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./deploy/sso/realms:/opt/keycloak/data/import:ro
+    ports:
+      - "8080:8080"
+    networks:
+      default:
+        aliases: [keycloak.localtest.me]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && echo done >&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  cortex:
+    environment:
+      # SSO on + auth required (overrides the base demo-open defaults)
+      NERVE_AUTH_ENABLED: "true"
+      NERVE_JWT_SECRET: ${NERVE_JWT_SECRET:-cortex-sso-dev-secret-change-me}
+      NERVE_OIDC_ENABLED: "true"
+      NERVE_OIDC_ISSUER: http://keycloak.localtest.me:8080/realms/ratflea-cortex
+      NERVE_OIDC_CLIENT_ID: cortex-console
+      NERVE_OIDC_CLIENT_SECRET: ${CORTEX_OIDC_CLIENT_SECRET:-cortex-sso-demo-secret-change-me}
+      NERVE_OIDC_REDIRECT_URI: http://localhost:8000/api/auth/oidc/callback
+    depends_on:
+      keycloak:
+        condition: service_started

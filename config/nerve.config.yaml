@@ -132,8 +132,12 @@ security:
       redirect_uri: ""             # https://soc.customer.example/api/auth/oidc/callback
       scopes: "openid profile email"
       role_claim: groups           # IdP claim carrying group/role membership
-      role_map: {}                 # { "<idp-group-id>": admin, "<idp-group-id>": analyst }
-      default_role: viewer
+      role_map:                    # map IdP groups/roles -> Cortex roles (highest wins)
+        cortex-admin: admin        #   bundled Keycloak realm (deploy/sso) ships these;
+        cortex-analyst: analyst    #   add your own IdP group IDs here for Entra/Okta/etc.
+        cortex-responder: responder
+        cortex-viewer: viewer
+      default_role: viewer         # role for an authenticated user with no mapped group
   cors:
     allow_origins: []              # e.g. ["https://soc.customer.example"] - empty = none when auth on
   rate_limit:

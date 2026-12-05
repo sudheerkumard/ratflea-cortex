@@ -13,14 +13,21 @@ secured, logged-in instance in about 10 minutes — and shows how the **Communit
 **Enterprise** editions are set up (they share one install; Enterprise is a licence
 switch). It then points you to the deeper docs for anything you want to go further on.
 
-> **TL;DR (Docker)**
+> **TL;DR — with login (recommended)**
 > ```bash
 > git clone https://github.com/sudheerkumard/ratflea-cortex.git ratflea-cortex
 > cd ratflea-cortex
-> docker compose up --build
-> # open http://localhost:8000/login  →  admin / Nerve@Admin#2026
+> # Windows (PowerShell):
+> powershell -ExecutionPolicy Bypass -File scripts\windows\start.ps1
+> # macOS / Linux:
+> ./scripts/start.sh
+> # open http://localhost:8000  →  sign in: admin / Nerve@Admin#2026
 > ```
-> Then jump straight to **[Step 5 — Change the default passwords](#step-5--change-the-default-passwords-do-this-first)**.
+> The launcher generates a JWT secret, enables login, and starts the stack. For a **no-login demo**
+> instead, run it with `-Demo` (Windows) or `--demo` (macOS/Linux) — the console opens directly with a
+> “DEMO MODE” banner. Full auth guide: **[docs/AUTHENTICATION.md](AUTHENTICATION.md)**.
+>
+> Then jump to **[Step 5 — Change the default passwords](#step-5--change-the-default-passwords-do-this-first)**.
 
 ---
 
@@ -144,7 +151,12 @@ cp .env.example .env
 docker compose up --build
 ```
 
-When you see the healthcheck go green, open **http://localhost:8000/login**.
+When you see the healthcheck go green, open **http://localhost:8000**. With the plain
+`docker compose up` above, auth is **off** by default, so the console opens directly in demo mode (with a
+“DEMO MODE” banner). To require a login, use the launcher (`scripts\windows\start.ps1` /
+`./scripts/start.sh`) or set `NERVE_AUTH_ENABLED=true` in a `.env` file — see
+**[docs/AUTHENTICATION.md](AUTHENTICATION.md)**. Once login is on, the console redirects to
+**`/login`**.
 
 To run it in the background and follow logs:
 
@@ -206,24 +218,36 @@ public knowledge — treat any instance still using them as unauthenticated.
 
 **Rotate them before exposing the instance to anyone else.**
 
-Docker:
+**Recommended (Docker, any OS incl. Windows PowerShell)** — run `nervectl` inside the container:
 ```bash
-docker compose exec cortex ./nervectl user passwd admin
+docker compose exec cortex python nervectl user passwd admin
 # you'll be prompted for the new password
 ```
-
-Local Python:
+If the container isn't running yet, use a throwaway one:
 ```bash
+docker compose run --rm cortex python nervectl user passwd admin
+```
+
+Add a real user and disable the demo accounts you don't need:
+```bash
+docker compose exec cortex python nervectl user add alice --role responder --name "Alice Ng" --email alice@acme.com
+docker compose exec cortex python nervectl user disable analyst
+docker compose exec cortex python nervectl user list
+```
+
+<details><summary>Running without Docker (local Python)</summary>
+
+```bash
+# macOS / Linux:
 cd backend && . .venv/bin/activate
-./nervectl user passwd admin
-```
+python nervectl user passwd admin
 
-Add a real user and remove or disable the demo accounts you don't need:
-```bash
-./nervectl user add alice --role responder --name "Alice Ng" --email alice@acme.com
-./nervectl user disable analyst
-./nervectl user list
+# Windows (PowerShell):
+cd backend; .\.venv\Scripts\Activate.ps1
+python nervectl user passwd admin
 ```
+Note: `./nervectl` (bare) only works from a Unix shell; `python nervectl` works everywhere.
+</details>
 
 Passwords are stored as **PBKDF2-HMAC-SHA256** hashes in
 `config/engine/users.yaml` — never in plaintext.
@@ -235,13 +259,13 @@ Passwords are stored as **PBKDF2-HMAC-SHA256** hashes in
 Confirm the engine is healthy and the configuration is valid:
 
 ```bash
-# Docker:  prefix each with  docker compose exec cortex
-# Local:   run from backend/ with the venv active
+# Docker (any OS): prefix each with  docker compose exec cortex python
+# Local Python:    run from backend/ with the venv active, as  python nervectl …
 
-./nervectl status          # version, edition, license, engines loaded
-./nervectl validate        # schema-validate config/nerve.config.yaml
-./nervectl check           # end-to-end self-test against sample telemetry
-./nervectl onboard         # readiness report + baseline ATT&CK-ICS coverage
+docker compose exec cortex python nervectl status     # version, edition, license, engines loaded
+docker compose exec cortex python nervectl validate   # schema-validate config/nerve.config.yaml
+docker compose exec cortex python nervectl check       # end-to-end self-test against sample telemetry
+docker compose exec cortex python nervectl onboard     # readiness report + baseline ATT&CK-ICS coverage
 ```
 
 And from any HTTP client:
@@ -286,16 +310,16 @@ The first run uses built-in sample telemetry. When you're ready for real data:
    [`docs/TELEMETRY_SCHEMA.md`](TELEMETRY_SCHEMA.md).
 3. **Learn a baseline** from a quiet window so anomaly engines know "normal":
    ```bash
-   ./nervectl baseline-learn /path/to/logs.ndjson --apply
+   nervectl baseline-learn /path/to/logs.ndjson --apply
    ```
    Guide: [`docs/BASELINING.md`](BASELINING.md).
 4. **Load threat intel** (STIX/TAXII/MISP) and check coverage:
    ```bash
-   ./nervectl intel
+   nervectl intel
    ```
 5. **Assess segmentation** against your zone/conduit model:
    ```bash
-   ./nervectl segmentation
+   nervectl segmentation
    ```
 
 Full onboarding walkthrough: [`docs/CUSTOMER_SETUP.md`](CUSTOMER_SETUP.md).
@@ -340,7 +364,7 @@ Production hardening checklist:
 - [ ] Evidence retention set (`RETENTION_DAYS`) to meet NERC CIP / NIS2
 - [ ] Secrets kept out of git (use `.env`, never commit real values)
 
-`./nervectl check` will warn you if auth is still disabled.
+`nervectl check` will warn you if auth is still disabled.
 Reference: [`docs/PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md).
 
 ---
@@ -413,7 +437,7 @@ Multi-site fleet, Private AI copilot, …) shows a teaser with its value and a
 From the CLI:
 
 ```bash
-./nervectl edition show      # current edition + which features are locked/open
+nervectl edition show      # current edition + which features are locked/open
 ```
 
 ### 2. Turn on Enterprise
@@ -423,7 +447,7 @@ reload:
 
 ```bash
 # Option A — config
-./nervectl edition set Enterprise
+nervectl edition set Enterprise
 
 # Option B — environment (e.g. in .env / compose / k8s)
 NERVE_EDITION=Enterprise
@@ -437,7 +461,7 @@ Kubernetes: add it to the `Secret`/env and roll the deployment.
 ### 3. Verify
 
 ```bash
-./nervectl edition show                     # edition: Enterprise · all features open
+nervectl edition show                     # edition: Enterprise · all features open
 curl -s http://localhost:8000/api/editions  # is_enterprise: true
 ```
 
@@ -452,14 +476,19 @@ site's edge collector at it — see the [deployment topology](#architecture--edi
 and [`docs/DEPLOYMENT.md`](DEPLOYMENT.md). Each site can keep running its own node;
 the plane aggregates and correlates across them.
 
-> **Reverting** to Community is just `./nervectl edition set Community` (or unset
+> **Reverting** to Community is just `nervectl edition set Community` (or unset
 > `NERVE_EDITION`). Nothing is removed — the enterprise views simply re-lock.
 
 ---
 
 ## 12. Everyday operations (nervectl)
 
-`nervectl` is the engine's control CLI. Run `./nervectl --help` for the full list.
+`nervectl` is the engine's control CLI. Run `nervectl --help` for the full list.
+
+> **Convention:** throughout this guide, `nervectl …` is shorthand. Run it as
+> `docker compose exec cortex python nervectl …` (Docker, any OS incl. Windows PowerShell), or as
+> `python nervectl …` from `backend/` with the local venv active. Avoid bare `./nervectl` — it only
+> works from a Unix shell.
 
 | Command | Purpose |
 |---------|---------|
@@ -502,12 +531,12 @@ for anything shared — see §9.
 Set `NERVE_AUTH_ENABLED=true` (and the `NERVE_KEY_*` values) — §9.
 
 **Can't log in after changing users.yaml by hand**
-Set passwords through the CLI (`./nervectl user passwd <user>`) so they're hashed
+Set passwords through the CLI (`nervectl user passwd <user>`) so they're hashed
 correctly; the file never holds plaintext.
 
 **Console loads but shows no data**
 The first run uses sample telemetry; if you've switched to live sources, confirm
-the sensor is registered (`./nervectl onboard`) and sources are reaching the
+the sensor is registered (`nervectl onboard`) and sources are reaching the
 collector (§8).
 
 ---

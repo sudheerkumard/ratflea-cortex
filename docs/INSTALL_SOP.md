@@ -176,9 +176,11 @@ curl -s localhost:8000/api/engine/rules | python3 -c "import sys,json;print('rul
 make test        # (Docker: docker compose exec cortex pytest -q)
 #   -> all tests pass
 
-# 5) Engine control CLI
-cd backend && ./nervectl status && ./nervectl validate
+# 5) Engine control CLI  (Docker, any OS incl. Windows PowerShell)
+docker compose exec cortex python nervectl status
+docker compose exec cortex python nervectl validate
 #   -> status prints counts + safety (controller_write=forbidden); validate -> OK
+#   Local Python instead: from backend/ with the venv active, run  python nervectl status
 ```
 ✅ **Checkpoint 7:** health ok, config shows the customer site, rules ≥ 60, tests pass, `nervectl validate` says OK.
 
@@ -195,9 +197,9 @@ Point sources at the host: syslog/CEF to UDP/TCP **514**; configure API/HEC pull
 ### 8.3 Apply config changes / add rules without downtime
 ```bash
 cd backend
-./nervectl reload                      # apply any /config edits
-./nervectl add-plugin my_connector.json   # add a connector (schema-validated)
-./nervectl add-rule my_rule.json          # add a detection rule (schema-validated)
+nervectl reload                      # apply any /config edits
+nervectl add-plugin my_connector.json   # add a connector (schema-validated)
+nervectl add-rule my_rule.json          # add a detection rule (schema-validated)
 # or over HTTP:
 curl -s -X POST localhost:8000/api/engine/reload
 ```
@@ -253,7 +255,7 @@ In the console, open **Data & ingestion** and **Collection & sensors** — sourc
 docker compose down                 # stop (keeps config on host)
 docker compose down -v              # stop + remove volumes
 # Local:  Ctrl-C the uvicorn process; remove backend/.venv with `make clean`
-# Revert a bad config change:  restore the previous config/ folder, then ./nervectl reload
+# Revert a bad config change:  restore the previous config/ folder, then nervectl reload
 ```
 Config lives in `./config` on the host, so a rollback never loses customer settings.
 
@@ -273,7 +275,7 @@ This build ships without auth for fast evaluation. Before production:
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Console/API won't load | Port busy / container not up | `docker compose ps`; free 8000 or set `CORTEX_PORT`; `docker compose logs cortex` |
-| `rules 0` or defaults, site not shown | Config not found | Confirm `NERVE_CONFIG_DIR=/srv/config` (Docker) and `./config` mounted; `./nervectl status` |
+| `rules 0` or defaults, site not shown | Config not found | Confirm `NERVE_CONFIG_DIR=/srv/config` (Docker) and `./config` mounted; `nervectl status` |
 | `nervectl validate` fails | Bad YAML / rule | It names the file+field; fix and re-run; never bypass validation |
 | Update rejected: "protected safety invariant" | Edit touched `controller_write`/`max_autonomous_tier` | Intended — do not weaken; get safety sign-off to change tier only |
 | No events/EPS | SPAN/syslog not arriving | Check mirror config, source IPs, firewall; `tcpdump` on the capture NIC |
@@ -295,7 +297,7 @@ This build ships without auth for fast evaluation. Before production:
 `/` console · `/api/docs` OpenAPI · `/api/health` · `/api/config` · `/api/overview` · `/api/incidents` · `/api/engine/rules` · `/api/engine/reload` · `/api/engine/update` · `/api/scenario/{key}` · `/api/ask` · `/api/reports/{executive|compliance|incidents}?period=&fmt=`.
 
 ## Appendix C — nervectl cheat-sheet
-`./nervectl status` · `validate` · `rules [--engine NAME]` · `add-rule FILE.json` · `add-plugin FILE.json` · `reload`.
+`nervectl status` · `validate` · `rules [--engine NAME]` · `add-rule FILE.json` · `add-plugin FILE.json` · `reload`.
 
 ## Appendix D — Sign-off
 | Item | Name | Date |
