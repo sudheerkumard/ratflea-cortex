@@ -74,18 +74,18 @@ Enterprise source is never published under Apache-2.0.
 #    — see the ratflea-cortex-enterprise package INSTALL.md
 
 # 2. turn Enterprise on, then restart/reload
-./nervectl edition set Enterprise          # or NERVE_EDITION=Enterprise (compose / k8s)
+docker compose exec cortex python nervectl edition set Enterprise          # or NERVE_EDITION=Enterprise (compose / k8s)
 NERVE_LICENSE_KEY=<your-key>               # commercial licence key
 ```
 
 Verify:
 
 ```bash
-./nervectl edition show                     # edition: Enterprise
+docker compose exec cortex python nervectl edition show                     # edition: Enterprise
 curl -s http://localhost:8000/api/editions  # is_enterprise: true
 ```
 
-Reverting is `./nervectl edition set Community` — the enterprise views simply re-lock;
+Reverting is `docker compose exec cortex python nervectl edition set Community` — the enterprise views simply re-lock;
 no data is removed.
 
 Full step-by-step setup for both editions is in

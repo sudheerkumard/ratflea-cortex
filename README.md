@@ -56,40 +56,28 @@ in the Community console** so teams can see and preview the upgrade; enable them
 
 ## Quickstart
 
-> **New here? Start with the [First-Time Setup Guide →](docs/GETTING_STARTED.md)** —
-> zero to a running, secured, logged-in instance in ~10 minutes.
+**Prerequisite:** Docker ([Docker Desktop](https://www.docker.com/products/docker-desktop/) on Windows/macOS, Docker Engine on Linux).
 
-### Demo / PoC — one command
 ```bash
-docker compose up --build
-# Console:  http://localhost:8000/
-# API docs: http://localhost:8000/api/docs
-```
+# 1. Get it
+git clone https://github.com/sudheerkumard/ratflea-cortex.git
+cd ratflea-cortex
 
-### With login (one command)
-```bash
-# Windows (PowerShell):
+# 2. Start it (builds, enables login, runs)
+#    Windows (PowerShell):
 powershell -ExecutionPolicy Bypass -File scripts\windows\start.ps1
-# macOS / Linux:
+#    macOS / Linux:
 ./scripts/start.sh
-# Console: http://localhost:8000  →  sign in: admin / Nerve@Admin#2026
-```
-The launcher generates a JWT secret, enables login, and starts the stack. Add `-Sso` / `--sso` to also
-run the **bundled Keycloak SSO**. Prefer manual control? Copy `.env.example` → `.env`, set
-`NERVE_AUTH_ENABLED=true` and `NERVE_JWT_SECRET`, then `docker compose up -d --build`.
 
-Rotate the seeded passwords before exposing the server, and put the console behind TLS (a reverse proxy
-such as Caddy/Nginx or your ingress):
-```bash
+# 3. Open http://localhost:8000  →  sign in:  admin / Nerve@Admin#2026
+# 4. Change the password:
 docker compose exec cortex python nervectl user passwd admin
 ```
-See **[docs/AUTHENTICATION.md](docs/AUTHENTICATION.md)** for the full login setup (JWT sessions, RBAC, Keycloak/OIDC SSO).
 
-### Local Python
-```bash
-cd backend && pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-```
+📘 **Full walkthrough: [First-Time Setup Guide →](docs/GETTING_STARTED.md)** (5 steps, ~10 minutes).
+
+<sub>Variations: add `-Sso` / `--sso` for bundled Keycloak SSO · `-Demo` / `--demo` for a no-login demo ·
+[production TLS + PostgreSQL + Kubernetes](deploy/README.md) · [SSO / OIDC setup](docs/AUTHENTICATION.md).</sub>
 
 ## Web GUI & authentication
 
