@@ -92,11 +92,12 @@ You now have a live product. From the console you can:
 
 - **Command center** — current risk, critical incidents, site posture.
 - **Live alerts / Incidents** — detections from the built-in engines.
-- **Connect your data** — point your OT/IT log sources at the product (see
-  **[docs/TELEMETRY_SCHEMA.md](TELEMETRY_SCHEMA.md)** for the event format and
-  **[docs/BASELINING.md](BASELINING.md)** to learn your site's normal traffic).
+- **Connect your data** — switch from the demo to your own telemetry. The product is **agentless**
+  (passive network sensor + forwarding from your existing syslog/SIEM/OT sensors). Full walkthrough —
+  start fresh, then feed real data: **[docs/CONNECT_TELEMETRY.md](CONNECT_TELEMETRY.md)**.
 
-Until you connect real sources, the console shows a sample scenario so you can explore the features.
+Until you connect real sources, the console shows a sample scenario so you can explore the features. To
+start with an **empty** console instead, set `NERVE_SEED_DEMO=false` (see the guide above).
 
 ---
 

@@ -58,8 +58,28 @@ app.add_middleware(CORSMiddleware, allow_origins=security.cors_origins(),
                    allow_methods=["*"], allow_headers=["*"])
 security.install(app)   # API-key/RBAC auth (off by default), security headers, request IDs
 
-# analysis state (seeded with the demo scenario; re-runnable via /api/ingest)
-STATE = {"raw": data.SAMPLE_LOGS, "scenario": nerve_config.ENGINE_default() or "water-intrusion"}
+# Seed the built-in demo scenario, or boot a FRESH (empty) console for a real
+# customer. Controlled by NERVE_SEED_DEMO (env) or ingestion.seed_demo (config);
+# default true so the out-of-box experience still shows the walkthrough data.
+def _seed_demo() -> bool:
+    env = os.environ.get("NERVE_SEED_DEMO")
+    if env is not None:
+        return env.strip().lower() in ("1", "true", "yes", "on")
+    return bool((nerve_config.INGESTION or {}).get("seed_demo", True))
+
+
+SEED_DEMO = _seed_demo()
+
+
+def _assets():
+    """Asset inventory for the API — empty on a fresh install until telemetry/import
+    populates it; the built-in demo inventory when seeding the walkthrough."""
+    return data.ASSETS if SEED_DEMO else []
+
+
+# analysis state (demo scenario when seeding; empty telemetry on a fresh install)
+STATE = {"raw": data.SAMPLE_LOGS if SEED_DEMO else "",
+         "scenario": (nerve_config.ENGINE_default() or "water-intrusion") if SEED_DEMO else "fresh"}
 STORE = store.make_store()   # memory (default) | sql/Postgres | opensearch
 
 
@@ -391,9 +411,9 @@ def overview():
         "events": len(r["events"]), "ot_events": sum(1 for e in r["events"] if e["domain"] == "ot"),
         "alerts": len(r["alerts"]), "rules_fired": len({a["rule"]["id"] for a in r["alerts"]}), "rules_total": len(data.RULES),
         "incidents": len(r["incidents"]), "critical_incidents": sum(1 for i in r["incidents"] if i["sev"] == "Critical"),
-        "assets": len(data.ASSETS), "exposed_assets": sum(1 for a in data.ASSETS if a.get("exposed")),
-        "kev_assets": sum(1 for a in data.ASSETS if a.get("kev")),
-        "iiot_iot_assets": sum(1 for a in data.ASSETS if a.get("cls")),
+        "assets": len(_assets()), "exposed_assets": sum(1 for a in _assets() if a.get("exposed")),
+        "kev_assets": sum(1 for a in _assets() if a.get("kev")),
+        "iiot_iot_assets": sum(1 for a in _assets() if a.get("cls")),
         "detections_by_engine": eng_counts, "compliance_pct": round(met / tot * 100),
     }
 
@@ -428,7 +448,7 @@ def events(limit: int = 200):
 
 @app.get("/api/assets")
 def assets():
-    return data.ASSETS
+    return _assets()
 
 
 @app.get("/api/assets/{name}")
@@ -473,7 +493,7 @@ def search(q: str):
           if match((e["raw"] + " " + e["summary"]).lower(), {"proto": e["f"].get("proto", ""), "host": e["host"] or "", "func": e["f"].get("func", "")})]
     al = [engine.slim_alert(a) for a in r["alerts"]
           if match((a["rule"]["id"] + " " + a["rule"]["name"] + " " + a["detail"]).lower(), {"severity": a["rule"]["sev"].lower()})]
-    ass = [a for a in data.ASSETS
+    ass = [a for a in _assets()
            if match((a["name"] + " " + a["ip"] + " " + a["role"] + " " + a["vendor"] + " " + a["zone"]).lower(), {"host": a["name"].lower(), "zone": a["zone"].lower()})]
     return {"events": ev, "alerts": al, "assets": ass}
 
@@ -623,7 +643,7 @@ def onboarding_baseline_learn(body: BaselineLearnBody):
     """Learn baselines + calibrate windowed thresholds from a telemetry window.
     This is the onboarding baseline window — baselines are learned, not shipped."""
     from . import baseline_learn
-    text = body.logs or "\n".join(LIVE_RAW) or data.SAMPLE_LOGS
+    text = body.logs or "\n".join(LIVE_RAW) or (data.SAMPLE_LOGS if SEED_DEMO else "")
     res = baseline_learn.learn(text)
     if body.apply:
         res["applied"] = baseline_learn.apply(res)
@@ -875,8 +895,8 @@ def hunt_save(body: SaveHuntBody):
 
 @app.post("/api/reset", dependencies=[Depends(security.require_role("responder"))])
 def reset():
-    STATE["raw"] = data.SAMPLE_LOGS
-    STATE["scenario"] = nerve_config.ENGINE_default() or "water-intrusion"
+    STATE["raw"] = data.SAMPLE_LOGS if SEED_DEMO else ""
+    STATE["scenario"] = (nerve_config.ENGINE_default() or "water-intrusion") if SEED_DEMO else "fresh"
     _run()
     return {"status": "reset to demo scenario"}
 

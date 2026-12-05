@@ -185,6 +185,8 @@ storage:
 # live source to run on real feeds. The same engine processes every event;
 # results persist to the storage tier and stream to the console over SSE.
 ingestion:
+  seed_demo: true                # true = load the built-in demo scenario (walkthrough). Set false
+                                 # (or NERVE_SEED_DEMO=false) for a FRESH, empty console on a real install.
   source: "off"                  # off | synthetic | syslog | mqtt | kafka  (env NERVE_INGEST overrides)
   interval: 2.5                  # synthetic: seconds between emitted events
   bind: "0.0.0.0"                # syslog: listen address
