@@ -142,6 +142,7 @@ The four roles, least-privilege: **`viewer`** (read) · **`analyst`** (read + hu
 | `The token '&&' is not a valid statement separator` | You used `&&` in PowerShell | Run each command on its own line |
 | `./nervectl ... is not recognized` | That's a Linux-only shortcut | Use `docker compose exec cortex python nervectl ...` instead |
 | `service "cortex" is not running` | The product isn't started yet | Run the Step 2 command first |
+| Console opens with no login + a “DEMO MODE” banner | You're in demo mode (started with `-Demo`/`--demo`, or an old `.env` has `NERVE_AUTH_ENABLED=false`) | Delete `.env` (or set it to `true`), then `docker compose down` and run Step 2 again |
 | Container keeps restarting | Old build cached | `docker compose build --no-cache cortex` then run Step 2 again |
 | Signed in but everything is read-only | You're on a `viewer`/demo account | Sign in as `admin` |
 

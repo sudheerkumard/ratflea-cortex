@@ -11,3 +11,8 @@ __pycache__/
 # External corpora clones (kept outside the repo)
 /ext/
 private/
+
+# Auto-generated per-install signing secret (never commit)
+.jwt_secret
+config/.jwt_secret
+**/.jwt_secret

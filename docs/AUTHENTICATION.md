@@ -11,24 +11,31 @@ RAT Flea Cortex ships a complete sign-in stack for the web console and API:
 - **Brute-force protection** — per-account lockout; every sign-in is audited.
 - **Demo access** — optional one-click read-only session for walkthroughs.
 
-The console is at **`/`** and the login page at **`/login`**. When login is **on**, the console
-redirects to `/login` until you have a valid session. When login is **off** (the default), the console
-opens directly and shows a **“DEMO MODE — authentication is disabled”** banner so an unsecured
-instance is never mistaken for a secured one.
+The console is at **`/`** and the login page at **`/login`**. When login is **on** (the default for
+Docker runs), the console redirects to `/login` until you have a valid session. When login is **off**
+(demo mode), the console opens directly and shows a **“DEMO MODE — authentication is disabled”** banner
+so an unsecured instance is never mistaken for a secured one.
 
 ---
 
-## 0. Why you might be landing in the console without a login
+## 0. Login is on by default (Docker)
 
-**By default, auth is OFF** (`security.auth.enabled: false`) so a fresh clone is instantly demo-able.
-That is why you may drop straight into the console with no credentials. To require login, turn auth on —
-the four seeded credentials already work, so there is **nothing to create first**.
+The shipped `docker-compose.yml` sets `NERVE_AUTH_ENABLED=true`, so **`docker compose up` and the
+launchers require login out of the box** — the login page appears and the four seeded credentials work
+(nothing to create first). A unique signing secret is auto-generated on first run, so sessions survive
+restarts with no configuration.
+
+You only land in the open demo console if you **opt in** to demo mode (launcher `-Demo`/`--demo`, or
+`NERVE_AUTH_ENABLED=false`). If you expected login but got the demo console with the amber banner, you're
+in demo mode — remove that setting and recreate: `docker compose down` then `docker compose up -d`. Raw
+local-dev runs (`uvicorn app.main:app` with no env) stay open by design; set `NERVE_AUTH_ENABLED=true`
+there to require login.
 
 ---
 
-## 1. Turn on login — the easy way (launcher)
+## 1. Starting it (login is already on)
 
-The launcher generates a JWT secret, enables login, builds, and starts — on any OS.
+The launcher starts the stack with login on and a persistent secret — on any OS.
 
 **Windows (PowerShell, Docker Desktop):**
 ```powershell

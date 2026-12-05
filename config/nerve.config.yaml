@@ -104,7 +104,7 @@ llm_update:
 # here - API keys are referenced by the env var that holds them.
 security:
   auth:
-    enabled: false                 # set true (or NERVE_AUTH_ENABLED=true) in prod
+    enabled: false                 # the shipped docker-compose.yml sets NERVE_AUTH_ENABLED=true, so Docker runs require login by default; this file-level default stays off for raw local-dev/test runs
     scheme: api-key                # api-key | bearer  (Authorization: Bearer <key> or X-API-Key)
     keys:                          # each entry names the ENV VAR holding the secret
       - { key_env: NERVE_KEY_VIEWER,    role: viewer }

@@ -54,17 +54,40 @@ def token_ttl_seconds() -> int:
 
 
 def jwt_secret() -> str:
-    """Signing secret: env first, then config. In dev, fall back to a per-process random
-    secret (sessions won't survive a restart) and warn — never ship without setting one."""
+    """Signing secret: env first, then config. If neither is set, generate a unique
+    secret and persist it under the config dir so sessions survive restarts (zero-config
+    login). Falls back to an ephemeral per-process secret only if that path isn't
+    writable (e.g. a read-only production FS — set NERVE_JWT_SECRET explicitly there)."""
     global _DEV_SECRET
     sec = os.environ.get("NERVE_JWT_SECRET") or _auth_cfg().get("jwt_secret")
     if sec:
         return sec
-    if _DEV_SECRET is None:
+    if _DEV_SECRET is not None:
+        return _DEV_SECRET
+    path = os.path.join(os.environ.get("NERVE_CONFIG_DIR", "config"), ".jwt_secret")
+    try:
+        if os.path.exists(path):
+            with open(path) as f:
+                v = f.read().strip()
+            if v:
+                _DEV_SECRET = v
+                return _DEV_SECRET
+        v = secrets.token_urlsafe(48)
+        with open(path, "w") as f:
+            f.write(v + "\n")
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            pass
+        _DEV_SECRET = v
+        log.warning("NERVE_JWT_SECRET not set — generated a persistent secret at %s. "
+                    "Set NERVE_JWT_SECRET explicitly for production or multi-replica setups.", path)
+        return _DEV_SECRET
+    except OSError:
         _DEV_SECRET = secrets.token_urlsafe(48)
-        log.warning("NERVE_JWT_SECRET not set — using an ephemeral dev secret; "
-                    "set NERVE_JWT_SECRET in production (sessions reset on restart otherwise).")
-    return _DEV_SECRET
+        log.warning("NERVE_JWT_SECRET not set and %s not writable — using an ephemeral "
+                    "secret (sessions reset on restart). Set NERVE_JWT_SECRET.", path)
+        return _DEV_SECRET
 
 
 # --------------------------------------------------------------------------- password hashing

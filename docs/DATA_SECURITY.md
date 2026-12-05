@@ -39,7 +39,7 @@ end-customer consumer PII.
   own crypto; it relies on the platform's vetted encryption.
 
 ## 5. Access control
-- **Authentication:** API-key or bearer token (configurable; off by default only for the local demo).
+- **Authentication:** API-key or bearer token (configurable; login is required by default on Docker runs, and off only in explicit demo mode).
 - **RBAC — least privilege:** `viewer` (read) · `analyst` (+ ask/hunt) · `responder` (+ ingest/scenario/
   Tier 0–1 response) · `admin` (+ engine update/reload). Enforced on the API; mutating endpoints require
   the appropriate role.

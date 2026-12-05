@@ -15,8 +15,8 @@ services:
     environment:
       FRONTEND_DIR: /srv/frontend
       NERVE_CONFIG_DIR: /srv/config
-      # --- Login / auth (loaded from .env if present; demo-open by default) ---
-      NERVE_AUTH_ENABLED: ${NERVE_AUTH_ENABLED:-false}
+      # --- Login / auth (login REQUIRED by default; set false for a demo) ---
+      NERVE_AUTH_ENABLED: ${NERVE_AUTH_ENABLED:-true}
       NERVE_JWT_SECRET: ${NERVE_JWT_SECRET:-}
       NERVE_DEMO_LOGIN: ${NERVE_DEMO_LOGIN:-true}
       NERVE_RATE_LIMIT_PER_MIN: ${NERVE_RATE_LIMIT_PER_MIN:-}
