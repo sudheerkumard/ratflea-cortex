@@ -25,7 +25,7 @@ from pydantic import BaseModel
 from typing import Any
 from . import (data, engine, reports, agent, nerve_config, security, store, ingest,
                adapters, intel, hunt, onboarding, compliance_export, ops, segmentation, catalog, auth,
-               editions, earlywarning, personas, rba, attackpaths, segrec)
+               editions, earlywarning, personas, rba, attackpaths, segrec, inventory)
 
 # Optional Enterprise add-on — the private `ratflea-cortex-enterprise` package.
 # It is NOT part of this open-source (Community) build. When it is not installed,
@@ -79,9 +79,9 @@ SEED_DEMO = _seed_demo()
 
 
 def _assets():
-    """Asset inventory for the API — empty on a fresh install until telemetry/import
-    populates it; the built-in demo inventory when seeding the walkthrough."""
-    return data.ASSETS if SEED_DEMO else []
+    """Asset inventory for the API — the curated demo inventory when seeding the
+    walkthrough, otherwise discovered live from telemetry (inventory.current)."""
+    return inventory.current(STATE.get("result"))
 
 
 # analysis state (demo scenario when seeding; empty telemetry on a fresh install)
@@ -644,6 +644,12 @@ def attack_paths():
 def segmentation_recommend():
     g = editions.gate("seg_ai")
     return g if g else segrec.recommendations(STATE["result"])
+
+
+# ----------------------------------------- Live asset inventory (discovered from telemetry)
+@app.get("/api/inventory")
+def inventory_summary():
+    return inventory.summary(STATE.get("result"))
 
 
 # ----------------------------------------------------------------- onboarding

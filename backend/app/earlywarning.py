@@ -26,7 +26,7 @@ an Enterprise deployment they are driven by curated open-source intelligence
 from __future__ import annotations
 from typing import Any
 
-from . import data
+from . import data, inventory
 
 # --- exploitation-maturity → base urgency + time-to-weaponization band ----------
 _MATURITY = {
@@ -104,8 +104,8 @@ SIGNALS = [
 _SEVW = {1: "Low", 2: "Medium", 3: "High", 4: "Critical"}
 
 
-def _assets():
-    return data.ASSETS or []
+def _assets(result=None):
+    return inventory.current(result) or []
 
 
 def _matches(asset: dict, sig: dict) -> bool:
@@ -167,7 +167,7 @@ def items(result: Any = None) -> list[dict]:
     for sig in SIGNALS:
         covered = _covered(sig)
         sector_hit = bool(set(sig.get("sectors", [])) & our_sectors) if our_sectors else bool(sig.get("sectors"))
-        for a in _assets():
+        for a in _assets(result):
             if not _matches(a, sig):
                 continue
             score = _score(a, sig, covered, sector_hit)

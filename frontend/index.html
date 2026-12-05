@@ -2357,6 +2357,26 @@ const ENT_DATA={
  ]},
  exposure:{paths:14,toCrit:4,chokes:3,top:[["Internet → CORP-LT-114 → ENG-WS-02 → PLC-BLR-01","Critical","Boiler control — safety-critical"],["VPN → Jump → HMI-01 → RTU-SUB-07","High","Substation telemetry"]],fixes:[["Enforce MFA + segmentation on ENG-WS-02",6],["Remove flat VPN route to HMI zone",4]]}
 };
+/* Live Enterprise data — populated from the real backend when Enterprise is on.
+   Views prefer ENT_LIVE and fall back to ENT_DATA (standalone / preview / Community). */
+let ENT_LIVE={};
+function normEntLive(src){const L={};
+ const rb=src.rba;if(rb&&rb.generated){L.rba={sum:{raw:rb.summary.raw_alerts,rows:rb.summary.entity_alert_rows,uniq:rb.summary.unique_signatures,dedup:rb.summary.dedup_pct,notables:rb.summary.notables,thresh:rb.summary.threshold},notables:(rb.notables||[]).map(n=>({e:n.entity,risk:n.risk,band:n.band,role:n.role,c:n.contributing,ur:n.unique_rules,dr:n.dedup_ratio,exp:n.exposed?1:0,kev:n.kev||0,tr:(n.top_reasons||[]).map(r=>r.name)}))};}
+ const ap=src.ap;if(ap&&ap.generated){L.attackpaths={sum:{paths:ap.summary.paths,toCrit:ap.summary.to_critical,chokes:ap.summary.chokepoints,entries:ap.summary.entry_points},choke:(ap.chokepoints||[]).map(c=>({a:c.asset,cuts:c.cuts_paths,zone:c.zone,role:c.role})),paths:(ap.paths||[]).map(p=>({t:p.target,role:p.target_role,band:p.band,risk:p.risk,route:p.route,mv:Math.max(0,(p.hops||1)-1),why:p.why}))};}
+ const ew=src.ew;if(ew&&ew.generated){L.earlywarning={headline:ew.headline,bands:ew.bands,board:(ew.board||[]).map(x=>({asset:x.asset,vendor:x.asset_vendor,actor:x.actor,cve:x.cve,mat:x.maturity,ttw:x.time_to_weaponization,tech:x.technique,tactic:x.tactic,sev:x.consequence_severity,det:x.detection,cons:x.consequence,action:x.action,tier:x.action_tier,score:x.score,band:x.band,exp:x.exposed?1:0,kev:x.kev||0}))};}
+ const sr=src.sr;if(sr&&sr.generated){L.segai={sum:{recs:sr.summary.recommendations,p1:sr.summary.p1_now,addr:sr.summary.paths_addressable,paths:sr.summary.based_on_paths},recs:(sr.recommendations||[]).map(r=>({t:r.title,act:r.action,cut:r.paths_cut,rr:r.risk_reduction_pct,pri:r.priority,iec:r.iec_62443,rule:r.rule,rat:r.rationale}))};}
+ const pr=src.pr;if(pr&&pr.personas){L.personas=pr.personas;}
+ return L;}
+function loadEntLive(){
+ if(!ENT.enterprise)return;   // only pull live data from a real Enterprise backend
+ Promise.all([
+   apiGet("/api/rba"),apiGet("/api/attackpaths"),apiGet("/api/earlywarning"),
+   apiGet("/api/segmentation/recommend"),apiGet("/api/copilot/personas")
+ ]).then(([rba,ap,ew,sr,pr])=>{
+   if(!rba)return;
+   ENT_LIVE=normEntLive({rba,ap,ew,sr,pr});render();
+ }).catch(()=>{});
+}
 function entFeat(key){return ENT_FEATURES.find(f=>f.key===key);}
 function entUnlocked(key){return ENT.enterprise||ENT.preview;}
 function entPill(){return ENT.enterprise?'<span class="pill ok"><span class="statusdot"></span>Enterprise</span>':ENT.preview?'<span class="pill warn">Enterprise preview</span>':'<span class="pill neu">Community</span>';}
@@ -2400,7 +2420,7 @@ function vCopilot(){if(!entUnlocked("copilot"))return vEntTeaser("copilot");cons
   <section class="agenthero"><div class="avatar">C</div><div style="min-width:0"><div class="row" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">Private AI Copilot</h2><span class="pill ok"><span class="statusdot"></span>${esc(d.deploy)}</span><span class="pill neu">${esc(d.model)}</span></div><div class="muted sm" style="margin-top:3px">A private analyst grounded on <b>your</b> data — it answers from your own assets, alerts, vulnerabilities and intel, runs air-gapped on a local LLM, and never sends anything outside your boundary. Every prompt and answer is audited.</div>
    <div class="chips" style="margin-top:8px">${d.ground.map(g=>`<span class="tag">${esc(g)}</span>`).join("")}</div></div></section>
   <section class="panel stack"><h2>Autonomous investigation</h2>${d.invest.map(iv=>`<div><div class="row" style="justify-content:space-between"><b>${esc(iv[0])} · ${esc(iv[1])}</b><span class="pill warn">${esc(iv[2])} · confidence ${iv[3]}%</span></div><div style="margin-top:8px">${iv[4].map(s=>`<div class="rrow" style="align-items:flex-start;gap:10px"><span style="flex:0 0 18px;color:var(--ok);font-weight:800">✓</span><span class="sm">${esc(s)}</span></div>`).join("")}</div></div>`).join("")}<div class="note">Guided, OT-safe remediation — each step validated on a process digital-twin before it is shown, and hard-blocked from writing to a controller.</div></section>
-  ${(function(){const P=ENT_DATA.copilotPersonas;const cur=P.find(x=>x.id===ENT_PERSONA)||P[0];
+  ${(function(){const P=ENT_LIVE.personas||ENT_DATA.copilotPersonas;const cur=P.find(x=>x.id===ENT_PERSONA)||P[0];
    return `<section class="panel stack"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div class="row"><div class="cava" style="width:28px;height:28px">${esc(cur.glyph)}</div><h2 style="margin:0">Ask the private copilot</h2></div><span class="muted sm">Answering as <b style="color:var(--accent)">${esc(cur.name)}</b> — ${esc(cur.lens)}</span></div>
    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:2px">${P.map(p=>`<button class="chip${p.id===ENT_PERSONA?" on":""}" data-persona="${esc(p.id)}" title="${esc(p.focus)}"><b>${esc(p.glyph)}</b> ${esc(p.name)}</button>`).join("")}</div>
    <div class="muted sm" style="margin-top:6px">Starter prompts for a ${esc(cur.name)}:</div><div class="chips">${cur.starters.map(s=>`<button class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join("")}</div>
@@ -2419,7 +2439,7 @@ function vPra(){if(!entUnlocked("pra"))return vEntTeaser("pra");const d=ENT_DATA
   <section class="panel stack"><h2>Live sessions</h2><div class="scroll"><table class="edtable"><thead><tr><th>User</th><th>Asset</th><th>Scope</th><th>MFA</th><th>Expires</th></tr></thead><tbody>${d.sessions.map(s=>`<tr><td class="mono sm">${esc(s[0])}</td><td><b>${esc(s[1])}</b></td><td><span class="tag">${esc(s[2])}</span></td><td class="edok">✓</td><td class="muted sm">${esc(s[3])}</td></tr>`).join("")}</tbody></table></div></section>
   <section class="panel stack"><h2>Controls</h2>${d.controls.map(c=>`<div class="rrow" style="align-items:flex-start;gap:10px"><span style="flex:0 0 18px;color:var(--ok);font-weight:800">✓</span><span class="sm">${esc(c)}</span></div>`).join("")}</section>`;}
 function ewHopChain(route){return route.map((n,i)=>`${i?'<span class="muted" style="margin:0 5px">→</span>':""}<span class="mono sm" style="padding:2px 7px;background:var(--sunk);border-radius:4px;${i===route.length-1?"color:var(--crit);font-weight:700":i===0?"color:var(--muted)":""}">${esc(n)}</span>`).join("");}
-function vExposure(){if(!entUnlocked("exposure"))return vEntTeaser("exposure");const d=ENT_DATA.attackpaths;const s=d.sum;
+function vExposure(){if(!entUnlocked("exposure"))return vEntTeaser("exposure");const d=ENT_LIVE.attackpaths||ENT_DATA.attackpaths;const s=d.sum;
  const paths=d.paths.map(p=>`
    <div class="panel stack" style="border-left:3px solid ${ewBandColor(p.band)};padding:12px 16px">
     <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div class="row" style="gap:10px;align-items:baseline;flex-wrap:wrap"><span class="sev ${p.band==="Critical"?"Critical":"Medium"}">${esc(p.band)}</span><b style="font:700 15px var(--display)">${esc(p.t)}</b><span class="muted sm">${esc(p.role)}</span></div><div class="row" style="gap:12px;align-items:center"><span class="mono sm muted">${p.mv} lateral move${p.mv===1?"":"s"}</span><span class="sm"><b class="mono" style="color:${ewBandColor(p.band)}">${p.risk}</b> <span class="muted">risk</span></span></div></div>
@@ -2437,7 +2457,7 @@ function vExposure(){if(!entUnlocked("exposure"))return vEntTeaser("exposure");c
 /* ---- Early Warning (OT pre-attack intel) ---- */
 function ewBandColor(b){return b==="Critical"?"var(--crit)":b==="High"?"var(--high)":b==="Elevated"?"var(--med)":"var(--muted)";}
 function ewMatPill(m){return m==="weaponized"?'<span class="pill" style="background:rgba(179,38,30,.16);color:var(--crit)">● weaponized</span>':m==="poc"?'<span class="pill warn">◐ public PoC</span>':'<span class="pill neu">○ actor chatter</span>';}
-function vEarlyWarning(){if(!entUnlocked("early_warning"))return vEntTeaser("early_warning");const d=ENT_DATA.earlywarning;const h=d.headline;
+function vEarlyWarning(){if(!entUnlocked("early_warning"))return vEntTeaser("early_warning");const d=ENT_LIVE.earlywarning||ENT_DATA.earlywarning;const h=d.headline;
  const bandchips=["Critical","High","Elevated"].map(b=>`<span class="sm" style="margin-right:12px"><b style="font:700 18px var(--display);color:${ewBandColor(b)}">${d.bands[b]||0}</b> <span class="muted">${b}</span></span>`).join("");
  const rows=d.board.map(x=>`
    <div class="panel stack" style="border-left:3px solid ${ewBandColor(x.band)};padding:14px 16px">
@@ -2476,7 +2496,7 @@ function vEarlyWarning(){if(!entUnlocked("early_warning"))return vEntTeaser("ear
   ${rows}
   <section class="panel"><div class="note" style="margin:0">Leapfrog vs. the market: Armis/Claroty/Nozomi stop at “this CVE is being exploited.” RAT Flea Cortex adds the OT-physics consequence and the simulate-first, controller-write-safe mitigation — because it is the one platform that can also <b>act</b>. Signals shown are illustrative demo intel; Enterprise drives them from curated open-source intel (CISA KEV, MITRE ATT&CK-ICS, vendor advisories) + your STIX/TAXII/MISP ingest.</div></section>`;}
 /* ---- Risk-Based Alerting + dedup ---- */
-function vRba(){if(!entUnlocked("rba"))return vEntTeaser("rba");const d=ENT_DATA.rba;const s=d.sum;
+function vRba(){if(!entUnlocked("rba"))return vEntTeaser("rba");const d=ENT_LIVE.rba||ENT_DATA.rba;const s=d.sum;
  const rows=d.notables.map(n=>`
    <div class="panel stack" style="border-left:3px solid ${ewBandColor(n.band)};padding:12px 16px">
     <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
@@ -2492,7 +2512,7 @@ function vRba(){if(!entUnlocked("rba"))return vEntTeaser("rba");const d=ENT_DATA
    <div class="note" style="margin:0">${s.raw} alerts → <b>${s.notables} notables</b>. Splunk-RBA-style accumulation + Armis-VIPR-style consolidation, so nothing drowns and the worst entity is at the top.</div></section>
   ${rows}`;}
 /* ---- AI segmentation recommendations ---- */
-function vSegAi(){if(!entUnlocked("seg_ai"))return vEntTeaser("seg_ai");const d=ENT_DATA.segai;const s=d.sum;
+function vSegAi(){if(!entUnlocked("seg_ai"))return vEntTeaser("seg_ai");const d=ENT_LIVE.segai||ENT_DATA.segai;const s=d.sum;
  const rows=d.recs.map(r=>`
    <div class="panel stack" style="padding:14px 16px">
     <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
@@ -2688,6 +2708,7 @@ function syncFromBackend(initial){
     if(!c||!c.edition)return;           // standalone / no backend -> Community default (teasers show)
     ENT.edition=c.edition;ENT.enterprise=!!c.is_enterprise;ENT.live=c;
     render();
+    loadEntLive();   // pull real Early Warning / RBA / attack-paths / seg-AI / personas from the backend
   });
 })();
 (function loadLive(){

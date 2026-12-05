@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections import defaultdict, deque
 from typing import Any
 
-from . import data
+from . import data, inventory
 
 # Purdue tiers, highest (IT) to lowest (process/safety)
 _TIERS = [4, 3.5, 3, 2, 1]
@@ -27,8 +27,8 @@ def _idx(level) -> int:
         return 0
 
 
-def _graph() -> tuple[dict, list, list]:
-    assets = data.ASSETS or []
+def _graph(result=None) -> tuple[dict, list, list]:
+    assets = inventory.current(result) or []
     adj: dict[str, list[str]] = defaultdict(list)
     names = {a["name"]: a for a in assets}
 
@@ -72,8 +72,8 @@ def _band(risk: int) -> str:
 
 
 def summary(result: Any = None) -> dict:
-    adj, targets, entries = _graph()
-    names = {a["name"]: a for a in (data.ASSETS or [])}
+    adj, targets, entries = _graph(result)
+    names = {a["name"]: a for a in (inventory.current(result) or [])}
     paths = []
     choke = defaultdict(int)
 

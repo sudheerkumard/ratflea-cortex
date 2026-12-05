@@ -1,91 +1,59 @@
-# RAT Flea Cortex™ — Production Readiness
+<!--
+  RAT Flea Cortex — Production readiness notes
+  Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE).
+-->
 
-> Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE).
+# Production readiness — what's real, and how it runs
 
-This is the go-live checklist for a customer deployment. The engine, console,
-configuration and safety logic are identical between PoC and production — going
-live connects real feeds and a durable datastore and turns on the production
-posture below.
+An honest map of what actually works when a customer connects their own telemetry,
+after the asset-discovery + live-wiring work.
 
-Run the automated preflight first:
+## The pipeline, end to end (real)
 
-```bash
-nervectl check          # rules loaded, store reachable, self-test detections
-nervectl onboard        # full guided onboarding report (readiness %)
+```
+your telemetry ──▶ ingest ──▶ detection engine ──▶ alerts / incidents / coverage
+                      │                                   │
+                      └──▶ asset auto-discovery ──────────┤  (inventory.py)
+                                 (hosts, IPs, protocols,   │
+                                  Purdue zone from subnets)│
+                                                           ▼
+                        Early Warning · RBA · attack paths · AI segmentation
+                              (all compute on the DISCOVERED assets)
 ```
 
-At runtime the platform also preflights on startup. Set `NERVE_ENV=production`
-to tighten the checks, and `NERVE_STRICT=1` to **refuse to boot** on a hard
-misconfiguration (e.g. auth disabled, CORS `*`).
+- **Detection engine** — parses real telemetry through the config-driven rules and
+  produces real alerts, incidents, coverage and segmentation analysis. Working.
+- **Asset auto-discovery (`inventory.py`)** — builds the inventory *from the telemetry
+  it sees*: hostnames, IPs, the protocols each endpoint speaks, and the Purdue
+  zone/level inferred from the configured subnet map. A fresh install starts empty and
+  fills in as data flows (verified: 0 assets → ingest → 18 assets in real zones).
+- **Enterprise analytics** (Early Warning, RBA, attack paths, AI segmentation) read the
+  **live inventory**, so on a real deployment they run on the customer's discovered
+  assets, not a demo list. Empty in, empty out — nothing fabricated.
+- **Console** — every Enterprise view fetches its **live endpoint** on an Enterprise
+  backend (`ENT_LIVE`), and falls back to representative data only when there is no
+  backend (standalone / preview / Community teaser).
 
----
+## Honest status by component
 
-## 1. Security
-
-| Item | How | Gate |
-|---|---|---|
-| Authentication on | `security.auth.enabled: true` or `NERVE_AUTH_ENABLED=true` | **required** |
-| API keys from env | `NERVE_KEY_VIEWER/SOC/RESPONDER/ADMIN` (never in config) | **required** |
-| RBAC roles | viewer / analyst / responder / admin (least privilege) | required |
-| CORS locked down | `security.cors.allow_origins: ["https://soc.customer"]` (never `*`) | **required** |
-| Rate limiting | `security.rate_limit.enabled: true`, `per_min` (or `NERVE_RATE_LIMIT_PER_MIN`) | recommended |
-| TLS | terminated at Caddy/ingress (`deploy/Caddyfile`, k8s ingress) | **required** |
-| Security headers | sent by the app (HSTS, nosniff, frame-deny, referrer) | automatic |
-| Secrets management | env / vault-injected; no secrets committed | **required** |
-
-## 2. Data tier
-
-| Item | How | Gate |
-|---|---|---|
-| Durable store | `storage.backend: sql` + `DATABASE_URL` (PostgreSQL) or `opensearch` | **required** |
-| Retention | `storage.retention_days` to your evidence policy (NERC CIP / NIS2 / 62443) | required |
-| Tamper-evident audit | `security.audit.tamper_evident: true` | required |
-| Backups | customer DB/volume backup policy | required |
-| Encryption at rest | customer volume/DB layer (AES-256) | **required** |
-
-## 3. Ingestion & sensors
-
-| Item | How |
+| Component | Status |
 |---|---|
-| Streaming source | `ingestion.source: syslog` \| `mqtt` \| `kafka` (or HTTP push / adapters) |
-| Third-party sensors | `POST /api/ingest/adapter` (Nozomi / Claroty / Dragos / CEF / generic) |
-| Sensor registry | register each NERVE-PS / feed during `nervectl onboard` |
-| Passive-only on safety segments | SPAN/TAP + data-diode uplink for SIS/signalling |
+| Detection engine (8 engines, 261 detections) | **Production** — runs on real telemetry |
+| Asset inventory | **Production** — auto-discovered from telemetry; demo inventory only when seeding |
+| Early Warning / RBA / Attack paths / AI segmentation | **Production logic** — compute on discovered assets; console shows live data. Early Warning's exploitation *signals* are still curated (demo-grade) until wired to a live intel feed |
+| Copilot personas | **Production** — persona framing live; the copilot's LLM backend is the next real build |
+| Compliance & GRC · Multi-site fleet · SIEM/XDR bridge · PRA | **Representative** — console teasers; the deep backends (evidence collection, fleet aggregation, bi-directional connectors, session broker) are the next builds |
 
-## 4. Detection & intel
+## What a customer gets today
 
-| Item | How |
-|---|---|
-| Physics models commissioned | tune `config/engine/physics.yaml` to each plant's envelopes |
-| Threat-intel feeds | wire live loaders into the scheduler; `NERVE_INTEL_REFRESH_SEC` |
-| Coverage baseline | capture at onboarding; track the ATT&CK-ICS / threat-informed score |
-| Safety invariants | `safety.controller_write: forbidden`, `max_autonomous_tier` — **do not weaken** |
+A customer who deploys, enables login, points a telemetry source (passive sensor,
+syslog, Kafka, or a third-party sensor via the adapters) at it, and runs Enterprise:
 
-## 5. Observability
+- a **real, populated asset inventory** of their environment;
+- **real detections, incidents and coverage** from their traffic;
+- **Early Warning, risk-based alerting, attack paths and segmentation recommendations**
+  computed on their own assets;
+- the deep GRC/fleet/SRA modules still showing as representative until built.
 
-| Item | How |
-|---|---|
-| Health / readiness | `GET /api/health`, `GET /api/ready` (k8s probes) |
-| Version | `GET /api/version` |
-| Metrics | `GET /metrics` (Prometheus); scrape + alert on `nerve_up`, `nerve_store_ready` |
-| Structured logs | `NERVE_LOG_JSON=1`, `NERVE_LOG_LEVEL` |
-| Audit export | `GET /api/store/audit`, compliance bundle `GET /api/compliance/export` |
-
-## 6. Compliance
-
-- Export a mapped, hashed evidence bundle per framework:
-  `GET /api/compliance/export?framework=IEC%2062443&fmt=html` or
-  `nervectl export-compliance --framework "NERC CIP" --fmt md -o evidence.md`.
-- Each control is linked to the live detections that evidence it (via IEC 62443
-  SR tags), plus the audit excerpt and coverage score, under a SHA-256 manifest.
-
-## 7. Go-live gate
-
-- [ ] `nervectl check` → READY
-- [ ] `nervectl onboard` → 100% (or documented, accepted warnings)
-- [ ] `NERVE_ENV=production` preflight → no issues
-- [ ] Auth + RBAC + CORS + TLS verified from an external client
-- [ ] Durable store writing and surviving a restart
-- [ ] `/metrics` scraped; alerts on `nerve_up == 0` and `nerve_store_ready == 0`
-- [ ] Compliance evidence bundle generated and reviewed
-- [ ] Safety invariants verified unchanged (`nervectl status` shows `controller_write=forbidden`)
+Honest bottom line: the **detection-to-response core and the four analytics are real and
+usable**; the heavyweight compliance/fleet/remote-access backends are the remaining work.

@@ -11,7 +11,7 @@ ranked list of entities that actually matter — each asset-criticality-weighted
 from __future__ import annotations
 from typing import Any
 
-from . import data
+from . import inventory
 
 # risk-notable thresholds on the accumulated, criticality-weighted score
 _THRESHOLD = 80
@@ -19,18 +19,13 @@ _BANDS = [(240, "Critical"), (150, "High"), (80, "Elevated")]
 _SEVW = {"Critical": 1.6, "High": 1.3, "Medium": 1.0, "Low": 0.7, None: 1.0}
 
 
-def _crit(host: str) -> int:
-    for a in (data.ASSETS or []):
-        if a.get("name") == host:
-            return int(a.get("crit", 2) or 2)
-    return 2
+def _crit(inv: dict, host: str) -> int:
+    a = inv.get(host)
+    return int(a.get("crit", 2) or 2) if a else 2
 
 
-def _asset(host: str) -> dict:
-    for a in (data.ASSETS or []):
-        if a.get("name") == host:
-            return a
-    return {}
+def _asset(inv: dict, host: str) -> dict:
+    return inv.get(host, {})
 
 
 def _band(risk: float) -> str:
@@ -42,6 +37,7 @@ def _band(risk: float) -> str:
 
 def summary(result: Any = None) -> dict:
     alerts = (result or {}).get("alerts", []) or []
+    inv = {a["name"]: a for a in (inventory.current(result) or [])}
     ent: dict[str, dict] = {}
     rows = 0                      # host-entity alert rows (the raw flood)
     sigs: set[tuple] = set()     # unique (host, rule) signatures (after dedup)
@@ -61,7 +57,7 @@ def summary(result: Any = None) -> dict:
             sigs.add((host, rid))
             d = ent.setdefault(host, {"host": host, "risk": 0.0, "events": 0,
                                       "techs": set(), "rules": set(), "reasons": {}})
-            d["risk"] += score * _SEVW.get(sev, 1.0) * (0.55 + 0.13 * _crit(host))
+            d["risk"] += score * _SEVW.get(sev, 1.0) * (0.55 + 0.13 * _crit(inv, host))
             d["events"] += 1
             d["techs"].update(techs)
             d["rules"].add(name)
@@ -72,7 +68,7 @@ def summary(result: Any = None) -> dict:
         risk = round(d["risk"])
         if risk < _THRESHOLD:
             continue
-        a = _asset(host)
+        a = _asset(inv, host)
         top = sorted(d["reasons"].items(), key=lambda kv: kv[1], reverse=True)[:3]
         notables.append({
             "entity": host, "risk": risk, "band": _band(risk),

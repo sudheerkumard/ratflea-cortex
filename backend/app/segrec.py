@@ -13,11 +13,11 @@ cuts the most routes to a safety-critical controller.
 from __future__ import annotations
 from typing import Any
 
-from . import data, attackpaths
+from . import inventory, attackpaths
 
 
-def _asset(name: str) -> dict:
-    for a in (data.ASSETS or []):
+def _asset(inv: list, name: str) -> dict:
+    for a in (inv or []):
         if a.get("name") == name:
             return a
     return {}
@@ -30,12 +30,13 @@ def _rank(risk_cut: int, crit: int) -> str:
 
 def recommendations(result: Any = None) -> dict:
     ap = attackpaths.summary(result)
+    inv = inventory.current(result)
     total_paths = max(1, ap["summary"]["paths"])
     recs: list[dict] = []
 
     # 1) choke points from the live attack-path graph → enforce a conduit there
     for cp in ap["chokepoints"]:
-        a = _asset(cp["asset"])
+        a = _asset(inv, cp["asset"])
         cut = cp["cuts_paths"]
         recs.append({
             "id": f"SEG-CHOKE-{cp['asset']}",
@@ -52,7 +53,7 @@ def recommendations(result: Any = None) -> dict:
         })
 
     # 2) internet-exposed assets → isolate onto a restricted segment
-    for a in (data.ASSETS or []):
+    for a in inv:
         if not a.get("exposed"):
             continue
         recs.append({
@@ -72,7 +73,7 @@ def recommendations(result: Any = None) -> dict:
         })
 
     # 3) a hard write-lock conduit in front of any safety controller
-    for a in (data.ASSETS or []):
+    for a in inv:
         if "safety" in str(a.get("zone", "")).lower() or "sis" in str(a.get("role", "")).lower() \
            or "safety" in str(a.get("role", "")).lower():
             recs.append({
