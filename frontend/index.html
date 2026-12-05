@@ -50,6 +50,13 @@ nav button .bdg{margin-left:auto;font:700 10px var(--mono);background:var(--crit
 nav button:hover{background:var(--panel)}
 nav button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
 .mainwrap{min-width:0;display:flex;flex-direction:column;padding-bottom:36px}
+.demobar{position:sticky;top:0;z-index:22;display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;font:600 12.5px/1 var(--body);letter-spacing:.02em;background:var(--medbg);color:var(--med);border-bottom:1px solid var(--med)}
+.demobar b{font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.demobar code{font:600 11.5px/1 var(--mono)}
+.demobar .dbhint{margin-left:auto;font-weight:500;opacity:.92}
+.demobar a{color:var(--med);text-decoration:underline;font-weight:700}
+body.demo-mode .topbar{top:34px}
+@media(max-width:640px){.demobar{height:auto;padding:6px 12px;flex-wrap:wrap}.demobar .dbhint{margin-left:0;flex-basis:100%;margin-top:3px}body.demo-mode .topbar{top:0}}
 .topbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:11px max(16px,env(safe-area-inset-right,0px)) 11px max(16px,env(safe-area-inset-left,0px));padding-top:max(11px,env(safe-area-inset-top,0px));background:var(--bg);border-bottom:1px solid var(--line)}
 .topbar h1{font:600 18px/1 var(--display);letter-spacing:.03em;margin:0;flex:0 0 auto}
 .topsearch{flex:1 1 280px;min-width:0;display:flex;gap:6px}
@@ -2473,18 +2480,29 @@ function showSessionUser(u){const box=document.querySelector(".sitebox");if(!box
   box.innerHTML='<span class="live">LIVE</span> · <b>'+(u.name||u.username||"User")+'</b> <span class="muted">('+(u.role||"viewer")+')</span>'+
     ' · <a href="#" id="logoutLink" style="color:var(--accent)">Sign out</a><br>ATT&CK ICS <b>v19</b> · IEC 62443 · SOC 2';
   const l=document.getElementById("logoutLink");if(l)l.onclick=e=>{e.preventDefault();nerveLogout();};}
+function showDemoBanner(){
+  if(document.getElementById("demoBar"))return;
+  const mw=document.querySelector(".mainwrap");if(!mw)return;
+  const b=document.createElement("div");
+  b.className="demobar";b.id="demoBar";b.setAttribute("role","status");
+  b.innerHTML='<span aria-hidden="true">⚠</span> <b>Demo mode</b> — authentication is disabled; this is not a secured instance.'+
+    ' <span class="dbhint">Enable login: set <code>NERVE_AUTH_ENABLED=true</code> · '+
+    '<a href="https://github.com/sudheerkumard/ratflea-cortex/blob/main/docs/GETTING_STARTED.md" target="_blank" rel="noopener noreferrer">setup guide</a></span>';
+  mw.insertBefore(b,mw.firstChild);
+  document.body.classList.add("demo-mode");
+}
 (async function enforceAuth(){
   try{
     const v=await fetch("/api/version",{cache:"no-store",headers:authHeaders()});
     if(!v.ok)return;                         // backend erroring — don't lock the operator out
     const ver=await v.json();
-    if(!ver.auth_enabled)return;             // open (demo) backend — no gate
+    if(!ver.auth_enabled){showDemoBanner();return;}   // open (demo) backend — no gate, flag it loudly
     if(NERVE_TOKEN){
       const me=await fetch("/api/auth/me",{headers:authHeaders()});
       if(me.ok){showSessionUser(await me.json());return;}
     }
     location.href="/login?next="+encodeURIComponent(location.pathname);   // auth on, no session
-  }catch(e){/* standalone demo artifact — no backend; run ungated */}
+  }catch(e){showDemoBanner();/* standalone demo artifact — no backend; run ungated */}
 })();
 function liveHuntResults(d){
   if(!d)return "";
