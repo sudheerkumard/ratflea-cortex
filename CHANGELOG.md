@@ -2,6 +2,18 @@
 
 All notable changes to this product. Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE).
 
+## [2.1.1] — 2026-12-05
+### Changed — open-core: Enterprise implementation moved to a private add-on
+- The Enterprise modules (`grc`, `fleet`, `copilot`, `entp1`) and their tests are **removed
+  from this open-source repository**. They now ship as a separate, commercially-licensed
+  private add-on (`ratflea-cortex-enterprise`). The Apache-2.0 repo keeps the Community
+  core, the edition framework (`editions.py`) and the locked **teasers** (the funnel).
+- The core imports the add-on optionally (`ENTERPRISE_INSTALLED`). Without it, every
+  Enterprise endpoint returns a locked teaser — flipping `NERVE_EDITION` cannot unlock a
+  feature whose code isn't installed. This protects Enterprise IP from Apache-2.0 publication.
+- Fixed branding: README/asset logos corrected from "RAT Flea DevSec" to "RAT Flea Cortex"
+  (same flea icon and navy/mint palette).
+
 ## [2.1.0] — 2026-12-04
 ### Added — open-core Enterprise edition (P0 + P1) with in-console upsell
 - **Edition gating framework** (`app/editions.py`): single source of truth for Community vs Enterprise

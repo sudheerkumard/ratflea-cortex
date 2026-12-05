@@ -55,18 +55,27 @@ renders as the upsell. On Enterprise they return live data.
 
 ---
 
+## How Enterprise is delivered (open-core)
+
+This open-source repository contains the **Community** edition plus the edition
+*framework* (`backend/app/editions.py`) and the locked **teasers** you see in the
+console. It does **not** contain the Enterprise feature implementations.
+
+The Enterprise modules (`grc`, `fleet`, `copilot`, `entp1`) ship as a **separate,
+commercially-licensed private add-on — `ratflea-cortex-enterprise`** — provided to
+licensed customers. The Community core imports them only if the add-on is installed;
+without it, every Enterprise endpoint returns a locked teaser. This means the
+Enterprise source is never published under Apache-2.0.
+
 ## Enabling Enterprise
 
 ```bash
-# show current edition + which features are locked/open
-./nervectl edition show
+# 1. install the licensed add-on (drops grc/fleet/copilot/entp1 into backend/app/)
+#    — see the ratflea-cortex-enterprise package INSTALL.md
 
-# turn Enterprise on (config), then restart/reload
-./nervectl edition set Enterprise
-
-# or via environment (compose / k8s)
-NERVE_EDITION=Enterprise
-NERVE_LICENSE_KEY=<your-key>     # optional; recorded for support
+# 2. turn Enterprise on, then restart/reload
+./nervectl edition set Enterprise          # or NERVE_EDITION=Enterprise (compose / k8s)
+NERVE_LICENSE_KEY=<your-key>               # commercial licence key
 ```
 
 Verify:
@@ -88,11 +97,15 @@ rationale (P0/P1 priority, market analysis) live in the project doc
 
 ## Edition model (how the gate works)
 
-- Single source of truth: `backend/app/editions.py` (feature catalog + entitlements).
+- Single source of truth: `backend/app/editions.py` (feature catalog + entitlements) —
+  **public**, because it is the open-core boundary and the teaser/marketing copy.
 - Edition resolves from `NERVE_EDITION` env → `product.edition` in
   `config/nerve.config.yaml` → defaults to `Community`.
-- Each enterprise route calls `editions.gate(<key>)`: returns `None` when unlocked
-  (real handler runs) or a locked teaser payload on Community.
+- The core loads the Enterprise add-on with an optional import. If it is absent (this
+  open-source build), `ENTERPRISE_INSTALLED` is `False` and every Enterprise route
+  returns `editions.locked_payload(<key>)` — **flipping `NERVE_EDITION` cannot unlock a
+  feature whose code is not installed.**
+- When the add-on is installed and the edition is Enterprise, the real handler runs.
 - `GET /api/editions` returns the full catalog with per-feature `locked` state — this is
   what powers the console's **Editions** page and the locked teasers.
 

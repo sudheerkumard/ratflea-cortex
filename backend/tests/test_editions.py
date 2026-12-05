@@ -1,10 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Sudheer Kumar
-"""Open-core edition gating tests — run with:  pytest -q  (from backend/)"""
-import os
+"""Open-core edition tests (Community / open-source build).
+
+The Enterprise *implementation* lives in the private `ratflea-cortex-enterprise`
+add-on and is not part of this repo. These tests assert the open-core guarantee:
+the catalog still advertises every Enterprise feature (the funnel), but every
+Enterprise endpoint returns a locked teaser here — even if someone flips
+NERVE_EDITION — because the add-on is not installed.
+"""
 import pytest
 from fastapi.testclient import TestClient
-from app.main import app
+from app.main import app, ENTERPRISE_INSTALLED
 from app import editions
 
 client = TestClient(app)
@@ -14,69 +20,36 @@ ENTERPRISE_ENDPOINTS = ["/api/grc", "/api/grc/posture", "/api/fleet", "/api/copi
                         "/api/enterprise/pra", "/api/enterprise/exposure"]
 
 
-@pytest.fixture
-def community(monkeypatch):
+def test_enterprise_addon_not_in_oss_build():
+    """The open-source build ships without the Enterprise add-on."""
+    assert ENTERPRISE_INSTALLED is False
+
+
+def test_catalog_still_advertises_enterprise(monkeypatch):
     monkeypatch.setenv("NERVE_EDITION", "Community")
-    yield
-
-
-@pytest.fixture
-def enterprise(monkeypatch):
-    monkeypatch.setenv("NERVE_EDITION", "Enterprise")
-    yield
-
-
-# ---------------------------------------------------------------- catalog
-def test_editions_catalog_lists_enterprise_features(community):
-    r = client.get("/api/editions")
-    assert r.status_code == 200
-    c = r.json()
+    c = client.get("/api/editions").json()
     assert c["edition"] == "Community"
-    assert c["is_enterprise"] is False
     keys = {f["key"] for f in c["features"]}
     assert {"grc", "fleet", "copilot", "ti", "siemxdr", "pra", "exposure"} <= keys
-    # in Community every enterprise feature is listed but locked (that's the upsell)
-    assert all(f["locked"] for f in c["features"])
+    assert all(f["locked"] for f in c["features"])     # all locked in the OSS build
     assert c["counts"]["p0"] == 3 and c["counts"]["p1"] == 4
 
 
-# ---------------------------------------------------------------- gating
-def test_enterprise_endpoints_locked_in_community(community):
+def test_enterprise_endpoints_locked_in_community(monkeypatch):
+    monkeypatch.setenv("NERVE_EDITION", "Community")
     for ep in ENTERPRISE_ENDPOINTS:
         body = client.get(ep).json()
         assert body.get("edition_locked") is True, ep
-        assert body.get("edition_required") == "Enterprise"
-        assert body.get("value"), ep  # teaser carries the what-you-get bullets
+        assert body.get("value"), ep            # teaser carries the what-you-get bullets
 
 
-def test_enterprise_endpoints_unlock_in_enterprise(enterprise):
+def test_endpoints_stay_locked_even_if_edition_flipped(monkeypatch):
+    """Flipping NERVE_EDITION cannot unlock features without the add-on installed."""
+    monkeypatch.setenv("NERVE_EDITION", "Enterprise")
     for ep in ENTERPRISE_ENDPOINTS:
         body = client.get(ep).json()
-        assert not body.get("edition_locked"), ep
+        assert body.get("edition_locked") is True, ep
 
 
-def test_grc_posture_covers_india_and_cip015(enterprise):
-    body = client.get("/api/grc/posture").json()
-    names = {f["name"] for f in body["frameworks"]}
-    assert any("CIP-015" in n for n in names)
-    assert any("India" in n or "CEA" in n for n in names)
-    assert 0 <= body["overall_pct"] <= 100
-
-
-def test_fleet_rolls_up_multiple_sites(enterprise):
-    body = client.get("/api/fleet").json()
-    assert body["rollup"]["sites"] >= 5
-    assert body["rollup"]["assets"] > 1000
-
-
-def test_edition_resolves_from_env(monkeypatch):
-    monkeypatch.setenv("NERVE_EDITION", "Enterprise")
-    assert editions.is_enterprise() is True
-    monkeypatch.setenv("NERVE_EDITION", "Community")
-    assert editions.is_enterprise() is False
-    assert editions.enabled("grc") is False      # enterprise feature off in community
-    assert editions.enabled("nonexistent") is False
-
-
-def test_unknown_enterprise_feature_404(community):
+def test_unknown_enterprise_feature_404():
     assert client.get("/api/enterprise/bogus").status_code == 404
