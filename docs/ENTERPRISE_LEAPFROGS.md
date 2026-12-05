@@ -60,7 +60,8 @@ GET /api/rba   (and the others)
 Catalog: `rba` and `seg_ai` are new P1 Enterprise features in `editions.py`; personas
 reuse the `copilot` entitlement and attack paths reuse `exposure`. Curated demo data in
 the open-core build is illustrative; Enterprise drives the engines from live telemetry,
-the RAT Flea Labs feed and your STIX/TAXII/MISP ingest. No engine makes network calls.
+curated open-source intel (CISA KEV, MITRE ATT&CK-ICS, vendor advisories) and your
+STIX/TAXII/MISP ingest. No engine makes network calls.
 
 ## Files
 

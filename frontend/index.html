@@ -2275,8 +2275,8 @@ const ENT_FEATURES=[
   summary:"Turns Segmentation Assurance gaps into concrete least-privilege conduit rules, ranked by how many IT→OT attack paths each one cuts.",
   value:["Generated from the live attack-path graph — the fixes that cut the most routes","Concrete, ready-to-review firewall rule lines with an IEC 62443 conduit mapping","Risk-reduction estimate and priority (P1 now / P2 quarter / P3 backlog) per rule","Hard write-lock conduits in front of safety controllers (SIS)","Simulate-first, then push to the firewall — never a blind change"]},
  {key:"ti",view:"entti",name:"RAT Flea Labs Threat Intel",cat:"Hunt & detect",tier:"P1",
-  summary:"Curated OT adversary intelligence — named ICS threat groups, TTP/IOC packs and vuln enrichment, on top of your STIX/TAXII/MISP feeds.",
-  value:["Curated RAT Flea Labs feed — named ICS actors & campaigns","TTP packs mapped straight to live detection coverage","Vulnerability enrichment + exploit/KEV prioritisation","Sector-specific intel (power, water, rail, manufacturing)","Daily curated updates — Community keeps raw feed ingest"]},
+  summary:"Curated, OT-enriched intelligence built on open sources (CISA KEV, MITRE ATT&CK-ICS, vendor advisories, OSINT) and your own feeds — deduped, prioritised by exploitability and mapped to live detection coverage.",
+  value:["Aggregates + dedupes open feeds (CISA KEV, MITRE ATT&CK-ICS, vendor PSIRTs, OSINT) into one OT view","Exploit / KEV prioritisation — what's actively weaponised, mapped to your assets","OT threat cards compiled from public reporting, mapped to live coverage","Sector tagging (power, water, rail, manufacturing)","Curated updates on top of the raw STIX/TAXII/MISP ingest Community already has"]},
  {key:"siemxdr",view:"siemxdr",name:"SIEM / XDR Bridge",cat:"Integrate",tier:"P1",
   summary:"Bi-directional connectors to Splunk, Microsoft Sentinel, Chronicle, QRadar and CrowdStrike — be the OT layer of the enterprise SOC.",
   value:["Two-way sync of OT alerts, assets, incidents","Pre-built content packs (analytics, ATT&CK-for-ICS)","Write OT context onto IT incidents, pull IT context back","Normalised OCSF/ECS export with guaranteed delivery","Certified apps for Splunk, Sentinel, Chronicle, QRadar, CrowdStrike"]},
@@ -2474,7 +2474,7 @@ function vEarlyWarning(){if(!entUnlocked("early_warning"))return vEntTeaser("ear
    <div class="row" style="margin-top:6px">${bandchips}<span class="muted sm" style="margin-left:auto">Ranked by early-warning score · live via <span class="mono">GET /api/earlywarning</span></span></div>
   </section>
   ${rows}
-  <section class="panel"><div class="note" style="margin:0">Leapfrog vs. the market: Armis/Claroty/Nozomi stop at “this CVE is being exploited.” RAT Flea Cortex adds the OT-physics consequence and the simulate-first, controller-write-safe mitigation — because it is the one platform that can also <b>act</b>. Signals shown are curated demo intel; Enterprise drives them from the live RAT Flea Labs feed + your STIX/TAXII/MISP ingest.</div></section>`;}
+  <section class="panel"><div class="note" style="margin:0">Leapfrog vs. the market: Armis/Claroty/Nozomi stop at “this CVE is being exploited.” RAT Flea Cortex adds the OT-physics consequence and the simulate-first, controller-write-safe mitigation — because it is the one platform that can also <b>act</b>. Signals shown are illustrative demo intel; Enterprise drives them from curated open-source intel (CISA KEV, MITRE ATT&CK-ICS, vendor advisories) + your STIX/TAXII/MISP ingest.</div></section>`;}
 /* ---- Risk-Based Alerting + dedup ---- */
 function vRba(){if(!entUnlocked("rba"))return vEntTeaser("rba");const d=ENT_DATA.rba;const s=d.sum;
  const rows=d.notables.map(n=>`

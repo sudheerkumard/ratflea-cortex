@@ -95,14 +95,15 @@ FEATURES = [
          "Simulate-first, then push to the firewall — never a blind change"]},
     {"key": "ti", "name": "RAT Flea Labs Threat Intel", "category": "Hunt & detect",
      "tier": "P1", "edition": ENTERPRISE, "view": "entti",
-     "summary": "Curated OT adversary intelligence — named ICS threat groups, TTP/IOC "
-                "packs and vulnerability enrichment, on top of your STIX/TAXII/MISP feeds.",
+     "summary": "Curated, OT-enriched intelligence built on open sources (CISA KEV, MITRE "
+                "ATT&CK-ICS, vendor PSIRT advisories, OSINT) and your own feeds — deduped, "
+                "prioritised by real-world exploitability and mapped to live detection coverage.",
      "value": [
-         "Curated RAT Flea Labs feed — named ICS actors, campaigns and threat cards",
-         "TTP packs mapped straight to live detection coverage",
-         "Vulnerability enrichment and exploit/KEV prioritisation",
-         "Sector-specific intel (power, water, rail, manufacturing)",
-         "Daily curated updates — Community keeps raw STIX/TAXII/MISP ingest"]},
+         "Aggregates and dedupes open feeds (CISA KEV, MITRE ATT&CK-ICS, vendor PSIRTs, OSINT) into one OT view",
+         "Exploit / KEV prioritisation — what is actively weaponised, mapped to your assets",
+         "OT threat cards compiled from public reporting, mapped to live detection coverage",
+         "Sector tagging (power, water, rail, manufacturing)",
+         "Curated updates on top of the raw STIX/TAXII/MISP ingest Community already has"]},
     {"key": "siemxdr", "name": "SIEM / XDR Bridge", "category": "Integrate",
      "tier": "P1", "edition": ENTERPRISE, "view": "siemxdr",
      "summary": "Bi-directional connectors to Splunk, Microsoft Sentinel, Chronicle, "

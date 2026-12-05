@@ -20,8 +20,8 @@ It fuses signals the platform already holds:
 into a ranked board with a time-to-weaponization signal.
 
 The curated SIGNALS below are illustrative OT intelligence for the demo/showcase; in
-an Enterprise deployment they are driven by the live RAT Flea Labs feed and the
-customer's STIX/TAXII/MISP ingest. Nothing here contacts the network.
+an Enterprise deployment they are driven by curated open-source intelligence
+(CISA KEV, MITRE ATT&CK-ICS, vendor advisories) and the customer's STIX/TAXII/MISP ingest. Nothing here contacts the network.
 """
 from __future__ import annotations
 from typing import Any
