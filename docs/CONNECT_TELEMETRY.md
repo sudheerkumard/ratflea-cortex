@@ -40,27 +40,19 @@ boundary (see [DATA_SECURITY.md](DATA_SECURITY.md)).
 
 ---
 
-## Step 1 — Start with a fresh (empty) console
+## Step 1 — You already start fresh (Community)
 
-Out of the box, the console shows a **built-in demo** (the "Riverside Water & Power" scenario) so you can
-explore the features. For a real deployment you want it **empty**, then filled by your own data.
+The **Community edition starts fresh by default** — the Command center shows **0 assets · 0 detections ·
+0 incidents**. There is nothing to turn off. The built-in demo/showcase dataset (the "Riverside Water &
+Power" scenario) is an **Enterprise** capability used for customer demos, so Community is a clean, real
+product out of the box. The detection rules, compliance frameworks, and connector catalog are all present —
+only sample *data* is absent.
 
-Turn demo seeding **off** — add this to your `.env` (next to `docker-compose.yml`):
+It stays empty until **you** send telemetry (Step 2).
 
-```ini
-NERVE_SEED_DEMO=false
-```
-…then recreate the stack:
-```bash
-docker compose down
-docker compose up -d
-```
-
-Open **http://localhost:8000** — the Command center now shows **0 assets · 0 detections · 0 incidents**.
-It stays empty until **you** send telemetry (Step 2). The detection rules, compliance frameworks, and
-connector catalog are still there — only the sample *data* is gone.
-
-> Prefer config over env? Set `ingestion.seed_demo: false` in `config/nerve.config.yaml` instead.
+> **Forcing it either way:** set `NERVE_SEED_DEMO=true` in your `.env` to load the demo data even on
+> Community, or `NERVE_SEED_DEMO=false` to keep a fresh console on Enterprise. After changing it:
+> `docker compose down` then `docker compose up -d`.
 
 ---
 

@@ -41,6 +41,14 @@ On the Community edition every endpoint above returns a **locked teaser** payloa
 (`edition_locked: true`) carrying the feature's value bullets — that is what the console
 renders as the upsell. On Enterprise they return live data.
 
+### Demo / showcase mode
+
+The built-in **demo/showcase dataset** (the "Riverside Water & Power" scenario — populated assets,
+detections, incidents and posture) is an **Enterprise capability**, meant for showing the product to
+customers. It loads by default on the Enterprise edition; the **Community edition starts fresh** (empty
+console, a real product you feed with your own telemetry). Control it with `NERVE_SEED_DEMO` (true/false)
+to override the edition default. Launcher shortcut for a customer demo: `start.ps1 -Demo` / `start.sh --demo`.
+
 ---
 
 ## Deployment topology

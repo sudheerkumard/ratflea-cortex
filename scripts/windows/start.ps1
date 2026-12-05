@@ -5,7 +5,7 @@
 #    powershell -ExecutionPolicy Bypass -File scripts\windows\start.ps1
 #        Build & start with LOGIN REQUIRED (generates a JWT secret on first run).
 #
-#    ...\start.ps1 -Demo      Open demo console, no login (shows a DEMO banner).
+#    ...\start.ps1 -Demo      Showcase demo: Enterprise views + demo data (for showing customers).
 #    ...\start.ps1 -Sso       Also start bundled Keycloak SSO (login + "Sign in with SSO").
 #    ...\start.ps1 -Stop      Stop the stack.
 #    ...\start.ps1 -Reset     Stop and delete all data/volumes.
@@ -36,6 +36,18 @@ function Dc {
   return $code
 }
 
+function Set-EnvVar([string]$Key, [string]$Val) {
+  # Create .env from the template if missing, then set (or add) one KEY=VALUE line.
+  if (-not (Test-Path $EnvFile)) {
+    $tpl = Join-Path $Root ".env.example"
+    if (Test-Path $tpl) { Copy-Item $tpl $EnvFile } else { New-Item -ItemType File -Path $EnvFile | Out-Null }
+  }
+  $lines = @(Get-Content $EnvFile)
+  if ($lines -match "^$Key=") { $lines = $lines -replace "^$Key=.*", "$Key=$Val" }
+  else { $lines += "$Key=$Val" }
+  $lines | Set-Content -Encoding ASCII $EnvFile
+}
+
 # --- docker present? ---
 try { & docker version --format '{{.Server.Version}}' | Out-Null }
 catch { Write-Host "Docker Desktop is not running. Start it and try again." -ForegroundColor Red; exit 1 }
@@ -48,13 +60,11 @@ if ($Stop -or $Reset) {
 
 # --- .env: create on first run ---
 if ($Demo) {
-  Step "Demo mode (no login)"
-  if (-not (Test-Path $EnvFile)) {
-    "NERVE_AUTH_ENABLED=false" | Set-Content -Encoding ASCII $EnvFile
-  } else {
-    (Get-Content $EnvFile) -replace '^NERVE_AUTH_ENABLED=.*', 'NERVE_AUTH_ENABLED=false' | Set-Content -Encoding ASCII $EnvFile
-  }
-  Warn "login disabled - a DEMO MODE banner will show in the console"
+  Step "Showcase demo (Enterprise views + demo data)"
+  Set-EnvVar "NERVE_AUTH_ENABLED" "true"       # login on -> no 'DEMO MODE' banner
+  Set-EnvVar "NERVE_EDITION"      "Enterprise" # unlock the Enterprise views for the walkthrough
+  Set-EnvVar "NERVE_SEED_DEMO"    "true"        # load the Riverside Water & Power showcase data
+  Ok "demo data + Enterprise views on; sign in with admin / Nerve@Admin#2026"
 } else {
   if (-not (Test-Path $EnvFile)) {
     Step "First run - creating .env with login enabled"
@@ -82,7 +92,9 @@ if ($Sso) {
   Ok "Keycloak: http://localhost:8080  (admin: kcadmin / kcadmin)"
   Write-Host "  SSO sign-in users (click 'Sign in with SSO'):" -ForegroundColor Gray
   Write-Host "    sso-admin / Sso@Admin#2026   ·   sso-analyst / Sso@Analyst#2026" -ForegroundColor Gray
-} elseif (-not $Demo) {
+} elseif ($Demo) {
+  Write-Host "  Showcase demo: sign in  admin / Nerve@Admin#2026  — the Riverside Water & Power data is loaded." -ForegroundColor Gray
+} else {
   Write-Host "  Sign in with:" -ForegroundColor Gray
   Write-Host "    admin / Nerve@Admin#2026   (rotate: docker compose exec cortex python nervectl user passwd admin)" -ForegroundColor Gray
 }

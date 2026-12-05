@@ -62,10 +62,17 @@ security.install(app)   # API-key/RBAC auth (off by default), security headers, 
 # customer. Controlled by NERVE_SEED_DEMO (env) or ingestion.seed_demo (config);
 # default true so the out-of-box experience still shows the walkthrough data.
 def _seed_demo() -> bool:
+    # Explicit override (env, then config) always wins.
     env = os.environ.get("NERVE_SEED_DEMO")
     if env is not None:
         return env.strip().lower() in ("1", "true", "yes", "on")
-    return bool((nerve_config.INGESTION or {}).get("seed_demo", True))
+    cfg = (nerve_config.INGESTION or {}).get("seed_demo")
+    if cfg is not None:
+        return bool(cfg)
+    # Not set: the built-in demo/showcase dataset is an Enterprise capability
+    # (a sales/demo tool). It loads by default only on the Enterprise edition;
+    # the free Community edition starts FRESH (a real product, no sample data).
+    return editions.is_enterprise()
 
 
 SEED_DEMO = _seed_demo()
