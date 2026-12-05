@@ -73,6 +73,26 @@ FEATURES = [
          "Per-tenant model isolation and full prompt/answer audit"]},
 
     # ---- P1 Enterprise -------------------------------------------------
+    {"key": "rba", "name": "Risk-Based Alerting & Dedup", "category": "AI SOC",
+     "tier": "P1", "edition": ENTERPRISE, "view": "rba",
+     "summary": "Collapse the alert flood into a short, ranked list of entities that matter — "
+                "risk accumulates per asset and surfaces as a notable only past a threshold.",
+     "value": [
+         "Per-entity risk accumulation with asset-criticality weighting (Splunk-RBA style)",
+         "Dedup the raw alert flood into a handful of prioritised notables (Armis-VIPR style)",
+         "Risk notables ranked, with contributing-alert and unique-technique counts",
+         "Threshold-based surfacing — only entities over the risk line page the analyst",
+         "Feeds Early Warning and the copilot with the real risk picture, not alert noise"]},
+    {"key": "seg_ai", "name": "AI Segmentation Recommendations", "category": "Operate",
+     "tier": "P1", "edition": ENTERPRISE, "view": "segai",
+     "summary": "Turns Segmentation Assurance gaps into concrete least-privilege conduit rules, "
+                "ranked by how many IT→OT attack paths each one cuts.",
+     "value": [
+         "Generated from the live attack-path graph — the fixes that cut the most routes",
+         "Concrete, ready-to-review firewall rule lines with an IEC 62443 conduit mapping",
+         "Risk-reduction estimate and priority (P1 now / P2 quarter / P3 backlog) per rule",
+         "Hard write-lock conduits in front of safety controllers (SIS)",
+         "Simulate-first, then push to the firewall — never a blind change"]},
     {"key": "ti", "name": "RAT Flea Labs Threat Intel", "category": "Hunt & detect",
      "tier": "P1", "edition": ENTERPRISE, "view": "entti",
      "summary": "Curated OT adversary intelligence — named ICS threat groups, TTP/IOC "

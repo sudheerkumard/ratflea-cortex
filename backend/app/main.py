@@ -25,7 +25,7 @@ from pydantic import BaseModel
 from typing import Any
 from . import (data, engine, reports, agent, nerve_config, security, store, ingest,
                adapters, intel, hunt, onboarding, compliance_export, ops, segmentation, catalog, auth,
-               editions, earlywarning)
+               editions, earlywarning, personas, rba, attackpaths, segrec)
 
 # Optional Enterprise add-on — the private `ratflea-cortex-enterprise` package.
 # It is NOT part of this open-source (Community) build. When it is not installed,
@@ -616,6 +616,34 @@ def enterprise_p1(feature: str):
 def early_warning_board():
     g = editions.gate("early_warning")
     return g if g else earlywarning.summary(STATE["result"])
+
+
+# ----------------------------- Enterprise: Copilot personas (match Vantage IQ personas)
+@app.get("/api/copilot/personas")
+def copilot_personas():
+    g = editions.gate("copilot")
+    return g if g else personas.catalog()
+
+
+# ---------------------------- Enterprise P1: Risk-Based Alerting + dedup (Splunk RBA / VIPR)
+@app.get("/api/rba")
+def rba_notables():
+    g = editions.gate("rba")
+    return g if g else rba.summary(STATE["result"])
+
+
+# ------------------------- Enterprise: live IT→OT attack paths (reuses exposure entitlement)
+@app.get("/api/attackpaths")
+def attack_paths():
+    g = editions.gate("exposure")
+    return g if g else attackpaths.summary(STATE["result"])
+
+
+# --------------------------- Enterprise P1: AI segmentation policy recommendations
+@app.get("/api/segmentation/recommend")
+def segmentation_recommend():
+    g = editions.gate("seg_ai")
+    return g if g else segrec.recommendations(STATE["result"])
 
 
 # ----------------------------------------------------------------- onboarding
