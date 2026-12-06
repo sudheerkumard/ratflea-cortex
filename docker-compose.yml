@@ -20,6 +20,14 @@ services:
       NERVE_JWT_SECRET: ${NERVE_JWT_SECRET:-}
       NERVE_DEMO_LOGIN: ${NERVE_DEMO_LOGIN:-true}
       NERVE_RATE_LIMIT_PER_MIN: ${NERVE_RATE_LIMIT_PER_MIN:-}
+      # --- Retained SIEM index ---
+      # Unset -> fast in-memory index (bounded by NERVE_SIEM_MAX, lost on restart).
+      # Set   -> events/detections are indexed into OpenSearch so the history holds
+      #          real volume and survives restarts. Start the cluster with the
+      #          'search' profile:  docker compose --profile search up -d
+      OPENSEARCH_URL: ${OPENSEARCH_URL:-}
+      NERVE_SIEM_INDEX: ${NERVE_SIEM_INDEX:-ratflea-siem}
+      NERVE_SIEM_MAX: ${NERVE_SIEM_MAX:-100000}
       # --- Enterprise SSO / OIDC (blank unless you enable it) ---
       NERVE_OIDC_ENABLED: ${NERVE_OIDC_ENABLED:-false}
       NERVE_OIDC_ISSUER: ${NERVE_OIDC_ISSUER:-}
@@ -38,3 +46,36 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
+
+  # Optional retained SIEM store. Only runs when you ask for it:
+  #   docker compose --profile search up -d
+  # Then point Cortex at it:  OPENSEARCH_URL=http://opensearch:9200
+  # Data persists in the named volume below, so the SIEM history survives restarts.
+  opensearch:
+    image: opensearchproject/opensearch:2.17.1
+    container_name: nerve-opensearch
+    profiles: ["search"]
+    environment:
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+      # Single-node dev defaults. For production set a strong admin password and
+      # enable the security plugin / TLS instead of disabling it.
+      - DISABLE_SECURITY_PLUGIN=${OPENSEARCH_DISABLE_SECURITY:-true}
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+      nofile: { soft: 65536, hard: 65536 }
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    ports:
+      - "9200:9200"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  opensearch-data:
