@@ -226,7 +226,7 @@ COMPLIANCE = [
 # compact control register (representative; full set lives in the GRC module)
 CONTROLS = [
     {"fw": "SOC 2", "id": "CC6.6", "ctl": "Boundary protection of systems", "status": "Gap", "evidence": "HMI-01 reachable from internet (OT-ASM)", "owner": "OT"},
-    {"fw": "SOC 2", "id": "CC7.1", "ctl": "Detection of security events", "status": "Met", "evidence": "22 detections across 6 engines", "owner": "OT SOC"},
+    {"fw": "SOC 2", "id": "CC7.1", "ctl": "Detection of security events", "status": "Met", "evidence": "261 detections across 8 engines", "owner": "OT SOC"},
     {"fw": "SOC 2", "id": "CC7.4", "ctl": "Incident response program", "status": "Met", "evidence": "Reflex playbooks for 5 scenarios", "owner": "OT SOC"},
     {"fw": "SOC 2", "id": "CC8.1", "ctl": "Change management", "status": "Met", "evidence": "ITSM change records with approvals", "owner": "OT SOC"},
     {"fw": "IEC 62443-3-3", "id": "SR 1.2", "ctl": "Software/device authentication", "status": "Gap", "evidence": "CTX-P-13 unknown device observed", "owner": "OT"},

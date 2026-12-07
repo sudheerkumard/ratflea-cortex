@@ -171,3 +171,76 @@ def test_os_record_bulk(monkeypatch):
     n = be.record([{"id": "e1", "t": time.time(), "source": "modbus", "summary": "x",
                     "f": {"proto": "modbus"}}], [], tenant="acme", site="acme", source="s")
     assert n == 1 and captured["n"] == 1 and captured["has_blob"] is True
+
+
+# --------------------------------------------------------------------------- tenant isolation (unit)
+def test_scope_clamps_and_denies():
+    be = _mem()                                   # Riverside + Lakeside
+    be.record([{"id": "x", "t": time.time(), "source": "s7", "summary": "z",
+                "host": "P", "f": {"proto": "s7"}}], [], tenant="Acme", site="Acme", source="ps")
+    # 'all' is clamped to the grant
+    assert be.search("", None, None, 200, allowed=["Riverside"])["total"] == 3
+    # enumeration is restricted to the grant
+    assert {t["tenant"] for t in be.tenants(allowed=["Riverside"])} == {"Riverside"}
+    assert {s["tenant"] for s in be.sources(allowed=["Acme"])} == {"Acme"}
+    # explicit cross-tenant request is denied, not silently answered
+    r = be.search("tenant=Acme", None, None, 200, allowed=["Riverside"])
+    assert r["denied"] is True and r["total"] == 0
+    # authorized tenant is allowed; wildcard sees everything
+    assert be.search("tenant=Riverside", None, None, 200, allowed=["Riverside"])["denied"] is False
+    assert be.search("", None, None, 200, allowed=["*"])["total"] == be.stats()["indexed"]
+
+
+def test_purge_tenant():
+    be = _mem()
+    assert be.purge("Lakeside") == 1
+    assert {t["tenant"] for t in be.tenants()} == {"Riverside"}
+    assert be.purge("nope") == 0
+
+
+def test_os_scope_filter_injected(monkeypatch):
+    be = _os_backend(monkeypatch)
+    q = be._build_query(*siem._parse("proto=modbus")[:2], None,
+                        siem._norm_allowed(["Riverside", "Lakeside"]))
+    scope = [m for m in q["bool"]["must"] if "bool" in m and "should" in m["bool"]]
+    assert scope, "a mandatory tenant_key filter must be injected"
+    terms = scope[0]["bool"]["should"][0]["terms"]
+    assert terms.get("tenant_key") == ["lakeside", "riverside"]
+
+
+# --------------------------------------------------------------------------- tenant isolation (API)
+def _api_client(monkeypatch):
+    import importlib
+    monkeypatch.setenv("NERVE_AUTH_ENABLED", "true")
+    # k-r scoped to Riverside; k-admin unrestricted; both responder+ for ingest
+    monkeypatch.setenv("NERVE_API_KEYS", "k-r:admin:Riverside,k-admin:admin:*")
+    from fastapi.testclient import TestClient
+    from app import main
+    importlib.reload(main)
+    return TestClient(main.app)
+
+
+def test_api_cross_tenant_search_is_403(monkeypatch):
+    c = _api_client(monkeypatch)
+    # scoped key querying another tenant -> 403
+    assert c.get("/api/search?tenant=Lakeside", headers={"X-API-Key": "k-r"}).status_code == 403
+    # own tenant -> ok
+    assert c.get("/api/search?tenant=Riverside", headers={"X-API-Key": "k-r"}).status_code == 200
+    # admin can query any tenant
+    assert c.get("/api/search?tenant=Lakeside", headers={"X-API-Key": "k-admin"}).status_code == 200
+
+
+def test_api_ingest_tenant_authorization(monkeypatch):
+    c = _api_client(monkeypatch)
+    body = {"lines": "", "sensor": "ps", "tenant": "Lakeside"}
+    assert c.post("/api/ingest/telemetry", json=body, headers={"X-API-Key": "k-r"}).status_code == 403
+    body2 = {"lines": "", "sensor": "ps", "tenant": "Riverside"}
+    assert c.post("/api/ingest/telemetry", json=body2, headers={"X-API-Key": "k-r"}).status_code == 200
+
+
+def test_api_purge_requires_authorized_admin(monkeypatch):
+    c = _api_client(monkeypatch)
+    # scoped admin cannot purge another tenant
+    assert c.delete("/api/siem/tenant/Lakeside", headers={"X-API-Key": "k-r"}).status_code == 403
+    # unrestricted admin can
+    assert c.delete("/api/siem/tenant/Lakeside", headers={"X-API-Key": "k-admin"}).status_code == 200

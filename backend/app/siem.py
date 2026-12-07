@@ -54,6 +54,7 @@ def _event_row(e: dict, tenant: str, site: str, source: str, now: float) -> dict
     f = e.get("f", {}) or {}
     row = {
         "kind": "event", "tenant": tenant, "site": site or tenant,
+        "tenant_key": (tenant or "default").lower(), "site_key": (site or tenant or "default").lower(),
         "ts": e.get("ts"), "t": _epoch(e.get("t") or e.get("ts") or now),
         "source": e.get("source", source), "domain": e.get("domain", ""),
         "proto": (f.get("proto") or f.get("protocol") or e.get("source") or "").lower(),
@@ -71,6 +72,7 @@ def _alert_row(a: dict, tenant: str, site: str, now: float) -> dict:
     rule = a.get("rule", {}) or {}
     return {
         "kind": "alert", "tenant": tenant, "site": site or tenant,
+        "tenant_key": (tenant or "default").lower(), "site_key": (site or tenant or "default").lower(),
         "ts": a.get("t"), "t": _epoch(a.get("t") or now),
         "source": "detection", "domain": rule.get("domain", ""),
         "proto": "", "host": "", "src": "", "dst": "",
@@ -112,6 +114,36 @@ def _parse(q: str):
 
 def _scope_of(preds, tenant):
     return next((v for k, o, v in preds if k in ("tenant", "site")), None) or (tenant or "").lower()
+
+
+def _norm_allowed(allowed):
+    """Normalize a caller's allowed-tenant list. None or ['*'] => unrestricted (returns None)."""
+    if allowed is None:
+        return None
+    s = {str(a).lower() for a in allowed}
+    if "*" in s or not s:
+        return None
+    return s
+
+
+def _effective_scope(tscope, allowed):
+    """Resolve the tenant keys a query may actually see, enforcing the caller's grant.
+
+    Returns (eff, denied): eff is None (unrestricted), or a set of lowercased tenant/site
+    keys to filter on. denied is True when the caller explicitly asked for a tenant they
+    are not granted — the endpoint turns that into a 403.
+    """
+    allow = _norm_allowed(allowed)
+    want = tscope if tscope and tscope not in ("", "all") else None
+    if want is not None:
+        if allow is not None and want not in allow:
+            return set(), True                 # explicit cross-tenant request -> deny
+        return {want}, False
+    return (allow, False)                       # 'all' clamps to the caller's grant (or unrestricted)
+
+
+def _in_scope(row, eff) -> bool:
+    return eff is None or row.get("tenant_key") in eff or row.get("site_key") in eff
 
 
 # --------------------------------------------------------------------------- in-memory backend
@@ -159,30 +191,34 @@ class _MemBackend:
                     return False
         return True
 
-    def search(self, q, tenant, since, limit):
+    def search(self, q, tenant, since, limit, allowed=None):
         preds, free, qsince = _parse(q)
         since = qsince or since
         tscope = _scope_of(preds, tenant)
+        eff, denied = _effective_scope(tscope, allowed)
         field_preds = [p for p in preds if p[0] not in ("tenant", "site")]
         hits, sev = [], defaultdict(int)
-        for row in reversed(self._hist):               # newest first
-            if tscope and tscope not in ("", "all") and tscope not in (
-                    str(row.get("tenant", "")).lower(), str(row.get("site", "")).lower()):
-                continue
-            if since and row.get("t", 0) < since:
-                continue
-            if not self._match(row, field_preds, free):
-                continue
-            sev[row.get("severity", "info")] += 1
-            if len(hits) < limit:
-                hits.append(row)
-        return {"query": q, "tenant": tscope or "all", "backend": self.kind,
+        if not denied:
+            for row in reversed(self._hist):           # newest first
+                if not _in_scope(row, eff):
+                    continue
+                if since and row.get("t", 0) < since:
+                    continue
+                if not self._match(row, field_preds, free):
+                    continue
+                sev[row.get("severity", "info")] += 1
+                if len(hits) < limit:
+                    hits.append(row)
+        return {"query": q, "tenant": tscope or "all", "backend": self.kind, "denied": denied,
                 "total": len(hits), "matched": sum(sev.values()), "scanned": len(self._hist),
                 "by_severity": dict(sev), "results": hits}
 
-    def tenants(self):
+    def tenants(self, allowed=None):
+        eff = _norm_allowed(allowed)
         agg: dict = defaultdict(lambda: {"events": 0, "sites": set(), "last_seen": None})
         for row in self._hist:
+            if not _in_scope(row, eff):
+                continue
             t = row.get("tenant", "default")
             a = agg[t]
             a["events"] += 1
@@ -191,18 +227,36 @@ class _MemBackend:
         return [{"tenant": t, "events": a["events"], "sites": sorted(a["sites"]),
                  "last_seen": a["last_seen"]} for t, a in sorted(agg.items())]
 
-    def sources(self):
-        return [{"source": k.split("/", 1)[-1], "tenant": v["tenant"], "site": v.get("site", ""),
-                 "events": v["count"], "last_seen": v["last_seen"]}
-                for k, v in sorted(self._sources.items())]
+    def sources(self, allowed=None):
+        eff = _norm_allowed(allowed)
+        return [{"source": v.get("source", k.split("/", 1)[-1]), "tenant": v["tenant"],
+                 "site": v.get("site", ""), "events": v["count"], "last_seen": v["last_seen"]}
+                for k, v in sorted(self._sources.items())
+                if eff is None or str(v.get("tenant", "")).lower() in eff
+                or str(v.get("site", "")).lower() in eff]
 
-    def stats(self):
-        ts = [r.get("t", 0) for r in self._hist if r.get("t")]
-        return {"indexed": len(self._hist), "capacity": _MAX, "backend": self.kind,
-                "tenants": len({r.get("tenant") for r in self._hist}),
-                "events": sum(1 for r in self._hist if r.get("kind") == "event"),
-                "alerts": sum(1 for r in self._hist if r.get("kind") == "alert"),
+    def stats(self, allowed=None):
+        eff = _norm_allowed(allowed)
+        rows = [r for r in self._hist if _in_scope(r, eff)]
+        ts = [r.get("t", 0) for r in rows if r.get("t")]
+        return {"indexed": len(rows), "capacity": _MAX, "backend": self.kind,
+                "tenants": len({r.get("tenant") for r in rows}),
+                "events": sum(1 for r in rows if r.get("kind") == "event"),
+                "alerts": sum(1 for r in rows if r.get("kind") == "alert"),
                 "earliest": min(ts) if ts else None, "latest": max(ts) if ts else None}
+
+    def purge(self, tenant):
+        """Delete one tenant's data (retention/right-to-erasure). Returns rows removed."""
+        key = str(tenant or "").lower()
+        if not key:
+            return 0
+        before = len(self._hist)
+        kept = [r for r in self._hist if r.get("tenant_key") != key and r.get("site_key") != key]
+        self._hist.clear()
+        self._hist.extend(kept)
+        for k in [k for k, v in self._sources.items() if str(v.get("tenant", "")).lower() == key]:
+            self._sources.pop(k, None)
+        return before - len(kept)
 
     def clear(self):
         self._hist.clear()
@@ -214,6 +268,7 @@ _OS_MAPPING = {
     "settings": {"index": {"number_of_shards": 1, "number_of_replicas": 0}},
     "mappings": {"properties": {
         "kind": {"type": "keyword"}, "tenant": {"type": "keyword"}, "site": {"type": "keyword"},
+        "tenant_key": {"type": "keyword"}, "site_key": {"type": "keyword"},
         "source": {"type": "keyword"}, "domain": {"type": "keyword"}, "proto": {"type": "keyword"},
         "host": {"type": "keyword"}, "src": {"type": "keyword"}, "dst": {"type": "keyword"},
         "user": {"type": "keyword"}, "severity": {"type": "keyword"},
@@ -259,7 +314,14 @@ class _OSBackend:
 
     # ---- query translation: parsed predicates -> OpenSearch bool query ----
     @staticmethod
-    def _build_query(preds, free, since, tscope) -> dict:
+    def _scope_filter(eff):
+        """A mandatory tenant filter the caller cannot override from the query string."""
+        return {"bool": {"should": [{"terms": {"tenant_key": sorted(eff)}},
+                                    {"terms": {"site_key": sorted(eff)}}],
+                         "minimum_should_match": 1}}
+
+    @classmethod
+    def _build_query(cls, preds, free, since, eff) -> dict:
         must, must_not = [], []
         field_preds = [p for p in preds if p[0] not in ("tenant", "site")]
         for k, op, v in field_preds:
@@ -279,19 +341,21 @@ class _OSBackend:
                                          "operator": "and"}})
         if since:
             must.append({"range": {"t": {"gte": since}}})
-        if tscope and tscope not in ("", "all"):
-            must.append({"bool": {"should": [{"term": {"tenant": tscope}},
-                                             {"term": {"site": tscope}}],
-                                  "minimum_should_match": 1}})
+        if eff is not None:                              # server-enforced tenant isolation
+            must.append(cls._scope_filter(eff))
         if not must and not must_not:
             return {"match_all": {}}
         return {"bool": {"must": must, "must_not": must_not}}
 
-    def search(self, q, tenant, since, limit):
+    def search(self, q, tenant, since, limit, allowed=None):
         preds, free, qsince = _parse(q)
         since = qsince or since
         tscope = _scope_of(preds, tenant)
-        query = self._build_query(preds, free, since, tscope)
+        eff, denied = _effective_scope(tscope, allowed)
+        if denied:
+            return {"query": q, "tenant": tscope or "all", "backend": self.kind, "denied": True,
+                    "total": 0, "matched": 0, "scanned": self._count(), "by_severity": {}, "results": []}
+        query = self._build_query(preds, free, since, eff)
         body = {"query": query, "sort": [{"t": "desc"}],
                 "aggs": {"by_sev": {"terms": {"field": "severity", "size": 20}}}}
         r = self.client.search(index=self.index, body=body, size=limit, track_total_hits=True)
@@ -300,7 +364,7 @@ class _OSBackend:
                for b in r.get("aggregations", {}).get("by_sev", {}).get("buckets", [])}
         total = r.get("hits", {}).get("total", {})
         matched = total.get("value", len(hits)) if isinstance(total, dict) else total
-        return {"query": q, "tenant": tscope or "all", "backend": self.kind,
+        return {"query": q, "tenant": tscope or "all", "backend": self.kind, "denied": False,
                 "total": len(hits), "matched": matched, "scanned": self._count(),
                 "by_severity": sev, "results": hits}
 
@@ -310,10 +374,17 @@ class _OSBackend:
         except Exception:
             return 0
 
-    def tenants(self):
-        body = {"size": 0, "aggs": {"tenants": {"terms": {"field": "tenant", "size": 1000},
+    def _scoped_body(self, allowed, aggs):
+        eff = _norm_allowed(allowed)
+        body = {"size": 0, "aggs": aggs}
+        if eff is not None:
+            body["query"] = self._scope_filter(eff)
+        return body
+
+    def tenants(self, allowed=None):
+        body = self._scoped_body(allowed, {"tenants": {"terms": {"field": "tenant", "size": 1000},
                 "aggs": {"sites": {"terms": {"field": "site", "size": 1000}},
-                         "last": {"max": {"field": "t"}}}}}}
+                         "last": {"max": {"field": "t"}}}}})
         r = self.client.search(index=self.index, body=body)
         out = []
         for b in r.get("aggregations", {}).get("tenants", {}).get("buckets", []):
@@ -322,11 +393,11 @@ class _OSBackend:
                         "last_seen": b.get("last", {}).get("value")})
         return out
 
-    def sources(self):
-        body = {"size": 0, "aggs": {"src": {"composite": {"size": 1000, "sources": [
+    def sources(self, allowed=None):
+        body = self._scoped_body(allowed, {"src": {"composite": {"size": 1000, "sources": [
                 {"tenant": {"terms": {"field": "tenant"}}},
                 {"source": {"terms": {"field": "source"}}}]},
-                "aggs": {"last": {"max": {"field": "t"}}}}}}
+                "aggs": {"last": {"max": {"field": "t"}}}}})
         r = self.client.search(index=self.index, body=body)
         out = []
         for b in r.get("aggregations", {}).get("src", {}).get("buckets", []):
@@ -336,19 +407,36 @@ class _OSBackend:
                         "last_seen": b.get("last", {}).get("value")})
         return out
 
-    def stats(self):
-        body = {"size": 0, "aggs": {
+    def stats(self, allowed=None):
+        eff = _norm_allowed(allowed)
+        body = self._scoped_body(allowed, {
             "tenants": {"cardinality": {"field": "tenant"}},
             "kinds": {"terms": {"field": "kind", "size": 5}},
-            "earliest": {"min": {"field": "t"}}, "latest": {"max": {"field": "t"}}}}
+            "total": {"value_count": {"field": "kind"}},
+            "earliest": {"min": {"field": "t"}}, "latest": {"max": {"field": "t"}}})
         r = self.client.search(index=self.index, body=body)
         agg = r.get("aggregations", {})
         kinds = {b["key"]: b["doc_count"] for b in agg.get("kinds", {}).get("buckets", [])}
-        return {"indexed": self._count(), "capacity": None, "backend": self.kind,
+        indexed = int(agg.get("total", {}).get("value", 0)) if eff is not None else self._count()
+        return {"indexed": indexed, "capacity": None, "backend": self.kind,
                 "tenants": int(agg.get("tenants", {}).get("value", 0)),
                 "events": kinds.get("event", 0), "alerts": kinds.get("alert", 0),
                 "earliest": agg.get("earliest", {}).get("value"),
                 "latest": agg.get("latest", {}).get("value")}
+
+    def purge(self, tenant):
+        key = str(tenant or "").lower()
+        if not key:
+            return 0
+        try:
+            r = self.client.delete_by_query(
+                index=self.index, refresh=True, conflicts="proceed",
+                body={"query": {"bool": {"should": [{"term": {"tenant_key": key}},
+                                                    {"term": {"site_key": key}}],
+                                         "minimum_should_match": 1}}})
+            return int(r.get("deleted", 0))
+        except Exception:
+            return 0
 
     def clear(self):
         try:
@@ -387,20 +475,28 @@ def record(events: list, alerts: list, tenant: str = "default", site: str = "", 
     return _B.record(events, alerts, tenant, site, source)
 
 
-def search(q: str = "", tenant: str | None = None, since: float | None = None, limit: int = 200) -> dict:
-    return _B.search(q, tenant, since, limit)
+def search(q: str = "", tenant: str | None = None, since: float | None = None,
+           limit: int = 200, allowed: list | None = None) -> dict:
+    """Search the retained history. `allowed` is the caller's granted tenant list
+    (None or ['*'] = unrestricted); it is enforced server-side regardless of `q`."""
+    return _B.search(q, tenant, since, limit, allowed)
 
 
-def tenants() -> list:
-    return _B.tenants()
+def tenants(allowed: list | None = None) -> list:
+    return _B.tenants(allowed)
 
 
-def sources() -> list:
-    return _B.sources()
+def sources(allowed: list | None = None) -> list:
+    return _B.sources(allowed)
 
 
-def stats() -> dict:
-    return _B.stats()
+def stats(allowed: list | None = None) -> dict:
+    return _B.stats(allowed)
+
+
+def purge(tenant: str) -> int:
+    """Delete a single tenant's retained data (retention / right-to-erasure)."""
+    return _B.purge(tenant)
 
 
 def clear():

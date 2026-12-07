@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0
+# RAT Flea Cortex — detection validation corpus.
+#
+# GROUND TRUTH is asserted by a human from each scenario's documented adversary
+# intent, independent of which exact rule fires:
+#   positives  — known-malicious scenarios that MUST raise detections at/above a
+#                stated severity and alert floor.
+#   negatives  — benign baselines that MUST stay silent (any alert = false positive).
+#
+# This seeds the lab at a regression-credible level. The next milestone is an
+# independent corpus of real/captured OT PCAPs labelled by a third party; see
+# docs/DETECTION_VALIDATION.md. Rule COUNT is not efficacy — this file is.
+
+positives:
+  - {id: water-intrusion,   source: scenario, min_alerts: 20, min_severity: Critical, note: "Cross-domain IT->OT intrusion to process manipulation"}
+  - {id: energy-substation, source: scenario, min_alerts: 8,  min_severity: Critical, note: "IEC-104 breaker command from non-SCADA source"}
+  - {id: oilgas-sis,        source: scenario, min_alerts: 5,  min_severity: Critical, note: "Safety-instrumented-system tampering"}
+  - {id: mfg-ransomware,    source: scenario, min_alerts: 5,  min_severity: Critical, note: "IT ransomware pivoting toward OT"}
+  - {id: water-dosing,      source: scenario, min_alerts: 4,  min_severity: Critical, note: "Chemical dosing setpoint manipulation"}
+  - {id: iiot-botnet,       source: scenario, min_alerts: 3,  min_severity: Medium,   note: "IIoT device enlistment / beaconing"}
+  - {id: rail-signalling,   source: scenario, min_alerts: 8,  min_severity: Critical, note: "Signalling interlocking interference"}
+  - {id: rail-traction,     source: scenario, min_alerts: 5,  min_severity: Medium,   note: "Traction power anomaly"}
+  - {id: rail-gsmr,         source: scenario, min_alerts: 5,  min_severity: Critical, note: "GSM-R comms attack"}
+  - {id: rail-sis-fire,     source: scenario, min_alerts: 6,  min_severity: Medium,   note: "Rail SIS / fire-detection tampering"}
+
+negatives:
+  - id: benign-modbus-read
+    note: routine SCADA holding-register poll
+    logs: |
+      2026-10-25T10:00:00Z OT proto=modbus fc=3 src=10.20.0.5 dst=10.20.1.10 func=read_holding_registers
+      2026-10-25T10:00:05Z OT proto=modbus fc=3 src=10.20.0.5 dst=10.20.1.11 func=read_holding_registers
+  - id: benign-interactive-logon
+    note: normal console logon by a known operator
+    logs: |
+      2026-10-25T10:01:00Z WIN host=CORP-LT-010 EventID=4624 user=a.smith logon_type=2
+  - id: benign-historian-poll
+    note: historian reading tags over OPC-UA within its normal peer set
+    logs: |
+      2026-10-25T10:02:00Z OT proto=opcua action=read src=10.20.0.8 dst=10.20.1.20 node=ns=2;s=Tank1.Level
+  - id: benign-dnp3-integrity
+    note: scheduled DNP3 integrity poll from the SCADA master
+    logs: |
+      2026-10-25T10:03:00Z OT proto=dnp3 func=read src=10.20.0.5 dst=10.20.1.30 obj=class0

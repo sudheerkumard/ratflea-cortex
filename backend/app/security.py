@@ -84,20 +84,39 @@ def auth_enabled() -> bool:
     return bool((_cfg().get("auth", {}) or {}).get("enabled", False))
 
 
+def _split_tenants(spec) -> list:
+    """Parse a tenant grant. '*' / '' / None -> ['*'] (all); else a '|'-separated list."""
+    if spec is None:
+        return ["*"]
+    if isinstance(spec, (list, tuple)):
+        vals = [str(s).strip() for s in spec if str(s).strip()]
+    else:
+        vals = [s.strip() for s in str(spec).replace(",", "|").split("|") if s.strip()]
+    return vals or ["*"]
+
+
 def _keys() -> dict:
-    """Return {api_key: role}. Keys come from env (never hard-coded in config)."""
+    """Return {api_key: {"role", "tenants"}}. Keys come from env (never hard-coded in config).
+
+    Compact env form supports an optional tenant grant as a third field:
+        NERVE_API_KEYS="k1:analyst:Riverside|Lakeside,k2:admin:*,k3:viewer"
+    A key with no tenant field is granted all tenants ('*'), preserving single-tenant deploys.
+    """
     out = {}
-    # 1) compact env form:  NERVE_API_KEYS="key1:analyst,key2:admin"
+    # 1) compact env form:  key:role[:tenant|tenant|...]
     for pair in os.environ.get("NERVE_API_KEYS", "").split(","):
-        if ":" in pair:
-            k, r = pair.split(":", 1)
-            if k.strip():
-                out[k.strip()] = r.strip() or "viewer"
+        parts = pair.split(":")
+        if len(parts) >= 2 and parts[0].strip():
+            out[parts[0].strip()] = {"role": (parts[1].strip() or "viewer"),
+                                     "tenants": _split_tenants(parts[2] if len(parts) > 2 else None)}
     # 2) config form: each entry names an env var that holds the secret
     for item in (_cfg().get("auth", {}) or {}).get("keys", []):
         key = os.environ.get(item["key_env"]) if item.get("key_env") else item.get("key")
         if key:
-            out[key] = item.get("role", "viewer")
+            tspec = item.get("tenants")
+            if item.get("tenants_env"):
+                tspec = os.environ.get(item["tenants_env"])
+            out[key] = {"role": item.get("role", "viewer"), "tenants": _split_tenants(tspec)}
     return out
 
 
@@ -109,16 +128,30 @@ def principal(authorization: str | None, x_api_key: str | None) -> dict | None:
         token = authorization[7:].strip()
     if not token:
         return None
-    role = _keys().get(token)
-    if role:
-        return {"role": role, "token_suffix": token[-4:], "via": "api_key"}
+    rec = _keys().get(token)
+    if rec:
+        return {"role": rec["role"], "tenants": rec.get("tenants", ["*"]),
+                "token_suffix": token[-4:], "via": "api_key"}
     # session JWT issued by the login flow (Authorization: Bearer <jwt>)
     if token.count(".") == 2:
         from . import auth
         p = auth.decode_token(token)
         if p:
+            p.setdefault("tenants", ["*"])     # JWTs may carry a 'tenants' claim; default all
             return p
     return None
+
+
+def allowed_tenants(p: dict | None) -> list:
+    """The tenant grant for a principal. ['*'] (or auth disabled) => all tenants."""
+    if not auth_enabled() or not p:
+        return ["*"]
+    return p.get("tenants", ["*"]) or ["*"]
+
+
+def tenant_authorized(p: dict | None, tenant: str) -> bool:
+    allow = allowed_tenants(p)
+    return "*" in allow or (tenant or "").lower() in {a.lower() for a in allow}
 
 
 def _is_open(path: str) -> bool:

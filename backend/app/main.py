@@ -410,11 +410,15 @@ class TelemetryBody(BaseModel):
 
 
 @app.post("/api/ingest/telemetry", dependencies=[Depends(security.require_role("responder"))])
-def ingest_telemetry(body: TelemetryBody):
+def ingest_telemetry(body: TelemetryBody, request: Request):
     """Collector endpoint for the native NERVE-PS passive sensor. It decodes OT traffic
     to RAT Flea Cortex normalized telemetry (app.wire) and forwards it here; each line streams
     through the engine and onto the live console — closing the sensor→engine→console loop.
     Everything is retained, tenant-tagged, in the searchable SIEM index."""
+    tgt = (body.tenant or "default")
+    if not security.tenant_authorized(getattr(request.state, "principal", None), tgt):
+        STORE.append_audit("api", "ingest.telemetry.denied", f"tenant={tgt}")
+        raise HTTPException(403, "not authorized to write to the requested tenant")
     feed = f"sensor:{(body.sensor or 'nerve-ps').strip().lower()}"
     n = alerts = 0
     for line in body.lines.splitlines():
@@ -507,13 +511,28 @@ def sectors():
     return data.SECTORS
 
 
+def _tenant_grant(request: Request) -> list:
+    """The caller's granted tenant list, derived from the authenticated principal."""
+    return security.allowed_tenants(getattr(request.state, "principal", None))
+
+
 @app.get("/api/search")
-def search(q: str = "", tenant: str = "", limit: int = 200):
+def search(request: Request, q: str = "", tenant: str = "", limit: int = 200):
     """Real SIEM search over the RETAINED, multi-tenant event history.
     Supports field predicates (proto=modbus, host=PLC-BLR-01, severity=critical,
     src=10.0.0.9, kind=alert, k!=v, k~substr, score>20), free text, a time window
-    (last=24h / 7d / 1h) and tenant/site scoping."""
-    res = siem.search(q, tenant=tenant or None, limit=limit)
+    (last=24h / 7d / 1h) and tenant/site scoping.
+
+    Tenant isolation is enforced server-side: the result is confined to the tenants
+    the caller is granted, and an explicit cross-tenant query is refused (403)."""
+    allowed = _tenant_grant(request)
+    res = siem.search(q, tenant=tenant or None, limit=limit, allowed=allowed)
+    if res.get("denied"):
+        STORE.append_audit("api", "siem.search.denied",
+                           f"tenant={res.get('tenant')} q={q!r} grant={allowed}")
+        raise HTTPException(403, "not authorized for the requested tenant")
+    STORE.append_audit("api", "siem.search",
+                       f"tenant={res.get('tenant')} q={q!r} hits={res.get('total')}")
     # quick asset nav alongside the event hits
     ql = q.lower().replace("last=", "").split()
     res["assets"] = [a for a in _assets()
@@ -523,18 +542,30 @@ def search(q: str = "", tenant: str = "", limit: int = 200):
 
 
 @app.get("/api/siem/tenants")
-def siem_tenants():
-    return {"tenants": siem.tenants()}
+def siem_tenants(request: Request):
+    return {"tenants": siem.tenants(allowed=_tenant_grant(request))}
 
 
 @app.get("/api/siem/sources")
-def siem_sources():
-    return {"sources": siem.sources()}
+def siem_sources(request: Request):
+    return {"sources": siem.sources(allowed=_tenant_grant(request))}
 
 
 @app.get("/api/siem/stats")
-def siem_stats():
-    return siem.stats()
+def siem_stats(request: Request):
+    return siem.stats(allowed=_tenant_grant(request))
+
+
+@app.delete("/api/siem/tenant/{tenant}", dependencies=[Depends(security.require_role("admin"))])
+def siem_purge_tenant(tenant: str, request: Request):
+    """Delete one tenant's retained data (retention policy / right-to-erasure).
+    Admin role required, and the caller must be granted that tenant."""
+    if not security.tenant_authorized(getattr(request.state, "principal", None), tenant):
+        STORE.append_audit("api", "siem.purge.denied", f"tenant={tenant}")
+        raise HTTPException(403, "not authorized for the requested tenant")
+    removed = siem.purge(tenant)
+    STORE.append_audit("api", "siem.purge", f"tenant={tenant} removed={removed}")
+    return {"tenant": tenant, "removed": removed}
 
 
 # ----------------------------------------------------------------- compliance

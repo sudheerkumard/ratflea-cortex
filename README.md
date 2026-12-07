@@ -22,8 +22,10 @@ Part of the **RAT Flea** security product line, alongside **RAT Flea DevSec**.
 
 RAT Flea Cortex is a single platform that secures **IT, OT and IIoT/IoT** together. It reads OT protocols
 down to the process variable, detects with **eight engines** (including a **physics/process-aware** engine),
-correlates weak signals into real incidents, investigates them with an **autonomous agentic AI**, and —
-uniquely — can **respond near a live process without endangering it**. The whole engine is driven by a
+correlates weak signals into real incidents, investigates them with a **deterministic, evidence-grounded
+investigation copilot** (an optional local-LLM / agentic layer is on the roadmap — see
+[`docs/CAPABILITY_STATUS.md`](docs/CAPABILITY_STATUS.md)), and — uniquely — can **respond near a live
+process without endangering it**. The whole engine is driven by a
 unified, schema-validated configuration that a human, the `nervectl` CLI, or an AI can update, under
 **safety invariants that no update can weaken** (the controller-write ban is enforced in code, not policy).
 
@@ -42,7 +44,7 @@ a licence switch, not a separate product. See [`docs/ENTERPRISE.md`](docs/ENTERP
 |---|---|---|
 | Detection engines, 261 detections, full ATT&CK-for-ICS | ✅ | ✅ |
 | 812-protocol recognition catalog · NERVE-PS passive sensor | ✅ | ✅ |
-| Agentic AI investigation · OT-safe response · Segmentation Assurance | ✅ | ✅ |
+| Investigation copilot (deterministic today; LLM/agentic layer on the roadmap) · OT-safe response · Segmentation Assurance | ✅ | ✅ |
 | Web GUI with login, 4-role RBAC, OIDC SSO | ✅ | ✅ |
 | Tiered hot/cold storage · STIX/TAXII/MISP feeds · single-site compliance export | ✅ | ✅ |
 | **Continuous Compliance & GRC** (NERC CIP incl. CIP-015-1, IEC 62443, NIS2, TSA, India CEA/CERT-In) | 🔒 | ✅ |
@@ -90,10 +92,10 @@ redirects to `/login` when auth is on; the demo build runs open and read-only.
 
 | Pillar | What ships |
 |---|---|
-| **Collection** | NERVE-PS passive sensor (SPAN/TAP + PCAP), 812 protocols recognized (19 deep-DPI), sensor-agnostic adapters, streaming ingest |
-| **Detection** | 8 engines, 261 detections, full ATT&CK-for-ICS, physics-aware, per-function-code & per-vendor |
+| **Collection** | NERVE-PS passive sensor (PCAP + live capture today; mTLS uplink, store-and-forward, fleet mgmt and appliance hardening on the roadmap — see [`docs/CAPABILITY_STATUS.md`](docs/CAPABILITY_STATUS.md)), sensor-agnostic adapters, streaming ingest |
+| **Detection** | 8 engines, 261 detections, ATT&CK-for-ICS mapped, physics-aware, per-function-code & per-vendor (efficacy measured by the validation harness, not asserted by count) |
 | **Threat intel** | STIX 2.x / TAXII 2.1 / MISP loaders, IoC matching, actor attribution |
-| **Investigation** | Agentic AI, predictive next-move + time-to-impact, natural-language hunting |
+| **Investigation** | Deterministic, evidence-grounded copilot + predictive next-move / time-to-impact + natural-language hunting (LLM/agentic layer on the roadmap) |
 | **Response** | OT-safe SOAR, safety tiers 0–3, simulate-before-act, protected safety invariants |
 | **Segmentation** | Intent × Permitted × Observed, 8 firewall parsers, drift, live timeline |
 | **Access** | Web-GUI login, RBAC, OIDC SSO, API keys, compliance evidence export |

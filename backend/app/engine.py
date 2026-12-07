@@ -1,9 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Sudheer Kumar
-"""RAT Flea Cortex detection engine (POC).
+"""RAT Flea Cortex detection engine.
 
-Pipeline: parse -> detect (6 engines, 23 rules) -> correlate (entity graph)
+Pipeline: parse -> detect (8 engines, see schema.ENGINES; rules loaded from
+config/engine/rules.yaml — currently 261) -> correlate (entity graph)
 -> score (criticality + exposure) -> kill chain + attack path.
+
+The engine/rule counts are derived from the live library (len(schema.ENGINES),
+len(data.RULES)); see /api/overview and nervectl for the authoritative figures.
+Rule COUNT is not detection EFFICACY — true/false-positive rates, latency and
+ATT&CK-for-ICS coverage are measured by the validation harness in
+backend/validation/ (docs/DETECTION_VALIDATION.md), not asserted here.
 
 Pure Python, no external deps, so it is easy to read, test and port.
 """
