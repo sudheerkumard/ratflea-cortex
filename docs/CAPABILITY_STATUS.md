@@ -39,7 +39,9 @@ Last updated: 2026-12-07.
 | Capability | Tier | Note |
 |---|---|---|
 | Investigation copilot | **T1 (deterministic)** | Evidence-grounded Q&A over the analysed result. **No external LLM calls** — runs identically in air-gapped prod. |
-| Multi-agent / LLM agentic investigation (Detection→Correlation→TI→Process-Safety→Investigation→Response-Orchestrator) | **T3** | Target architecture in `roadmap/ot-siem-gap-remediation.md`. Deterministic safety enforcement stays **outside** the LLM. |
+| Multi-agent investigation pipeline (Detection→Correlation→TI→Process-Safety→Investigation→Response-Orchestrator), flag-gated | **T2** | Built: deterministic pipeline + safety enforcement **tested** (`test_agents.py`); a hostile LLM cannot trigger a controller write. See `docs/AGENTIC_INVESTIGATION.md`. |
+| LLM-assisted Investigation agent (optional local model) | **T2** | Implemented (`app.llm`, air-gapped by default); **not** yet validated against a live model. |
+| Deterministic safety enforcement outside the LLM (controller-write ban) | **T1** | `agents.SafetyPolicy` — blocks writes/program/firmware/actuation/SIS-disable regardless of LLM output; parametrised tests. |
 | OT-safe response (simulate, tiers, controller-write ban enforced in code) | **T1** | Invariant enforced in code, tested. |
 
 ## Enterprise (open-core)

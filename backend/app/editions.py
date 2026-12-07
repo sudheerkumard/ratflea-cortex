@@ -73,6 +73,18 @@ FEATURES = [
          "Per-tenant model isolation and full prompt/answer audit"]},
 
     # ---- P1 Enterprise -------------------------------------------------
+    {"key": "agentic", "name": "Agentic Investigation Pipeline", "category": "AI SOC",
+     "tier": "P1", "edition": ENTERPRISE, "view": "copilot",
+     "summary": "A six-agent investigation pipeline (Detection → Correlation → Threat-Intel → "
+                "Process-Safety → Investigation → Response) with an optional air-gapped local "
+                "LLM — and a controller-write ban enforced in code, outside the model.",
+     "value": [
+         "Six specialised agents over your own evidence — deterministic today, LLM-assisted when you enable a local model",
+         "Investigation agent writes an evidence-backed narrative with citations, not a black-box verdict",
+         "Process-Safety agent flags activity that could violate process safety conditions",
+         "Response Orchestrator dispositions every proposed action: Tier-2/3 need human approval",
+         "Hard safety invariant — no controller write or safety change, even if the LLM proposes one",
+         "Air-gapped: nothing leaves your boundary unless you point it at your own LLM endpoint"]},
     {"key": "rba", "name": "Risk-Based Alerting & Dedup", "category": "AI SOC",
      "tier": "P1", "edition": ENTERPRISE, "view": "rba",
      "summary": "Collapse the alert flood into a short, ranked list of entities that matter — "

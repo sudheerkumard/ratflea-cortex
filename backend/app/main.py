@@ -25,7 +25,8 @@ from pydantic import BaseModel
 from typing import Any
 from . import (data, engine, reports, agent, nerve_config, security, store, ingest,
                adapters, intel, hunt, onboarding, compliance_export, ops, segmentation, catalog, auth,
-               editions, earlywarning, personas, rba, attackpaths, segrec, inventory, siem)
+               editions, earlywarning, personas, rba, attackpaths, segrec, inventory, siem,
+               agents)
 
 # Optional Enterprise add-on — the private `ratflea-cortex-enterprise` package.
 # It is NOT part of this open-source (Community) build. When it is not installed,
@@ -686,6 +687,34 @@ def early_warning_board():
 def copilot_personas():
     g = editions.gate("copilot")
     return g if g else personas.catalog()
+
+
+# --------------------- Enterprise P1: Agentic investigation pipeline (6 agents + local LLM)
+# Gated on edition so the pipeline ships in the open-core build and is demoable under
+# NERVE_EDITION=Enterprise; Community sees the locked teaser. The LLM is off unless the
+# operator sets NERVE_LLM_URL (air-gapped by default). Safety enforcement is in code.
+@app.get("/api/agents")
+def agents_status():
+    g = editions.gate("agentic")
+    return g if g else agents.status()
+
+
+class AgentInvestigate(BaseModel):
+    incident_id: str = ""
+    question: str = ""
+
+
+@app.post("/api/agents/investigate", dependencies=[Depends(security.require_role("analyst"))])
+def agents_investigate(body: AgentInvestigate):
+    g = editions.gate("agentic")
+    if g:
+        return g
+    out = agents.investigate(STATE["result"], incident_id=body.incident_id or None,
+                             question=body.question or None, scenario=STATE.get("scenario"))
+    STORE.append_audit("api", "agents.investigate",
+                       f"incident={out.get('incident')} llm={out.get('llm_used')} "
+                       f"blocked={out['safety']['blocked']} approval={out['safety']['need_approval']}")
+    return out
 
 
 # ---------------------------- Enterprise P1: Risk-Based Alerting + dedup (Splunk RBA / VIPR)
