@@ -32,7 +32,8 @@ Last updated: 2026-12-07.
 | Retained, searchable event index (query grammar, severity/tenant aggregations) | **T1** | In-memory + OpenSearch backends, tested. |
 | OpenSearch persistence (holds volume, survives restarts) | **T2** | Code + contract tests pass; live-cluster soak test pending in staging (not runnable in CI). |
 | Tenant **isolation** — server-enforced scope, cross-tenant query refused (403), per-tenant authz on read/write, per-tenant purge, access audit | **T1** | Enforced in `siem.py` + `security.py` + `main.py`; API + unit tests (`test_siem.py`). |
-| Storage-layer hard isolation (per-tenant OpenSearch index/alias + document-level security, encryption-at-rest per tenant) | **T3** | App-layer enforcement is live; cluster-level hardening is documented as the production step. |
+| Storage-layer hard isolation — physical per-tenant OpenSearch indices (`ratflea-siem-<tenant>`), granted-index-only queries, index-drop erasure | **T2** | Built & tested (`test_siem.py`): routing, scoped search hits only granted indices, purge drops the index. Live-cluster soak pending. See `docs/TENANT_ISOLATION.md`. |
+| Cluster hardening — encryption-at-rest, document/field-level security, per-tenant snapshots | **T3** | Operator-configured on the OpenSearch cluster; documented in `docs/TENANT_ISOLATION.md`. A hardened reference config is the next artifact. |
 
 ## Investigation & response
 

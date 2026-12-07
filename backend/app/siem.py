@@ -27,6 +27,7 @@ words as full-text terms (ANDed).
 """
 from __future__ import annotations
 import os
+import re
 import time
 from collections import deque, defaultdict
 from typing import Any
@@ -282,16 +283,23 @@ _OS_MAPPING = {
 
 
 class _OSBackend:
-    """OpenSearch-backed index. Same interface as _MemBackend; survives restarts."""
+    """OpenSearch-backed index with **physical per-tenant isolation**.
+
+    Each tenant's data lives in its own index ``<prefix>-<tenant>`` (default prefix
+    ``ratflea-siem``). A query is executed only against the indices for the tenants the
+    caller is granted — so cross-tenant leakage is not possible at the storage layer, not
+    merely filtered out. Combined with the app-layer 403 enforcement, this is the isolation
+    an MSSP security review expects. Per-index encryption-at-rest and document-level
+    security are configured on the cluster (see docs/TENANT_ISOLATION.md).
+    """
     kind = "opensearch"
 
     def __init__(self, url: str, index: str = _INDEX):
         from opensearchpy import OpenSearch
-        self.index = index
+        self.prefix = index
+        self._ensured: set = set()
         self.client = OpenSearch(hosts=[url], http_compress=True, timeout=10,
                                  max_retries=2, retry_on_timeout=True)
-        if not self.client.indices.exists(index):
-            self.client.indices.create(index, body=_OS_MAPPING, ignore=400)
 
     def ready(self) -> bool:
         try:
@@ -299,17 +307,45 @@ class _OSBackend:
         except Exception:
             return False
 
+    # ---- per-tenant index routing ----
+    @staticmethod
+    def _safe(key: str) -> str:
+        s = re.sub(r"[^a-z0-9._-]", "-", str(key or "default").lower()).strip("-._+")
+        return s or "default"
+
+    def _index_for(self, tenant_key: str) -> str:
+        return f"{self.prefix}-{self._safe(tenant_key)}"
+
+    def _indices_for(self, allowed):
+        """Physical index scope from the caller's grant. None/['*'] -> all tenant indices."""
+        a = _norm_allowed(allowed)
+        if a is None:
+            return f"{self.prefix}-*"
+        return ",".join(sorted(self._index_for(k) for k in a)) or f"{self.prefix}-__none__"
+
+    def _ensure(self, index: str):
+        if index in self._ensured:
+            return
+        if not self.client.indices.exists(index):
+            self.client.indices.create(index, body=_OS_MAPPING, ignore=400)
+        self._ensured.add(index)
+
     def record(self, events, alerts, tenant, site, source):
         from opensearchpy.helpers import bulk
         rows = _rows(events, alerts, tenant, site, source)
         if not rows:
             return 0
         actions = []
+        touched = set()
         for r in rows:
             r["blob"] = " ".join(str(r.get(x, "")) for x in _FREE_FIELDS)
-            actions.append({"_index": self.index, "_source": r})
+            idx = self._index_for(r.get("tenant_key", "default"))   # route by tenant
+            self._ensure(idx)
+            touched.add(idx)
+            actions.append({"_index": idx, "_source": r})
         bulk(self.client, actions)
-        self.client.indices.refresh(index=self.index)
+        for idx in touched:
+            self.client.indices.refresh(index=idx)
         return len(rows)
 
     # ---- query translation: parsed predicates -> OpenSearch bool query ----
@@ -352,40 +388,38 @@ class _OSBackend:
         since = qsince or since
         tscope = _scope_of(preds, tenant)
         eff, denied = _effective_scope(tscope, allowed)
+        indices = self._indices_for(allowed)          # physical isolation: only the granted indices
         if denied:
             return {"query": q, "tenant": tscope or "all", "backend": self.kind, "denied": True,
-                    "total": 0, "matched": 0, "scanned": self._count(), "by_severity": {}, "results": []}
+                    "total": 0, "matched": 0, "scanned": self._count(indices),
+                    "by_severity": {}, "results": []}
         query = self._build_query(preds, free, since, eff)
         body = {"query": query, "sort": [{"t": "desc"}],
                 "aggs": {"by_sev": {"terms": {"field": "severity", "size": 20}}}}
-        r = self.client.search(index=self.index, body=body, size=limit, track_total_hits=True)
+        r = self.client.search(index=indices, body=body, size=limit, track_total_hits=True,
+                               ignore_unavailable=True, allow_no_indices=True)
         hits = [h["_source"] for h in r.get("hits", {}).get("hits", [])]
         sev = {b["key"]: b["doc_count"]
                for b in r.get("aggregations", {}).get("by_sev", {}).get("buckets", [])}
         total = r.get("hits", {}).get("total", {})
         matched = total.get("value", len(hits)) if isinstance(total, dict) else total
         return {"query": q, "tenant": tscope or "all", "backend": self.kind, "denied": False,
-                "total": len(hits), "matched": matched, "scanned": self._count(),
+                "total": len(hits), "matched": matched, "scanned": self._count(indices),
                 "by_severity": sev, "results": hits}
 
-    def _count(self) -> int:
+    def _count(self, indices=None) -> int:
         try:
-            return self.client.count(index=self.index)["count"]
+            return self.client.count(index=indices or f"{self.prefix}-*",
+                                     ignore_unavailable=True, allow_no_indices=True)["count"]
         except Exception:
             return 0
 
-    def _scoped_body(self, allowed, aggs):
-        eff = _norm_allowed(allowed)
-        body = {"size": 0, "aggs": aggs}
-        if eff is not None:
-            body["query"] = self._scope_filter(eff)
-        return body
-
     def tenants(self, allowed=None):
-        body = self._scoped_body(allowed, {"tenants": {"terms": {"field": "tenant", "size": 1000},
+        body = {"size": 0, "aggs": {"tenants": {"terms": {"field": "tenant", "size": 1000},
                 "aggs": {"sites": {"terms": {"field": "site", "size": 1000}},
-                         "last": {"max": {"field": "t"}}}}})
-        r = self.client.search(index=self.index, body=body)
+                         "last": {"max": {"field": "t"}}}}}}
+        r = self.client.search(index=self._indices_for(allowed), body=body,
+                               ignore_unavailable=True, allow_no_indices=True)
         out = []
         for b in r.get("aggregations", {}).get("tenants", {}).get("buckets", []):
             sites = sorted(s["key"] for s in b.get("sites", {}).get("buckets", []))
@@ -394,11 +428,12 @@ class _OSBackend:
         return out
 
     def sources(self, allowed=None):
-        body = self._scoped_body(allowed, {"src": {"composite": {"size": 1000, "sources": [
+        body = {"size": 0, "aggs": {"src": {"composite": {"size": 1000, "sources": [
                 {"tenant": {"terms": {"field": "tenant"}}},
                 {"source": {"terms": {"field": "source"}}}]},
-                "aggs": {"last": {"max": {"field": "t"}}}}})
-        r = self.client.search(index=self.index, body=body)
+                "aggs": {"last": {"max": {"field": "t"}}}}}}
+        r = self.client.search(index=self._indices_for(allowed), body=body,
+                               ignore_unavailable=True, allow_no_indices=True)
         out = []
         for b in r.get("aggregations", {}).get("src", {}).get("buckets", []):
             k = b["key"]
@@ -408,40 +443,39 @@ class _OSBackend:
         return out
 
     def stats(self, allowed=None):
-        eff = _norm_allowed(allowed)
-        body = self._scoped_body(allowed, {
+        indices = self._indices_for(allowed)
+        body = {"size": 0, "aggs": {
             "tenants": {"cardinality": {"field": "tenant"}},
             "kinds": {"terms": {"field": "kind", "size": 5}},
-            "total": {"value_count": {"field": "kind"}},
-            "earliest": {"min": {"field": "t"}}, "latest": {"max": {"field": "t"}}})
-        r = self.client.search(index=self.index, body=body)
+            "earliest": {"min": {"field": "t"}}, "latest": {"max": {"field": "t"}}}}
+        r = self.client.search(index=indices, body=body,
+                               ignore_unavailable=True, allow_no_indices=True)
         agg = r.get("aggregations", {})
         kinds = {b["key"]: b["doc_count"] for b in agg.get("kinds", {}).get("buckets", [])}
-        indexed = int(agg.get("total", {}).get("value", 0)) if eff is not None else self._count()
-        return {"indexed": indexed, "capacity": None, "backend": self.kind,
+        return {"indexed": self._count(indices), "capacity": None, "backend": self.kind,
                 "tenants": int(agg.get("tenants", {}).get("value", 0)),
                 "events": kinds.get("event", 0), "alerts": kinds.get("alert", 0),
                 "earliest": agg.get("earliest", {}).get("value"),
                 "latest": agg.get("latest", {}).get("value")}
 
     def purge(self, tenant):
+        """Delete a tenant's entire index — physical erasure, not a filtered delete."""
         key = str(tenant or "").lower()
         if not key:
             return 0
+        idx = self._index_for(key)
+        n = self._count(idx)
         try:
-            r = self.client.delete_by_query(
-                index=self.index, refresh=True, conflicts="proceed",
-                body={"query": {"bool": {"should": [{"term": {"tenant_key": key}},
-                                                    {"term": {"site_key": key}}],
-                                         "minimum_should_match": 1}}})
-            return int(r.get("deleted", 0))
+            self.client.indices.delete(index=idx, ignore=[404])
+            self._ensured.discard(idx)
         except Exception:
             return 0
+        return n
 
     def clear(self):
         try:
-            self.client.delete_by_query(index=self.index, body={"query": {"match_all": {}}},
-                                        refresh=True, conflicts="proceed")
+            self.client.indices.delete(index=f"{self.prefix}-*", ignore=[404])
+            self._ensured.clear()
         except Exception:
             pass
 

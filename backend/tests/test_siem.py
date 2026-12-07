@@ -85,14 +85,18 @@ class _FakeOS:
     def refresh(self, index=None):
         pass
 
+    def delete(self, index=None, ignore=None):
+        self.deleted = index
+
     # client.*
     def ping(self):
         return True
 
-    def count(self, index=None):
+    def count(self, index=None, **kw):
         return {"count": len(self.indexed)}
 
-    def search(self, index=None, body=None, size=None, track_total_hits=None):
+    def search(self, index=None, body=None, size=None, track_total_hits=None, **kw):
+        self.last_search_index = index
         self.last_search_body = body
         return {
             "hits": {"total": {"value": 2},
@@ -118,7 +122,8 @@ class _FakeOS:
 
 def _os_backend(monkeypatch):
     be = siem._OSBackend.__new__(siem._OSBackend)   # bypass real OpenSearch() constructor
-    be.index = "ratflea-siem-test"
+    be.prefix = "ratflea-siem-test"
+    be._ensured = set()
     be.client = _FakeOS()
     return be
 
@@ -126,7 +131,7 @@ def _os_backend(monkeypatch):
 def test_os_query_translation(monkeypatch):
     be = _os_backend(monkeypatch)
     preds, free, since = siem._parse("proto=modbus severity!=info score>=50 last=24h tenant=acme coil")
-    q = be._build_query(preds, free, since, siem._scope_of(preds, None))
+    q = be._build_query(preds, free, since, siem._norm_allowed(["acme"]))
     must = q["bool"]["must"]
     must_not = q["bool"]["must_not"]
     # wildcard (contains) for =, range for numeric, multi_match for free term, tenant scope, time
@@ -196,6 +201,30 @@ def test_purge_tenant():
     assert be.purge("Lakeside") == 1
     assert {t["tenant"] for t in be.tenants()} == {"Riverside"}
     assert be.purge("nope") == 0
+
+
+def test_os_per_tenant_index_routing(monkeypatch):
+    be = _os_backend(monkeypatch)
+    # physical index name per tenant, sanitised for OpenSearch
+    assert be._index_for("Riverside W&P") == "ratflea-siem-test-riverside-w-p"
+    # a grant maps to exactly those indices; unrestricted -> wildcard
+    assert be._indices_for(["Riverside", "Lakeside"]) == \
+        "ratflea-siem-test-lakeside,ratflea-siem-test-riverside"
+    assert be._indices_for(["*"]) == "ratflea-siem-test-*"
+    assert be._indices_for(None) == "ratflea-siem-test-*"
+
+
+def test_os_search_targets_only_granted_indices(monkeypatch):
+    be = _os_backend(monkeypatch)
+    be.search("severity=critical", None, None, 50, allowed=["Riverside"])
+    # the query physically hit only the Riverside index — no shared index to leak from
+    assert be.client.last_search_index == "ratflea-siem-test-riverside"
+
+
+def test_os_purge_deletes_the_index(monkeypatch):
+    be = _os_backend(monkeypatch)
+    be.purge("Lakeside")
+    assert be.client.deleted == "ratflea-siem-test-lakeside"
 
 
 def test_os_scope_filter_injected(monkeypatch):
