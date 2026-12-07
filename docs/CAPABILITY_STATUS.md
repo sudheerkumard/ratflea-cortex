@@ -14,8 +14,9 @@ Last updated: 2026-12-07.
 
 | Capability | Tier | Note |
 |---|---|---|
-| PCAP / PCAPNG decode, live capture, Scapy decode, normalized telemetry, collector forwarding | **T2** | Works; not yet validated at production packet rates. Live capture buffers in memory before decode — fine for moderate rates, not a continuous high-throughput pipeline. |
-| mTLS uplink, store-and-forward buffering, signed config updates, fleet management, secure/measured boot, appliance HW | **T3** | In the NERVE-PS spec; **not** implemented. Tracked as a separate product track (see `roadmap/ot-siem-gap-remediation.md`). |
+| PCAP / PCAPNG decode, Scapy decode, normalized telemetry, collector forwarding | **T2** | Works; not yet validated at production packet rates on a live NIC. |
+| **Continuous-capture pipeline** — streaming capture → per-packet decode → bounded queue (back-pressure) → batched forward; constant memory, forwards while capturing | **T2** | Built & tested (`app/pipeline.py`, `test_pipeline.py`): bounded-queue drop-oldest, batching, failure re-queue, live forwarder thread, streaming PCAP decode. Replaces the old buffer-everything-then-decode model. Live-NIC soak at rate pending. `--continuous` CLI flag. |
+| mTLS uplink, store-and-forward (disk), signed config updates, fleet management, secure/measured boot, appliance HW | **T3** | In the NERVE-PS spec; **not** implemented. The pipeline's failure-requeue seam is where disk store-and-forward slots in next. Separate product track (see `roadmap/ot-siem-gap-remediation.md`). |
 | Protocol recognition catalog (812 recognized / 19 deep-DPI) | **T2** | Catalog + deep-DPI parsers real; deep-DPI depth varies by protocol and needs per-protocol validation. |
 
 ## Detection

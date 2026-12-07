@@ -98,3 +98,43 @@ def run(source: str, is_live: bool = False, forward_url: str = "", api_key: str 
         forward(lines, forward_url, api_key, stats=stats)
     stats["lines"] = lines
     return stats
+
+
+def run_continuous(*, forward_url: str = "", api_key: str = "", iface: str = "", pcap: str = "",
+                   bpf: str = "", tenant: str = "default", site: str = "", sensor_id: str = "nerve-ps",
+                   queue_max: int = 50000, batch: int = 500, flush_interval: float = 2.0,
+                   count: int = 0, timeout: int = 0, max_packets: int = 0) -> dict:
+    """Continuous streaming capture → decode → bounded queue → batched forward.
+
+    Constant memory, forwards while capturing. For live capture it runs until `timeout`
+    seconds / `count` packets / KeyboardInterrupt; for a PCAP it streams to EOF. Returns
+    the final metrics. The sensor only reads — it never transmits to the monitored network.
+    """
+    from . import pipeline as P
+    import time as _t
+    sink = P.http_sink(forward_url, api_key, sensor=sensor_id, tenant=tenant, site=site) \
+        if forward_url else (lambda lines: True)
+    pipe = P.ContinuousPipeline(sink, queue_max=queue_max, batch=batch,
+                                flush_interval=flush_interval, tenant=tenant, site=site).start()
+    try:
+        if pcap:
+            P.stream_pcap(pcap, pipe, max_packets=max_packets)
+        else:
+            sn = P.capture_live(iface, pipe, bpf)
+            start = _t.monotonic()
+            try:
+                while True:
+                    if timeout and (_t.monotonic() - start) >= timeout:
+                        break
+                    if count and pipe.m["captured"] >= count:
+                        break
+                    _t.sleep(0.2)
+            except KeyboardInterrupt:
+                pass
+            finally:
+                try:
+                    sn.stop()
+                except Exception:
+                    pass
+    finally:
+        return pipe.stop()

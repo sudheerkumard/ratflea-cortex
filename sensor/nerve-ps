@@ -45,12 +45,32 @@ def main():
     ap.add_argument("--api-key", default=os.environ.get("NERVE_API_KEY", ""),
                     help="API key for the collector (X-API-Key)")
     ap.add_argument("--sensor-id", default="nerve-ps", help="sensor id reported to the collector")
+    ap.add_argument("--tenant", default=os.environ.get("NERVE_TENANT", "default"), help="tenant to tag telemetry with")
+    ap.add_argument("--site", default=os.environ.get("NERVE_SITE", ""), help="site within the tenant")
     ap.add_argument("--out", default="", help="write decoded telemetry to a file (air-gapped side-load)")
     ap.add_argument("--quiet", action="store_true", help="do not print telemetry lines")
+    # continuous streaming pipeline (bounded memory; forwards while capturing)
+    ap.add_argument("--continuous", action="store_true",
+                    help="stream capture→decode→forward continuously (recommended for --live)")
+    ap.add_argument("--queue-max", type=int, default=50000, help="continuous: max buffered lines (back-pressure)")
+    ap.add_argument("--batch", type=int, default=500, help="continuous: forward batch size")
+    ap.add_argument("--flush-interval", type=float, default=2.0, help="continuous: max seconds between flushes")
     a = ap.parse_args()
 
     if a.live and not a.iface:
         ap.error("--live requires --iface")
+
+    if a.continuous:
+        if not a.collector:
+            ap.error("--continuous requires --collector (it forwards while capturing)")
+        m = sensor.run_continuous(
+            forward_url=a.collector, api_key=a.api_key, iface=a.iface, pcap=("" if a.live else a.pcap),
+            bpf=a.bpf, tenant=a.tenant, site=a.site, sensor_id=a.sensor_id,
+            queue_max=a.queue_max, batch=a.batch, flush_interval=a.flush_interval,
+            count=a.count, timeout=a.timeout, max_packets=a.max)
+        sys.stderr.write("[nerve-ps] " + json.dumps({k: m[k] for k in (
+            "captured", "decoded", "forwarded", "dropped", "forward_errors", "protocols")}) + "\n")
+        return 0
 
     stats = {"packets": 0, "decoded": 0, "forwarded": 0, "protocols": {}}
     if a.live:
