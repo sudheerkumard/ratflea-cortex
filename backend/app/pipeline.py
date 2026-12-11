@@ -69,7 +69,9 @@ def http_sink(url: str, api_key: str = "", sensor: str = "nerve-ps",
 
 class ContinuousPipeline:
     def __init__(self, sink, *, queue_max: int = 50000, batch: int = 500,
-                 flush_interval: float = 2.0, tenant: str = "default", site: str = ""):
+                 flush_interval: float = 2.0, tenant: str = "default", site: str = "",
+                 spool_dir: str = "", spool_max_bytes: int = 512 * 1024 * 1024,
+                 spool_segment_bytes: int = 4 * 1024 * 1024):
         self.sink = sink
         self.queue_max = int(queue_max)
         self.batch = int(batch)
@@ -79,9 +81,15 @@ class ContinuousPipeline:
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._fwd_thread: threading.Thread | None = None
+        # phase-2 disk store-and-forward: durable spill on collector outage, ordered replay
+        self.spool = None
+        if spool_dir:
+            from .spool import DiskSpool
+            self.spool = DiskSpool(spool_dir, max_bytes=spool_max_bytes,
+                                   segment_bytes=spool_segment_bytes)
         self.m = {"captured": 0, "decoded": 0, "non_ot": 0, "forwarded": 0,
                   "dropped": 0, "forward_errors": 0, "bytes_in": 0,
-                  "protocols": {}, "started_at": None}
+                  "spooled": 0, "replayed": 0, "protocols": {}, "started_at": None}
 
     # ---- ingest (called from the capture thread, once per packet) ----
     def feed(self, pkt) -> None:
@@ -132,7 +140,22 @@ class ContinuousPipeline:
 
     # ---- forwarder thread ----
     def flush_once(self) -> int:
-        """Forward up to one batch. Returns lines forwarded (0 on nothing / failure)."""
+        """Forward up to one batch, preserving global FIFO. Returns memory lines forwarded.
+
+        Order: the disk spool (if any) is always OLDER than the in-memory queue, so it is
+        replayed first. While the collector is down, new in-memory batches are spilled to
+        the spool (durable, ordered after what's already there) rather than dropped.
+        """
+        # 1) drain the older disk spool first
+        if self.spool and self.spool.segments():
+            self.m["replayed"] += self.spool.replay(self.sink, self.batch)
+            if self.spool.segments():                  # sink still down
+                batch = self._drain(self.batch)
+                if batch:                              # keep new data durable + ordered
+                    self.m["spooled"] += self.spool.append(batch)
+                self.m["forward_errors"] += 1
+                return 0
+        # 2) spool empty -> forward a memory batch
         batch = self._drain(self.batch)
         if not batch:
             return 0
@@ -140,7 +163,10 @@ class ContinuousPipeline:
             self.m["forwarded"] += len(batch)
             return len(batch)
         self.m["forward_errors"] += 1
-        self._requeue_front(batch)                     # retry next cycle (phase-2: spill to disk)
+        if self.spool is not None:
+            self.m["spooled"] += self.spool.append(batch)   # durable spill
+        else:
+            self._requeue_front(batch)                      # no spool: in-memory retry
         return 0
 
     def _forward_loop(self) -> None:
@@ -172,8 +198,10 @@ class ContinuousPipeline:
 
     def metrics(self) -> dict:
         started = self.m["started_at"]
-        return {**self.m, "queue_depth": self.depth(), "queue_max": self.queue_max,
-                "uptime_s": round(time.time() - started, 1) if started else 0.0}
+        out = {**self.m, "queue_depth": self.depth(), "queue_max": self.queue_max,
+               "uptime_s": round(time.time() - started, 1) if started else 0.0}
+        out["spool"] = self.spool.stats() if self.spool else None
+        return out
 
 
 # --------------------------------------------------------------------------- capture sources

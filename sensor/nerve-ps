@@ -55,6 +55,9 @@ def main():
     ap.add_argument("--queue-max", type=int, default=50000, help="continuous: max buffered lines (back-pressure)")
     ap.add_argument("--batch", type=int, default=500, help="continuous: forward batch size")
     ap.add_argument("--flush-interval", type=float, default=2.0, help="continuous: max seconds between flushes")
+    ap.add_argument("--spool-dir", default=os.environ.get("NERVE_SPOOL_DIR", ""),
+                    help="continuous: disk store-and-forward dir (survive collector outages without loss)")
+    ap.add_argument("--spool-max-mb", type=int, default=512, help="continuous: max spool size on disk (MB)")
     a = ap.parse_args()
 
     if a.live and not a.iface:
@@ -67,7 +70,8 @@ def main():
             forward_url=a.collector, api_key=a.api_key, iface=a.iface, pcap=("" if a.live else a.pcap),
             bpf=a.bpf, tenant=a.tenant, site=a.site, sensor_id=a.sensor_id,
             queue_max=a.queue_max, batch=a.batch, flush_interval=a.flush_interval,
-            count=a.count, timeout=a.timeout, max_packets=a.max)
+            count=a.count, timeout=a.timeout, max_packets=a.max,
+            spool_dir=a.spool_dir, spool_max_bytes=a.spool_max_mb * 1024 * 1024)
         sys.stderr.write("[nerve-ps] " + json.dumps({k: m[k] for k in (
             "captured", "decoded", "forwarded", "dropped", "forward_errors", "protocols")}) + "\n")
         return 0

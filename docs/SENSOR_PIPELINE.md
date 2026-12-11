@@ -18,9 +18,13 @@ until capture ended — with a streaming pipeline that runs continuously at **bo
 - **Continuous forwarding.** A forwarder thread drains in batches (`--batch`, default 500)
   triggered by batch size *or* a flush interval (`--flush-interval`, default 2 s), so
   telemetry flows while capture continues.
-- **Resilience seam.** If the collector call fails, the batch is re-queued at the front to
-  retry next cycle (counted as `forward_errors`) — this is exactly where phase-2 **disk
-  store-and-forward** slots in (persist the queue instead of dropping under a long outage).
+- **Disk store-and-forward (phase 2).** With `--spool-dir` set, a collector outage spills
+  telemetry to a **crash-safe, bounded, FIFO disk spool** (`app/spool.py`) instead of
+  dropping it, and it is **replayed in order** when the collector recovers — spool first
+  (older), then the in-memory queue. `fsync` durability, bounded disk (drop-oldest when the
+  cap is hit, counted), per-segment all-or-nothing, partial-progress persistence with no
+  duplicates, and it **survives a sensor restart** (the spool is just files). Without
+  `--spool-dir`, a failed batch is re-queued in memory (bounded, drop-oldest).
 - **Tenant-tagged.** Batches carry `sensor` / `tenant` / `site`, so collector-side
   multi-tenant routing and isolation apply (see `docs/TENANT_ISOLATION.md`).
 - **Read-only.** The sensor only observes; it never transmits to the monitored network.
@@ -28,10 +32,11 @@ until capture ended — with a streaming pipeline that runs continuously at **bo
 ## Use
 
 ```bash
-# live SPAN/TAP, stream continuously to the collector (recommended)
+# live SPAN/TAP, stream continuously, with disk store-and-forward for outages (recommended)
 sudo ./sensor/nerve-ps --live --iface eth1 --continuous \
      --collector https://cortex.local/api/ingest/telemetry --api-key $NERVE_KEY \
-     --tenant RiversideWP --site RiversidePlant
+     --tenant RiversideWP --site RiversidePlant \
+     --spool-dir /var/lib/nerve-ps/spool --spool-max-mb 1024
 
 # replay a capture through the same streaming path (constant memory on huge PCAPs)
 ./sensor/nerve-ps capture.pcap --continuous \
@@ -43,15 +48,16 @@ forward_errors, queue_depth, protocols, uptime_s`.
 
 ## Tested vs. pending
 
-- **Tested** (`backend/tests/test_pipeline.py`): bounded-queue drop-oldest, batching, forward
-  failure → re-queue → recover, the live forwarder thread draining while running, streaming
-  PCAP decode (constant memory), and `sensor.run_continuous` end-to-end (PCAP → collector sink).
+- **Tested** (`test_pipeline.py`, `test_spool.py`): bounded-queue drop-oldest, batching,
+  forward failure → re-queue → recover, the live forwarder thread, streaming PCAP decode
+  (constant memory), `run_continuous` end-to-end, and the disk spool — outage→spill→recover
+  **in order**, partial-progress with **no duplicates**, bounded-disk drop-oldest, and
+  **restart replay**.
 - **Pending:** a live-NIC soak at production packet rate (needs a span port and capture
-  privilege — not available in CI); throughput/EPS ceiling; the phase-2 disk store-and-forward.
+  privilege — not available in CI); the throughput/EPS ceiling.
 
 ## Next phases (NERVE-PS track)
 
-2. **Disk store-and-forward** at the re-queue seam (survive collector outages without loss).
 3. **mTLS uplink** + signed config updates.
 4. **Fleet enrolment** + central management.
 5. **Appliance image** + secure/measured boot.

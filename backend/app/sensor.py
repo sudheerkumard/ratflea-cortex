@@ -103,7 +103,8 @@ def run(source: str, is_live: bool = False, forward_url: str = "", api_key: str 
 def run_continuous(*, forward_url: str = "", api_key: str = "", iface: str = "", pcap: str = "",
                    bpf: str = "", tenant: str = "default", site: str = "", sensor_id: str = "nerve-ps",
                    queue_max: int = 50000, batch: int = 500, flush_interval: float = 2.0,
-                   count: int = 0, timeout: int = 0, max_packets: int = 0) -> dict:
+                   count: int = 0, timeout: int = 0, max_packets: int = 0,
+                   spool_dir: str = "", spool_max_bytes: int = 512 * 1024 * 1024) -> dict:
     """Continuous streaming capture → decode → bounded queue → batched forward.
 
     Constant memory, forwards while capturing. For live capture it runs until `timeout`
@@ -115,7 +116,8 @@ def run_continuous(*, forward_url: str = "", api_key: str = "", iface: str = "",
     sink = P.http_sink(forward_url, api_key, sensor=sensor_id, tenant=tenant, site=site) \
         if forward_url else (lambda lines: True)
     pipe = P.ContinuousPipeline(sink, queue_max=queue_max, batch=batch,
-                                flush_interval=flush_interval, tenant=tenant, site=site).start()
+                                flush_interval=flush_interval, tenant=tenant, site=site,
+                                spool_dir=spool_dir, spool_max_bytes=spool_max_bytes).start()
     try:
         if pcap:
             P.stream_pcap(pcap, pipe, max_packets=max_packets)
