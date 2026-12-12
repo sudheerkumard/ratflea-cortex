@@ -2,6 +2,39 @@
 
 All notable changes to this product. Copyright 2026 Sudheer Kumar. Licensed under Apache-2.0 (see LICENSE).
 
+## [2.2.0] — 2026-12-12
+### Added — retained SIEM, multi-tenancy, sensor hardening, validated detection, agentic
+- **Retained SIEM index** (`app/siem.py`): searchable, multi-tenant event/alert history with a real
+  query grammar (`field=value`, `!=`, `~`, `>`, `last=24h`, tenant scope). Two backends behind one
+  interface — in-memory (default) and **OpenSearch** (`OPENSEARCH_URL`) for real volume that survives
+  restarts. Optional `opensearch` service in `docker-compose.yml` (profile `search`).
+- **Tenant isolation — application *and* storage layer** (MSSP). Principal tenant grants
+  (`NERVE_API_KEYS "key:role:tenants"`, JWT `tenants` claim); cross-tenant query refused (403);
+  per-tenant authz on read/write; audited access; and **physical per-tenant OpenSearch indices**
+  (`ratflea-siem-<tenant>`) with index-drop right-to-erasure. See `docs/TENANT_ISOLATION.md`.
+- **NERVE-PS continuous-capture pipeline** (`app/pipeline.py`): streaming capture → per-packet decode →
+  bounded queue (back-pressure) → batched forward; constant memory, forwards while capturing.
+- **Disk store-and-forward** (`app/spool.py`): crash-safe (`fsync`), bounded, FIFO disk spool survives a
+  collector outage and replays in order on recovery; survives sensor restart. `--continuous --spool-dir`.
+- **Detection validation lab** (`backend/validation/`): measures detection rate, false-positive rate,
+  latency, ATT&CK-for-ICS coverage against a labelled corpus; runs as a CI gate. See `docs/DETECTION_VALIDATION.md`.
+- **Agentic investigation pipeline** (`app/agents.py`, flag-gated): 6 agents (Detection → Correlation →
+  Threat-Intel → Process-Safety → Investigation → Response-Orchestrator) with the **controller-write ban
+  enforced in code, outside the LLM**. Optional runtime-agnostic local LLM (`app/llm.py`: vLLM / NVIDIA
+  NIM / TGI / llama.cpp / LocalAI / LM Studio / Ollama), air-gapped by default. Console view added.
+- **Passive asset intelligence** (`app/assetintel.py`): device-type/role from protocol fingerprint,
+  vendor from proprietary protocols + OUI, confidence + evidence; non-destructive; no active probing.
+- **Asset-aware threat-intel correlation** (`intel.asset_advisories`, `/api/intel/advisories`): turns
+  curated open intel (CISA KEV, ICS/vendor advisories) into risk on the customer's own discovered assets,
+  ranked by criticality × exposure, with product-confirmed vs same-vendor confidence. Vulnerability view wired live.
+### Changed / Fixed
+- Console fonts are **self-contained** (no runtime Google Fonts fetch) — renders correctly air-gapped.
+- Data & ingestion and SIEM-health console views show live retained-store metrics; search timestamps fixed.
+- Corrected stale engine/rule counts (engine header now matches the real 8 engines / 261 rules).
+- Reframed claims honestly: deterministic investigation copilot (LLM optional) rather than "autonomous
+  agentic AI"; curated-open-source threat intel (no original-research-lab claim). See `docs/CAPABILITY_STATUS.md`.
+- Test suite: **247 passing**.
+
 ## [2.1.1] — 2026-12-05
 ### Changed — open-core: Enterprise implementation moved to a private add-on
 - The Enterprise modules (`grc`, `fleet`, `copilot`, `entp1`) and their tests are **removed

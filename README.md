@@ -105,12 +105,17 @@ See the architecture figure in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
 ## Documentation
 
+Full index: **[docs/README.md](docs/README.md)** — organized by journey (evaluate → install →
+connect → operate → deploy → secure). Honest per-capability status:
+**[docs/CAPABILITY_STATUS.md](docs/CAPABILITY_STATUS.md)** (the authoritative source when docs disagree).
+
 - **[First-time setup guide](docs/GETTING_STARTED.md)** — the front-door walkthrough (both editions, with diagrams)
 - **[Enterprise edition](docs/ENTERPRISE.md)** — what it adds, how to enable it
 - [Architecture](docs/ARCHITECTURE.md) · [Product overview](docs/PRODUCT_OVERVIEW.md) · [Whitepaper](docs/WHITEPAPER.md)
-- [Authentication & login](docs/AUTHENTICATION.md) · [API reference](docs/API_REFERENCE.md) · [Storage](docs/STORAGE.md)
-- [Deployment](docs/DEPLOYMENT.md) · [Streaming ingestion](docs/STREAMING.md) · [Data security](docs/DATA_SECURITY.md)
-- [Passive sensor spec](docs/NERVE_PASSIVE_SENSOR_SPEC.md) · [Market positioning](docs/MARKET_POSITIONING.md)
+- [Authentication & roles](docs/AUTHENTICATION.md) · [API reference](docs/API_REFERENCE.md) · [Storage](docs/STORAGE.md)
+- [Connect telemetry](docs/CONNECT_TELEMETRY.md) · [Passive sensor](docs/NERVE_PASSIVE_SENSOR_SPEC.md) · [Sensor pipeline](docs/SENSOR_PIPELINE.md) · [Streaming](docs/STREAMING.md)
+- [Detection validation](docs/DETECTION_VALIDATION.md) · [Agentic investigation](docs/AGENTIC_INVESTIGATION.md) · [Early warning](docs/EARLY_WARNING.md) · [Segmentation](docs/SEGMENTATION.md)
+- [Deployment](docs/DEPLOYMENT.md) · [Tenant isolation (MSSP)](docs/TENANT_ISOLATION.md) · [Data security](docs/DATA_SECURITY.md) · [Market positioning](docs/MARKET_POSITIONING.md)
 
 ## Repository layout
 
@@ -127,7 +132,7 @@ samples/      synthetic telemetry + PCAP validation harness
 ## Development
 
 ```bash
-cd backend && pip install -r requirements.txt && python -m pytest -q   # 165 tests
+cd backend && pip install -r requirements.txt && python -m pytest -q   # 247 tests
 ```
 
 Contributions are welcome — see **[CONTRIBUTING.md](CONTRIBUTING.md)** and our
