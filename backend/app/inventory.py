@@ -15,7 +15,7 @@ import ipaddress
 import os
 from typing import Any
 
-from . import data, segmentation
+from . import assetintel, data, segmentation
 
 
 def _seed_demo() -> bool:
@@ -119,6 +119,9 @@ def discover(result: Any = None) -> list[dict]:
         rec["protocols"] = sorted(rec["protocols"])
         rec["crit"] = _crit_for(rec["role"], rec["level"])
         out.append(rec)
+    assetintel.enrich_all(out)        # passive asset intelligence: vendor/type/role/level + confidence
+    for rec in out:                   # crit may improve once intelligence filled the role
+        rec["crit"] = _crit_for(rec["role"], rec["level"])
     out.sort(key=lambda a: (a.get("crit", 0), a.get("events", 0)), reverse=True)
     return out
 
@@ -140,6 +143,8 @@ def summary(result: Any = None) -> dict:
         "discovered": sum(1 for a in inv if a.get("discovered")),
         "exposed": sum(1 for a in inv if a.get("exposed")),
         "by_zone": _count(inv, "zone"),
+        "by_device_type": _count([a for a in inv if a.get("device_type")], "device_type"),
+        "identification": assetintel.coverage(inv),
         "source": "demo" if _seed_demo() else "telemetry-discovered",
     }
 

@@ -26,6 +26,10 @@ intel:
     - { type: domain, value: "update-ot-firmware.co", context: "Fake firmware update distribution", actor: "",        confidence: medium }
     - { type: cve,    value: "CVE-2023-3595",  context: "Rockwell 1756-EN2* RCE (KEV)",             actor: "",        confidence: high }
     - { type: cve,    value: "CVE-2022-1161",  context: "Rockwell Logix firmware tamper",           actor: "",        confidence: high }
+    - { type: cve,    value: "CVE-2022-38465", context: "Siemens SIMATIC S7-1500 CPU private-key extraction / protection bypass", actor: "", confidence: high }
+    - { type: cve,    value: "CVE-2020-15782", context: "Siemens SIMATIC S7-1200/S7-1500 memory protection bypass", actor: "", confidence: high }
+    - { type: cve,    value: "CVE-2021-22779", context: "Schneider Electric Modicon (M340/M580) UMAS authentication bypass — 'ModiPwn'", actor: "", confidence: high }
+    - { type: advisory, value: "ICSA-18-107-02", context: "Schneider Triconex Tricon safety controller (TRITON/TRISIS) — SIS targeting", actor: XENOTIME, confidence: high }
     - { type: hash,   value: "e3b0c44298fc1c14", context: "TRITON-related implant (truncated sha256)", actor: XENOTIME, confidence: high }
 
   # Tracked ICS adversaries -> the ATT&CK-for-ICS techniques they are known for.

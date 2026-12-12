@@ -19,6 +19,7 @@ Last updated: 2026-12-07.
 | **Disk store-and-forward** — durable spill on collector outage, ordered replay on recovery | **T2** | Built & tested (`app/spool.py`, `test_spool.py`): fsync durability, bounded disk (drop-oldest), FIFO, partial-progress no-dupes, survives restart. `--spool-dir` CLI flag. |
 | mTLS uplink, signed config updates, fleet management, secure/measured boot, appliance HW | **T3** | In the NERVE-PS spec; **not** implemented. Separate product track (see `roadmap/ot-siem-gap-remediation.md`). |
 | Protocol recognition catalog (812 recognized / 19 deep-DPI) | **T2** | Catalog + deep-DPI parsers real; deep-DPI depth varies by protocol and needs per-protocol validation. |
+| **Passive asset intelligence** — device-type/role from protocol fingerprint, vendor from proprietary protocols + OUI, Purdue-level hint, confidence + evidence | **T2** | Built & tested (`app/assetintel.py`, `test_assetintel.py`): non-destructive enrichment, identification-coverage metric. Deepens the inventory with **no active probing**. Active safe-query discovery and decoder-level identity (EtherNet/IP ListIdentity etc.) are the next depth steps. |
 
 ## Detection
 
@@ -26,6 +27,14 @@ Last updated: 2026-12-07.
 |---|---|---|
 | 8 engines, 261 rules, ATT&CK-for-ICS mapping | **T1** | Count is accurate (`len(schema.ENGINES)`, `len(data.RULES)`), enforced by `test_editions`/engine tests. |
 | Detection **efficacy** (TP/FP rate, latency, coverage under load) | **T2→T1 in progress** | Measured by the validation harness (`backend/validation/`, `docs/DETECTION_VALIDATION.md`). Baseline exists; independent lab validation on real captures is the next milestone. |
+
+## Threat intelligence
+
+| Capability | Tier | Note |
+|---|---|---|
+| Curated open-source intel (CISA KEV, MITRE ATT&CK-ICS, vendor advisories), IoC matching, actor attribution, feed loaders (STIX/TAXII/MISP) | **T2** | Real; no original-research team claimed. |
+| **Asset-aware advisory correlation** — turns open intel into risk specific to the customer's OWN discovered assets, ranked by criticality + exposure, with product vs same-vendor match confidence | **T2** | Built & tested (`intel.asset_advisories`, `test_intel_correlation.py`): word-boundary matching (no substring/CVE-year false positives), confirmed-vs-verify confidence. `/api/intel/advisories`. This is the honest TI differentiator — not a research lab, but *your* assets' risk, automatically. |
+| Original OT threat research / adversary tracking (own lab) | **T3 / won't-build** | We deliberately do **not** claim this — incumbents (Nozomi Labs, Claroty Team82) do. We consume their public output. |
 
 ## SIEM / retained search / multi-tenancy
 

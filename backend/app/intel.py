@@ -20,6 +20,7 @@ All grounded in config (data.INTEL) and the rule base (data.RULES / data.TECH).
 """
 from __future__ import annotations
 
+import re
 import threading
 from datetime import datetime, timezone
 
@@ -34,6 +35,122 @@ _RUNTIME: list = []          # indicators loaded at runtime from STIX/TAXII/MISP
 
 def _intel() -> dict:
     return getattr(data, "INTEL", {}) or {}
+
+
+# vendor synonyms so an advisory about "Allen-Bradley" matches a "Rockwell" asset, etc.
+_VENDOR_SYN = {
+    "rockwell": ("rockwell", "allen-bradley", "allen bradley", "1756", "logix", "controllogix"),
+    "schneider": ("schneider", "telemecanique", "modicon"),
+    "siemens": ("siemens", "simatic", "s7"),
+    "mitsubishi": ("mitsubishi", "melsec"),
+    "omron": ("omron", "fins", "sysmac"),
+    "ge": ("ge", "general electric", "ge fanuc"),
+    "honeywell": ("honeywell",), "emerson": ("emerson", "deltav"),
+    "yokogawa": ("yokogawa", "centum"), "abb": ("abb",),
+    "beckhoff": ("beckhoff", "twincat"), "moxa": ("moxa",),
+    "wonderware": ("wonderware", "aveva"), "microsoft": ("microsoft", "windows"),
+    "triconex": ("triconex", "tricon", "trident"),
+}
+
+
+def _wb(term: str, text: str) -> bool:
+    """Whole-word match — avoids 'ge' hitting 'edGEline' / 'tarGEting'."""
+    return bool(term) and re.search(r"\b" + re.escape(term) + r"\b", text) is not None
+
+
+def _vendor_terms(vendor: str) -> tuple:
+    v = (vendor or "").lower()
+    first = v.split()[0] if v else ""
+    for key, syns in _VENDOR_SYN.items():
+        if _wb(key, v) or any(_wb(s, v) for s in syns):
+            return tuple({key, first, *syns})
+    return (first,) if len(first) >= 3 else ()
+
+
+def _match_strength(adv: dict, asset: dict):
+    """Return (strength, term) where strength is 'product' (precise) or 'vendor' (brand-level),
+    or None. Matched against the advisory's context/vendor/product — never the CVE id, so a
+    firmware year can't collide with the CVE number."""
+    ctx = f"{adv.get('context','')} {adv.get('vendor','')} {adv.get('product','')}".lower()
+    brand = set(_vendor_terms(asset.get("vendor", "")))
+    # product/model tokens (precise): from the model/fw field AND the vendor string, which often
+    # carries the model (e.g. "Siemens S7-1500"). A model token carries a digit (s7-1500, m580),
+    # so it can't collide with a plain vendor name, and pure-digit years are excluded.
+    prod_src = f"{asset.get('fw') or asset.get('model') or ''} {asset.get('vendor','')}".lower()
+    for t in re.findall(r"[a-z0-9][a-z0-9\-/]{2,}", prod_src):
+        if re.search(r"[a-z]", t) and re.search(r"\d", t) and t not in brand and _wb(t, ctx):
+            return ("product", t)
+    # vendor / brand-level (less precise)
+    for t in brand:
+        if len(t) >= 2 and _wb(t, ctx):
+            return ("vendor", t)
+    return None
+
+
+def _adv_priority(max_crit: int, exposed: int, kev: bool, conf: str) -> tuple:
+    score = min(100, max_crit * 14 + (25 if kev else 0) + (12 if exposed else 0)
+                + {"high": 8, "medium": 4}.get((conf or "").lower(), 0))
+    band = ("Critical" if score >= 75 else "High" if score >= 55
+            else "Elevated" if score >= 35 else "Informational")
+    return score, band
+
+
+def asset_advisories(result=None) -> dict:
+    """The honest TI differentiator: turn open intel (CISA KEV, ICS/vendor advisories) into
+    risk specific to the customer's *own* discovered assets, ranked by criticality + exposure.
+
+    No original research is claimed — this correlates curated open indicators against the
+    vendor/product/firmware the sensor actually observed, so an analyst sees 'CVE-X affects
+    your 3 Siemens PLCs, 2 internet-exposed' instead of a generic feed.
+    """
+    from . import inventory
+    inv = inventory.current(result)
+    advs = [i for i in indicators() if i.get("type") in ("cve", "advisory")]
+    out = []
+    for adv in advs:
+        hits = []
+        for a in inv:
+            if not a.get("vendor"):
+                continue
+            ms = _match_strength(adv, a)
+            if ms:
+                hits.append((a, ms[0], ms[1]))
+        if not hits:
+            continue
+        max_crit = max((int(a.get("crit", 0) or 0) for a, _, _ in hits), default=0)
+        exposed = sum(1 for a, _, _ in hits if a.get("exposed"))
+        kev = "kev" in f"{adv.get('context','')} {adv.get('value','')}".lower() or bool(adv.get("kev"))
+        precise = any(s == "product" for _, s, _ in hits)
+        score, band = _adv_priority(max_crit, exposed, kev, adv.get("confidence", ""))
+        if not precise:
+            score = max(0, score - 12)      # brand-level match only: lower confidence, rank below precise
+            band = ("Critical" if score >= 75 else "High" if score >= 55
+                    else "Elevated" if score >= 35 else "Informational")
+        out.append({
+            "id": adv.get("value", ""), "context": adv.get("context", ""),
+            "actor": adv.get("actor", ""), "kev": kev, "confidence": adv.get("confidence", ""),
+            "match_quality": "confirmed (product)" if precise else "same-vendor — verify",
+            "priority": score, "band": band, "max_crit": max_crit, "exposed": exposed,
+            "asset_count": len(hits),
+            "assets": [{"name": a.get("name"), "vendor": a.get("vendor"),
+                        "device_type": a.get("device_type", ""), "zone": a.get("zone"),
+                        "crit": a.get("crit"), "exposed": bool(a.get("exposed")),
+                        "match": strength, "matched_on": term} for a, strength, term in hits[:25]],
+        })
+    out.sort(key=lambda x: x["priority"], reverse=True)
+    return {
+        "advisories": out,
+        "summary": {
+            "matched": len(out),
+            "assets_affected": len({a["name"] for adv in out for a in adv["assets"]}),
+            "exposed_affected": sum(1 for adv in out if adv["exposed"]),
+            "critical": sum(1 for adv in out if adv["band"] == "Critical"),
+            "kev": sum(1 for adv in out if adv["kev"]),
+            "confirmed": sum(1 for adv in out if adv["match_quality"].startswith("confirmed")),
+            "note": "curated open-source intel (CISA KEV, MITRE ATT&CK-ICS, vendor advisories) "
+                    "correlated to your discovered assets — no original-research claim",
+        },
+    }
 
 
 def indicators() -> list:

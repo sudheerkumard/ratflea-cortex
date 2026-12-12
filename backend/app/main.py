@@ -965,6 +965,14 @@ def intel_coverage():
     return intel.coverage()
 
 
+@app.get("/api/intel/advisories")
+def intel_advisories():
+    """Asset-aware advisory correlation: curated open intel (CISA KEV, ICS/vendor advisories)
+    turned into risk specific to the customer's OWN discovered assets, ranked by criticality
+    and exposure, with product vs same-vendor match confidence. No original-research claim."""
+    return intel.asset_advisories(STATE["result"])
+
+
 @app.get("/api/intel/attribution")
 def intel_attribution():
     """Actors attributed to the current detections, by ATT&CK-for-ICS technique."""
