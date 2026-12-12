@@ -872,6 +872,15 @@ let SCHEDULES=[
 ];
 let STATE={},AUDIT=[],TICKETS=[],view="overview",openInc=null,assetFilter="all",searchQ="",nlqNote="",ticketSeed=4800,openAsset=null,cmpFw="all",reportType="Executive summary",reportPeriod="Weekly",sector="water",modalOpen=false,schedSeed=3,builderOpen=false,wfSeed=9,draft={name:"",trigger:"",steps:[],bind:""},agentPeriod="7d",feedSrc="All",feedNonce=0,chat=[];
 let SIEM={q:"",tenant:"all",res:null,tenants:[],sources:[],stats:null,loading:false};
+/* live asset-aware advisory correlation for the Vulnerability view (fetched once) */
+let ADVS={loaded:false,loading:false,data:null};
+function loadAdvisories(){
+  if(!LIVE.on||ADVS.loading||ADVS.loaded)return;
+  ADVS.loading=true;
+  apiGet("/api/intel/advisories").then(d=>{ADVS.loading=false;ADVS.loaded=true;
+    if(d&&d.advisories)ADVS.data=d;render();}).catch(()=>{ADVS.loading=false;});
+}
+const ADV_BAND={Critical:"var(--crit)",High:"var(--high)",Elevated:"var(--med)",Informational:"var(--muted)"};
 /* live retained-store context for the Data & SIEM-health views (fetched once) */
 let SIEMCTX={loaded:false,loading:false,inv:null};
 function loadSiemCtx(){
@@ -1143,10 +1152,24 @@ const VULNS=[
  {cve:"CVE-2026-07790",sev:"Critical",cvss:9.0,epss:47,kev:true,asset:"PLC-PKG-02",status:"KEV",fix:"Firmware update · virtual patch signature CTX-VP-118",risk:84},
 ];
 function vVuln(){
+ if(LIVE.on)loadAdvisories();
+ const hero=`<section class="hero"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="muted sm">Vulnerability &amp; exposure management</div><h2 style="margin:2px 0">Patch the things that can actually hurt you</h2><div class="muted sm">We correlate curated open intel (CISA KEV, ICS &amp; vendor advisories) to <b>your own discovered assets</b> and rank by exploitation, reachability and criticality — not raw CVSS. For OT you usually can't patch, so each item carries a compensating control too.</div></div></div></section>`;
+ // LIVE: real asset-aware advisory correlation from /api/intel/advisories
+ if(LIVE.on && ADVS.data){
+   const a=ADVS.data, s=a.summary||{};
+   const rows=(a.advisories||[]).map(x=>{const col=ADV_BAND[x.band]||"var(--muted)";
+     const assets=(x.assets||[]).map(y=>`${esc(y.name)}<span class="muted">/${esc(y.vendor||"")}</span>${y.match==="product"?' <span class="pill ok sm">✓</span>':' <span class="pill neu sm">?</span>'}`).join(", ");
+     return `<tr><td class="mono sm">${esc(x.id)}</td><td><b style="color:${col}">${esc(x.band)}</b> <span class="muted sm">${x.priority}</span></td><td>${x.kev?'<span class="pill bad">KEV</span>':'<span class="muted">—</span>'}</td><td class="sm">${esc(x.match_quality)}</td><td class="sm">${assets||'<span class="muted">—</span>'}</td><td class="num">${x.exposed||0}</td><td class="sm muted">${esc(x.context||"")}</td></tr>`;}).join("")||'<tr><td colspan="7" class="muted">No open advisory currently matches a discovered asset — connect telemetry and intel feeds.</td></tr>';
+   return `${hero}
+    <div class="kpis"><div class="kpi crit"><div class="n">${s.matched||0}</div><div class="l">Advisories affecting you</div><div class="d">${s.confirmed||0} product-confirmed</div></div><div class="kpi"><div class="n" style="color:var(--crit)">${s.kev||0}</div><div class="l">Known-exploited (KEV)</div></div><div class="kpi"><div class="n">${s.assets_affected||0}</div><div class="l">Assets affected</div></div><div class="kpi ${s.exposed_affected?"crit":"ok"}"><div class="n">${s.exposed_affected||0}</div><div class="l">Exposed &amp; affected</div><div class="d">fix first</div></div></div>
+    <section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Prioritised exposures — your assets</h2><span class="pill ok">live · asset-aware</span></div><div class="scroll"><table><thead><tr><th>Advisory</th><th>Priority</th><th>KEV</th><th>Match</th><th>Affected assets</th><th class="num">Exposed</th><th>Detail</th></tr></thead><tbody>${rows}</tbody></table></div><div class="note">Ranked by band = criticality × exposure × KEV. “✓” = confirmed product match; “?” = same-vendor, verify. ${esc(s.note||"")}</div></section>`;
+ }
+ if(LIVE.on && !ADVS.data) return `${hero}<section class="panel"><span class="muted sm">Correlating open advisories to your discovered assets…</span></section>`;
+ // STANDALONE fallback: representative sample
  const kev=VULNS.filter(v=>v.kev).length,crit=VULNS.filter(v=>v.sev==="Critical").length;
  const vp=VULNS.filter(v=>/virtual patch/i.test(v.fix)).length;
  const rows=VULNS.slice().sort((a,b)=>b.risk-a.risk);
- return `<section class="hero"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="muted sm">Vulnerability &amp; exposure management</div><h2 style="margin:2px 0">Patch the things that can actually hurt you</h2><div class="muted sm">We rank by what's being exploited (KEV + EPSS), how reachable the asset is, and how much it matters — not raw CVSS. For OT you usually can't patch, so each item carries a compensating control too.</div></div></div></section>
+ return `${hero}
   <div class="kpis"><div class="kpi crit"><div class="n">${VULNS.length}</div><div class="l">Tracked CVEs</div><div class="d">${crit} critical</div></div><div class="kpi"><div class="n" style="color:var(--crit)">${kev}</div><div class="l">Known-exploited (KEV)</div></div><div class="kpi"><div class="n">${Math.round(VULNS.reduce((s,v)=>s+v.epss,0)/VULNS.length)}%</div><div class="l">Avg EPSS</div><div class="d">prob. of exploit</div></div><div class="kpi ok"><div class="n">${vp}</div><div class="l">Virtually patched</div><div class="d">IPS signature live</div></div></div>
   <section class="panel stack"><div class="row" style="justify-content:space-between"><h2>Prioritised exposures</h2><span class="pill neu">risk = exploitability × reachability × criticality</span></div><div class="scroll"><table><thead><tr><th>CVE</th><th>Sev</th><th class="num">CVSS</th><th class="num">EPSS</th><th>KEV</th><th>Asset</th><th>Exploit status</th><th>What we do about it</th><th class="num">Risk</th></tr></thead><tbody>${rows.map(v=>`<tr class="clickrow" data-asset="${esc(v.asset)}"><td class="mono sm">${v.cve}</td><td><span class="sev ${v.sev}">${v.sev}</span></td><td class="num">${v.cvss}</td><td class="num">${v.epss}%</td><td>${v.kev?'<span class="pill bad">KEV</span>':'<span class="muted">—</span>'}</td><td class="mono sm">${esc(v.asset)}</td><td class="sm">${esc(v.status)}</td><td class="sm">${esc(v.fix)}</td><td class="num"><b>${v.risk}</b></td></tr>`).join("")}</tbody></table></div><div class="note">When a controller can't be patched without a plant outage, Cortex deploys a virtual patch (an IPS signature at the conduit) and tracks it as a compensating control for the audit.</div></section>`;}
 
