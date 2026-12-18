@@ -18,8 +18,8 @@ By contributing, you agree that your contributions are licensed under the projec
 ## Getting started
 
 ```bash
-git clone https://github.com/sudheerkumard/rat-flea-cortex
-cd rat-flea-cortex/backend
+git clone https://github.com/sudheerkumard/ratflea-cortex
+cd ratflea-cortex/backend
 pip install -r requirements.txt
 python -m pytest -q        # all tests should pass before you start
 uvicorn app.main:app --reload --port 8000

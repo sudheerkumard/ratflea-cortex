@@ -100,6 +100,7 @@ not-validated / planned / commercial-only). When any other doc and this one disa
 |---|---|
 | [../ROADMAP.md](../ROADMAP.md) | Direction |
 | [../CHANGELOG.md](../CHANGELOG.md) | Version history |
+| [SEO.md](SEO.md) | SEO and market visibility map (keywords, GitHub settings, launch plan) |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Working in this repository |
 | [../CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Community standards |
 | [../LICENSE](../LICENSE) · [../NOTICE](../NOTICE) · [../TRADEMARKS.md](../TRADEMARKS.md) | Apache-2.0 license, notices, trademarks |
