@@ -236,6 +236,19 @@ Contributions are welcome: detections, protocol coverage, parsers, bug fixes, do
 
 Licensed under the **Apache License 2.0** — see [LICENSE](LICENSE) and [NOTICE](NOTICE). "RAT Flea", "RAT Flea Cortex" and the flea mark are trademarks of Sudheer Kumar; the licence does not grant trademark rights — see [TRADEMARKS.md](TRADEMARKS.md).
 
+## RAT Flea Cyber product family
+
+This project is one part of the RAT Flea Cyber family. Use the other products with it.
+
+| Product | What it does | Repository |
+| --- | --- | --- |
+| **RAT Flea Cortex** | OT, IIoT and IoT SIEM + SOAR. Detects and responds safely near live processes. | [ratflea-cortex](https://github.com/sudheerkumard/ratflea-cortex) |
+| **RAT Flea DevSec** | DevSecOps and cloud-native application protection. 17 engines, from code to runtime. | [nervve-devsecops](https://github.com/sudheerkumard/nervve-devsecops) |
+| **RAT Flea PenTest** | Authorised penetration testing. Scope-gated testing, evidence-based validation and reports. | [Rat-Flea-PenTest](https://github.com/sudheerkumard/Rat-Flea-PenTest) |
+| **All products** | Product hub, profile and contact. | [sudheerkumard](https://github.com/sudheerkumard/sudheerkumard) |
+
+**How the family connects:** DevSec finds risk in code and cloud. PenTest proves the risk with evidence. Cortex detects and responds in OT, IIoT and IoT. Each product shares one asset inventory and one risk score.
+
 ---
 
 <div align="center">
